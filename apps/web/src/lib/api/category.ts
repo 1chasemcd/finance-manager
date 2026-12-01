@@ -59,15 +59,16 @@ export function useUpdateCategory() {
     mutationFn: async ({ id, json }: { id: number; json: UpdateCategoryRequest }) => {
       const res = await api.category[":id"].$put({ param: { id: id.toString() }, json });
       ensureOk(res);
+      return res.json();
     },
-    onSuccess: async (_, { id, json }) => {
+    onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: categoryQueryKey });
 
-      queryClient.setQueryData([...categoryQueryKey, id], (old: CategoryDetail | undefined) =>
-        old ? { ...old, ...json } : old,
+      queryClient.setQueryData([...categoryQueryKey, data.id], (old: CategoryDetail | undefined) =>
+        old ? { ...old, ...data } : undefined,
       );
       queryClient.setQueryData(categoryQueryKey, (old: Category[] | undefined) =>
-        old ? old.map((cat) => (cat.id === id ? { id, ...json } : cat)) : old,
+        old ? old.map((cat) => (cat.id === data.id ? data : cat)) : old,
       );
     },
   });
