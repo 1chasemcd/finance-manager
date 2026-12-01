@@ -5,7 +5,7 @@ import type { CreateCategoryRequest, UpdateCategoryRequest } from "@finapp/schem
 export const categoryQueryKey = ["category"] as const;
 
 type QueryCategoriesResponse = Awaited<ReturnType<typeof api.category.$get>>;
-type Category = Awaited<
+export type Category = Awaited<
   ReturnType<Extract<QueryCategoriesResponse, { status: 200 }>["json"]>
 >[number];
 

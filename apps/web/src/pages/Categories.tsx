@@ -1,17 +1,6 @@
 import { usePageHeader } from "@/lib/pageHeader";
-import {
-  Alert,
-  Button,
-  IconButton,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-} from "@mui/material";
-import { Add, Edit, FilterAlt } from "@mui/icons-material";
+import { Alert, Button, TextField, ToggleButton, ToggleButtonGroup, Tooltip } from "@mui/material";
+import { Add } from "@mui/icons-material";
 import { updateCategorySchema } from "@finapp/schema";
 import { useAppForm } from "@/lib/appForm";
 import {
@@ -19,16 +8,34 @@ import {
   useQueryCategories,
   useQueryCategory,
   useUpdateCategory,
+  type Category,
 } from "@/lib/api/category";
 import { useWatch } from "react-hook-form";
-import AppPaper from "@/components/AppPaper";
 import {
   useEditFormDialogControls,
   type EditFormDialogControls,
 } from "@/components/EditFormDialog/useEditFormDialogControls";
 import { EditFormDialog } from "@/components/EditFormDialog/EditFormDialog";
-import PageSpinner from "@/components/PageSpinner";
+import { DataGrid, Toolbar, ToolbarButton } from "@mui/x-data-grid";
+import type { GridColDef, GridFilterModel, GridRowParams } from "@mui/x-data-grid";
+import { AppQuickFilter } from "@/components/AppQuickFilter";
+import { useState } from "react";
 
+const columns: GridColDef<Category>[] = [
+  {
+    field: "name",
+    headerName: "Name",
+    flex: 1,
+    renderCell: ({ row }) => (
+      <>
+        {row.name}
+        {row.archived && " (archived)"}
+      </>
+    ),
+  },
+  { field: "description", headerName: "Description", flex: 2 },
+  { field: "archived", headerName: "Archived", flex: 0.2, type: "boolean" },
+];
 function CategoryEdit({ controls }: { controls: EditFormDialogControls }) {
   const form = useAppForm({
     schema: updateCategorySchema,
@@ -58,7 +65,7 @@ function CategoryEdit({ controls }: { controls: EditFormDialogControls }) {
               setValue("archived", !isArchived);
             }}
           >
-            {isArchived ? "Reopen" : "Archive"}
+            {isArchived ? "Reactivate" : "Archive"}
           </Button>
         }
       >
@@ -68,58 +75,99 @@ function CategoryEdit({ controls }: { controls: EditFormDialogControls }) {
   );
 }
 
+interface CustomToolbarProps {
+  showArchived: boolean;
+  setShowArchived: (value: boolean) => void;
+}
+
+function CustomToolbar({ showArchived, setShowArchived }: CustomToolbarProps) {
+  return (
+    <Toolbar>
+      <Tooltip title="Add Category">
+        <ToolbarButton>
+          <Add fontSize="small" />
+        </ToolbarButton>
+      </Tooltip>
+      <AppQuickFilter />
+
+      <Tooltip title="Filter Status">
+        <ToggleButtonGroup
+          size="small"
+          color="primary"
+          value={showArchived}
+          exclusive
+          onChange={(_, newValue: boolean) => {
+            setShowArchived(newValue);
+          }}
+          aria-label="Filter Status"
+        >
+          <ToggleButton value={false}>Active</ToggleButton>
+          <ToggleButton value={true}>All</ToggleButton>
+        </ToggleButtonGroup>
+      </Tooltip>
+    </Toolbar>
+  );
+}
+
 function Categories() {
   usePageHeader({
     title: "Categories",
-    actions: [
-      <Button size="small" startIcon={<FilterAlt />}>
-        Filter
-      </Button>,
-      <Button variant="contained" size="small" startIcon={<Add />}>
-        Add
-      </Button>,
-    ],
   });
+
+  const [showArchived, setShowArchived] = useState(false);
+
+  const filterModel: GridFilterModel = {
+    items: showArchived
+      ? []
+      : [
+          {
+            id: 1,
+            field: "archived",
+            operator: "is",
+            value: false,
+          },
+        ],
+  };
+
   const { startEdit, controls } = useEditFormDialogControls();
   const { data, isPending } = useQueryCategories();
 
   return (
     <>
-      <TableContainer component={AppPaper} sx={{ maxHeight: "100%" }}>
-        <Table stickyHeader size="small" aria-label="category table">
-          <TableHead>
-            <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Description</TableCell>
-              <TableCell align="right"></TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {data?.map((row) => (
-              <TableRow key={row.name} sx={{ "&:last-child td, &:last-child th": { border: 0 } }}>
-                <TableCell component="th" scope="row">
-                  {row.name}
-                </TableCell>
-                <TableCell>{row.description}</TableCell>
-                <TableCell align="right">
-                  <IconButton
-                    color="primary"
-                    size="small"
-                    onClick={() => {
-                      startEdit(row.id);
-                    }}
-                    aria-label={`Edit ${row.name}`}
-                  >
-                    <Edit fontSize="small" />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      <DataGrid
+        getRowClassName={(params) => (params.row.archived ? "archived-row" : "")}
+        sx={(theme) => ({
+          "& .archived-row": {
+            backgroundColor: theme.palette.action.hover,
+            color: theme.palette.text.secondary,
+          },
+          "& .archived-row:hover": {
+            backgroundColor: theme.palette.action.selected,
+          },
+        })}
+        onRowDoubleClick={(row: GridRowParams) => {
+          startEdit(Number(row.id));
+        }}
+        loading={isPending}
+        filterModel={filterModel}
+        columnVisibilityModel={{
+          archived: false,
+        }}
+        rows={data ?? []}
+        columns={columns}
+        showToolbar
+        disableColumnSorting
+        isCellEditable={() => false}
+        disableColumnMenu
+        slots={{
+          toolbar: () => (
+            <CustomToolbar showArchived={showArchived} setShowArchived={setShowArchived} />
+          ),
+        }}
+        sortModel={[{ field: "name", sort: "asc" }]}
+      />
       <CategoryEdit controls={controls} />
-      <PageSpinner visible={isPending} />
+      {/* <PageSpinner visible={isPending} /> */}
     </>
   );
 }

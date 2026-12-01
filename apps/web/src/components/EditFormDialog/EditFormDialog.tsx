@@ -21,7 +21,7 @@ interface EditFormDialogProps<TInput extends FieldValues, TContext, TOutput exte
   form: UseFormReturn<TInput, TContext, TOutput>;
   useQueryEntity: (id: number | null | undefined) => UseQueryResult<TInput>;
   useUpdateEntity?: () => UseMutationResult<
-    void,
+    unknown,
     Error,
     {
       id: number;
