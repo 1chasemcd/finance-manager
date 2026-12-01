@@ -11,15 +11,26 @@ import {
 } from "../test-utils/fake-repositories";
 import { CurrentUser } from "@/identity/current-user";
 
+const users = {
+  alice: {
+    name: "Alice Example",
+    email: "alice@example.com",
+  },
+  bob: {
+    name: "Bob Example",
+    email: "bob@example.com",
+  },
+};
+
 function devEnv(devUser: string): Cloudflare.DevEnv {
   return { DEV_USER: devUser } as unknown as Cloudflare.DevEnv;
 }
 
 function setup() {
-  const users = createFakeUserRepository();
-  const groups = createFakeGroupRepository();
+  const userRepo = createFakeUserRepository();
+  const groupRepo = createFakeGroupRepository();
   const currentUser = new CurrentUser(requestContext);
-  const userService = new UserService(users, groups, currentUser);
+  const userService = new UserService(userRepo, groupRepo, currentUser);
   const logger = createFakeLogger();
 
   const app = new Hono<{ Bindings: Cloudflare.DevEnv }>()
@@ -30,13 +41,14 @@ function setup() {
         requestContext,
         userService,
         logger,
+        users,
       }),
     )
     .get("/me", (c) => c.json({ user: requestContext()?.user ?? null }));
 
   return {
-    users,
-    groups,
+    users: userRepo,
+    groups: groupRepo,
     logger,
     userService,
     request: (requestEnv: Cloudflare.DevEnv = devEnv("alice")) =>

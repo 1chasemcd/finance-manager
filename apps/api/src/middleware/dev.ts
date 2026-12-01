@@ -1,26 +1,29 @@
 import type { MiddlewareHandler } from "hono";
 import type { RequestContext } from "@/middleware/request-context";
-import devUsers from "../dev-users.json";
 import type { UserService } from "@/users/user.service";
 import { invariant } from "@finapp/result";
 import type { Logger } from "@/core/logger";
+
+type UserEntries = Record<string, { email: string; name: string }>;
 
 interface DevMiddlewareDeps {
   requestContext: RequestContext;
   userService: UserService;
   logger: Logger;
+  users: UserEntries;
 }
 
 export function createDevMiddleware({
   requestContext,
   userService,
   logger,
+  users,
 }: DevMiddlewareDeps): MiddlewareHandler<{ Bindings: Cloudflare.DevEnv }> {
   let setupStatus: "pending" | "done" | "not_done" = "not_done";
   return async (c, next) => {
     if (setupStatus === "not_done") {
       setupStatus = "pending";
-      await setupUsers(userService, logger);
+      await setupUsers(userService, logger, users);
       setupStatus = "done";
     }
 
@@ -34,8 +37,8 @@ export function createDevMiddleware({
   };
 }
 
-async function setupUsers(userService: UserService, logger: Logger) {
-  const entries = Object.entries(devUsers);
+async function setupUsers(userService: UserService, logger: Logger, users: UserEntries) {
+  const entries = Object.entries(users);
   for (const [subject, identity] of entries)
     try {
       await userService.onboardUser({ subject, ...identity });

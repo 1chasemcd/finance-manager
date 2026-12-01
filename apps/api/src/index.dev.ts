@@ -1,10 +1,11 @@
 import { createAppBase, createAppRoutes, cacheApp } from "./app";
 import { createDevMiddleware } from "./middleware/dev";
+import users from "./dev-users.json";
 
 function getApp(env: Cloudflare.Env) {
   return cacheApp(env, (container) =>
     createAppBase(container)
-      .use(createDevMiddleware(container))
+      .use(createDevMiddleware({ users, ...container }))
       .route("/", createAppRoutes(container)),
   );
 }
