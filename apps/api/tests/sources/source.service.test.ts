@@ -117,6 +117,16 @@ describe("SourceService.create", () => {
     const created = await repos.sources.byId(group.id, returned.id);
     expect(created).toEqual(returned);
   });
+
+  it("defaults description and fileFormatId to null when omitted", async () => {
+    const { group, service } = await setup();
+    const owner = await seedUser({ group });
+
+    const returned = await unwrap(service.create({ name: "Checking", ownerId: owner.id }));
+
+    expect(returned.description).toBeNull();
+    expect(returned.fileFormatId).toBeNull();
+  });
 });
 
 describe("SourceService.update", () => {
@@ -127,15 +137,24 @@ describe("SourceService.update", () => {
     const fileFormat = await seedFileFormat({ group });
     const source = await seedSource({ user });
 
-    const result = await service.update(source.id, {
+    const result = await unwrap(
+      service.update(source.id, {
+        name: "Alice WF Checking",
+        description: "Alice's Wells Fargo Checking Account",
+        ownerId: otherUser.id,
+        fileFormatId: fileFormat.id,
+        archived: true,
+      }),
+    );
+
+    expect(result).toEqual({
+      id: source.id,
       name: "Alice WF Checking",
       description: "Alice's Wells Fargo Checking Account",
       ownerId: otherUser.id,
       fileFormatId: fileFormat.id,
       archived: true,
     });
-
-    expect(result.isOk).toBe(true);
 
     const updated = await repos.sources.byId(group.id, source.id);
 

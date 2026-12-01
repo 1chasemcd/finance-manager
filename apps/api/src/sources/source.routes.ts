@@ -37,7 +37,7 @@ export function createSourceRoutes({ sourceService }: SourceRouteDeps) {
         const updateSourceInput = c.req.valid("json");
         const result = await sourceService.update(id, updateSourceInput);
         return match(result, {
-          Ok: c.body(null, 204),
+          Ok: (x) => c.json(x, 200),
           NotFound: c.body(null, 404),
           Conflict: c.body(null, 409),
         });

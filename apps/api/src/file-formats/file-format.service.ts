@@ -1,9 +1,10 @@
 import type { FileFormatDetail, FileFormat } from "./file-format.types";
 import type { CurrentUser } from "@/identity/current-user";
-import { err, type Result } from "@finapp/result";
+import { err, ok, type Result } from "@finapp/result";
 import type { SourceRepository } from "@/sources/source.repository";
 import type { FileFormatRepository } from "./file-format.repository";
 import type { WriteFileFormatRequest } from "@finapp/schema";
+import { normalizeProp } from "@/core/helpers";
 
 type NotFound = "NotFound";
 type Conflict = "Conflict";
@@ -27,6 +28,8 @@ export class FileFormatService {
   }
 
   create(request: WriteFileFormatRequest): Promise<Result<FileFormat>> {
+    normalize(request);
+
     const { groupId } = this.currentUser.require();
     return this.fileFormats.create(groupId, request);
   }
@@ -34,7 +37,9 @@ export class FileFormatService {
   async update(
     id: number,
     request: WriteFileFormatRequest,
-  ): Promise<Result<void, NotFound | Conflict>> {
+  ): Promise<Result<FileFormat, NotFound | Conflict>> {
+    normalize(request);
+
     const { groupId } = this.currentUser.require();
 
     const toUpdate = await this.fileFormats.byId(groupId, id);
@@ -43,7 +48,7 @@ export class FileFormatService {
     const result = await this.fileFormats.update(groupId, id, request);
     if (result.isErr) return err("Conflict");
 
-    return result;
+    return ok({ id, ...request });
   }
 
   async delete(id: number): Promise<Result<void, NotFound | Conflict>> {
@@ -65,4 +70,15 @@ export class FileFormatService {
     const assigned = await this.sources.byFileFormat(currentUser.groupId, id);
     return assigned.filter((x) => !x.archived).length === 0;
   }
+}
+
+function normalize(request: {
+  dateFormat?: string | null | undefined;
+  rowPattern?: string | null | undefined;
+}): asserts request is {
+  dateFormat: string | null;
+  rowPattern: string | null;
+} {
+  normalizeProp(request, "dateFormat");
+  normalizeProp(request, "rowPattern");
 }

@@ -4,6 +4,7 @@ import { err, ok, type Result } from "@finapp/result";
 import type { SourceRepository } from "./source.repository";
 import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
 import type { TransactionRepository } from "@/transactions/transaction.repository";
+import { normalizeProp } from "@/core/helpers";
 
 type NotFound = "NotFound";
 type Conflict = "Conflict";
@@ -29,6 +30,8 @@ export class SourceService {
   }
 
   create(request: CreateSourceRequest): Promise<Result<Source>> {
+    normalize(request);
+
     const { groupId } = this.currentUser.require();
     return this.sources.create(groupId, request);
   }
@@ -36,7 +39,9 @@ export class SourceService {
   async update(
     id: number,
     request: UpdateSourceRequest,
-  ): Promise<Result<void, NotFound | Conflict>> {
+  ): Promise<Result<Source, NotFound | Conflict>> {
+    normalize(request);
+
     const { groupId } = this.currentUser.require();
 
     const existing = await this.sources.byId(groupId, id);
@@ -45,7 +50,7 @@ export class SourceService {
     const result = await this.sources.update(groupId, id, request);
     if (result.isErr) return err("Conflict");
 
-    return ok();
+    return ok({ id, ...request });
   }
 
   async delete(id: number): Promise<Result<void, NotFound | Conflict>> {
@@ -67,4 +72,15 @@ export class SourceService {
     const transactions = await this.transactions.search(groupId, { sourceId: id });
     return transactions.length === 0;
   }
+}
+
+function normalize(request: {
+  description?: string | null | undefined;
+  fileFormatId?: number | null | undefined;
+}): asserts request is {
+  description: string | null;
+  fileFormatId: number | null;
+} {
+  normalizeProp(request, "description");
+  normalizeProp(request, "fileFormatId");
 }

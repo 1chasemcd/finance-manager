@@ -100,6 +100,24 @@ describe("FileFormatService.create", () => {
     const created = await repos.fileFormats.byId(group.id, returned.id);
     expect(created).toEqual(returned);
   });
+
+  it("defaults rowPattern and dateFormat to null when omitted", async () => {
+    const { service } = await setup();
+
+    const returned = await unwrap(
+      service.create({
+        name: "Test File Format",
+        positiveIsSpending: true,
+        skipRows: 0,
+        summaryIndex: 0,
+        dateIndex: 0,
+        amountIndex: 0,
+      }),
+    );
+
+    expect(returned.rowPattern).toBeNull();
+    expect(returned.dateFormat).toBeNull();
+  });
 });
 
 describe("FileFormatService.update", () => {
@@ -118,8 +136,11 @@ describe("FileFormatService.update", () => {
     const { group, service } = await setup();
     const fileFormat = await seedFileFormat({ group });
 
-    const result = await service.update(fileFormat.id, data);
-    expect(result.isOk).toBe(true);
+    const result = await unwrap(service.update(fileFormat.id, data));
+    expect(result).toEqual({
+      id: fileFormat.id,
+      ...data,
+    });
 
     const updated = await repos.fileFormats.byId(group.id, fileFormat.id);
     expect(updated).toEqual({

@@ -119,13 +119,20 @@ describe("CategoryService.update", () => {
     const { group, service } = await setup();
     const category = await seedCategory({ group });
 
-    const result = await service.update(category.id, {
+    const result = await unwrap(
+      service.update(category.id, {
+        name: "Dining",
+        description: "Restaurants and takeout",
+        archived: true,
+      }),
+    );
+
+    expect(result).toEqual({
+      id: category.id,
       name: "Dining",
       description: "Restaurants and takeout",
       archived: true,
     });
-
-    expect(result.isOk).toBe(true);
 
     const updated = await repos.categories.byId(group.id, category.id);
 

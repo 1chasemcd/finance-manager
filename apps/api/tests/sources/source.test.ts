@@ -36,17 +36,23 @@ describe("/api/source", () => {
 
     expect(await unwrapResponse<Source[]>(aliceApp.get("/api/source"))).toEqual([added]);
 
-    expect(
-      (
-        await aliceApp.put(`/api/source/${added.id.toString()}`, {
-          name: "Name Updated",
-          description: "Description Updated",
-          archived: true,
-          ownerId,
-          fileFormatId: null,
-        })
-      ).status,
-    ).toBe(204);
+    const updateResponse = await aliceApp.put(`/api/source/${added.id.toString()}`, {
+      name: "Name Updated",
+      description: "Description Updated",
+      archived: true,
+      ownerId,
+      fileFormatId: null,
+    });
+
+    expect(updateResponse.status).toBe(200);
+    expect(await updateResponse.json<Source>()).toEqual({
+      id: added.id,
+      name: "Name Updated",
+      description: "Description Updated",
+      archived: true,
+      ownerId,
+      fileFormatId: null,
+    });
 
     const updated = await unwrapResponse(aliceApp.get(`/api/source/${added.id.toString()}`));
     expect(updated).toEqual({

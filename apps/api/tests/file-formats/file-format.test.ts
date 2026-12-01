@@ -42,20 +42,29 @@ describe("/api/fileformat", () => {
 
     expect(await unwrapResponse<FileFormat[]>(authedApp.get("/api/fileformat"))).toEqual([added]);
 
-    expect(
-      (
-        await authedApp.put(`/api/fileformat/${added.id.toString()}`, {
-          name: "Name Updated",
-          positiveIsSpending: false,
-          rowPattern: "456",
-          skipRows: 3,
-          summaryIndex: 3,
-          dateIndex: 1,
-          amountIndex: 2,
-          dateFormat: "mmddyyyy",
-        })
-      ).status,
-    ).toBe(204);
+    const updateResponse = await authedApp.put(`/api/fileformat/${added.id.toString()}`, {
+      name: "Name Updated",
+      positiveIsSpending: false,
+      rowPattern: "456",
+      skipRows: 3,
+      summaryIndex: 3,
+      dateIndex: 1,
+      amountIndex: 2,
+      dateFormat: "mmddyyyy",
+    });
+
+    expect(updateResponse.status).toBe(200);
+    expect(await updateResponse.json<FileFormat>()).toEqual({
+      id: added.id,
+      name: "Name Updated",
+      positiveIsSpending: false,
+      rowPattern: "456",
+      skipRows: 3,
+      summaryIndex: 3,
+      dateIndex: 1,
+      amountIndex: 2,
+      dateFormat: "mmddyyyy",
+    });
 
     const updated = await unwrapResponse<FileFormatDetail>(
       authedApp.get(`/api/fileformat/${added.id.toString()}`),

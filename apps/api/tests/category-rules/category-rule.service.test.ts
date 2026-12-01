@@ -110,12 +110,18 @@ describe("CategoryRuleService.update", () => {
     const category = await seedCategory({ group });
     const rule = await seedCategoryRule({ group });
 
-    const result = await service.update(rule.id, {
+    const result = await unwrap(
+      service.update(rule.id, {
+        pattern: "Coffee Shop",
+        categoryId: category.id,
+      }),
+    );
+
+    expect(result).toEqual({
+      id: rule.id,
       pattern: "Coffee Shop",
       categoryId: category.id,
     });
-
-    expect(result.isOk).toBe(true);
 
     const updated = await repos.categoryRules.byId(group.id, rule.id);
 

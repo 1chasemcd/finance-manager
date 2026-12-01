@@ -36,14 +36,17 @@ describe("/api/categoryrule", () => {
       added,
     ]);
 
-    expect(
-      (
-        await authedApp.put(`/api/categoryrule/${added.id.toString()}`, {
-          pattern: "Coffee and Tea",
-          categoryId: null,
-        })
-      ).status,
-    ).toBe(204);
+    const updateResponse = await authedApp.put(`/api/categoryrule/${added.id.toString()}`, {
+      pattern: "Coffee and Tea",
+      categoryId: null,
+    });
+
+    expect(updateResponse.status).toBe(200);
+    expect(await updateResponse.json<CategoryRule>()).toEqual({
+      id: added.id,
+      pattern: "Coffee and Tea",
+      categoryId: null,
+    });
 
     const updated = await unwrapResponse<CategoryRule>(
       authedApp.get(`/api/categoryrule/${added.id.toString()}`),

@@ -37,7 +37,7 @@ export function createCategoryRoutes({ categoryService }: CategoryRouteDeps) {
         const updateCategoryRequest = c.req.valid("json");
         const result = await categoryService.update(id, updateCategoryRequest);
         return match(result, {
-          Ok: c.body(null, 204),
+          Ok: (x) => c.json(x, 200),
           NotFound: c.body(null, 404),
           Conflict: c.body(null, 409),
         });

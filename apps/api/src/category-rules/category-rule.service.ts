@@ -1,8 +1,9 @@
 import type { CategoryRule } from "./category-rule.types";
 import type { CurrentUser } from "@/identity/current-user";
-import { err, type Result } from "@finapp/result";
+import { err, ok, type Result } from "@finapp/result";
 import type { CategoryRuleRepository } from "./category-rule.repository";
 import type { WriteCategoryRuleRequest } from "@finapp/schema";
+import { normalizeProp } from "@/core/helpers";
 
 type NotFound = "NotFound";
 type Conflict = "Conflict";
@@ -24,6 +25,7 @@ export class CategoryRuleService {
   }
 
   create(request: WriteCategoryRuleRequest): Promise<Result<CategoryRule>> {
+    normalizeProp(request, "categoryId");
     const { groupId } = this.currentUser.require();
     return this.categoryRules.create(groupId, request);
   }
@@ -31,7 +33,9 @@ export class CategoryRuleService {
   async update(
     id: number,
     request: WriteCategoryRuleRequest,
-  ): Promise<Result<void, NotFound | Conflict>> {
+  ): Promise<Result<CategoryRule, NotFound | Conflict>> {
+    normalizeProp(request, "categoryId");
+
     const { groupId } = this.currentUser.require();
 
     const toUpdate = await this.categoryRules.byId(groupId, id);
@@ -40,7 +44,7 @@ export class CategoryRuleService {
     const result = await this.categoryRules.update(groupId, id, request);
     if (result.isErr) return err("Conflict");
 
-    return result;
+    return ok({ id, ...request });
   }
 
   async delete(id: number): Promise<Result<void, NotFound | Conflict>> {

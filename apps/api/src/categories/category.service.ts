@@ -1,9 +1,10 @@
 import type { CategoryDetail, Category } from "./category.types";
 import type { CurrentUser } from "@/identity/current-user";
-import { err, type Result } from "@finapp/result";
+import { err, ok, type Result } from "@finapp/result";
 import type { CategoryRepository } from "./category.repository";
 import type { CreateCategoryRequest, UpdateCategoryRequest } from "@finapp/schema";
 import type { TransactionRepository } from "@/transactions/transaction.repository";
+import { normalizeProp } from "@/core/helpers";
 
 type NotFound = "NotFound";
 type Conflict = "Conflict";
@@ -27,6 +28,7 @@ export class CategoryService {
   }
 
   create(request: CreateCategoryRequest): Promise<Result<Category>> {
+    normalizeProp(request, "description");
     const { groupId } = this.currentUser.require();
     return this.categories.create(groupId, request);
   }
@@ -34,7 +36,8 @@ export class CategoryService {
   async update(
     id: number,
     request: UpdateCategoryRequest,
-  ): Promise<Result<void, NotFound | Conflict>> {
+  ): Promise<Result<Category, NotFound | Conflict>> {
+    normalizeProp(request, "description");
     const { groupId } = this.currentUser.require();
 
     const toUpdate = await this.categories.byId(groupId, id);
@@ -43,7 +46,7 @@ export class CategoryService {
     const result = await this.categories.update(groupId, id, request);
     if (result.isErr) return err("Conflict");
 
-    return result;
+    return ok({ id, ...request });
   }
 
   async delete(id: number): Promise<Result<void, NotFound | Conflict>> {

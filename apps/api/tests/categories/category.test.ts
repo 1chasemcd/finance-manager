@@ -30,15 +30,19 @@ describe("/api/category", () => {
 
     expect(await unwrapResponse<Category[]>(authedApp.get("/api/category"))).toEqual([added]);
 
-    expect(
-      (
-        await authedApp.put(`/api/category/${added.id.toString()}`, {
-          name: "Dining",
-          description: "Restaurants and takeout",
-          archived: true,
-        })
-      ).status,
-    ).toBe(204);
+    const updateResponse = await authedApp.put(`/api/category/${added.id.toString()}`, {
+      name: "Dining",
+      description: "Restaurants and takeout",
+      archived: true,
+    });
+
+    expect(updateResponse.status).toBe(200);
+    expect(await updateResponse.json<Category>()).toEqual({
+      id: added.id,
+      name: "Dining",
+      description: "Restaurants and takeout",
+      archived: true,
+    });
 
     const updated = await unwrapResponse<CategoryDetail>(
       authedApp.get(`/api/category/${added.id.toString()}`),
