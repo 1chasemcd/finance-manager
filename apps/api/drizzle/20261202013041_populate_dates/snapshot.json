@@ -1,29 +1,41 @@
 {
+  "id": "dab3af41-e4ad-4111-b1b0-f3f7c09501ea",
+  "prevIds": [
+    "8d76028b-6fb5-4bb8-951f-bad83307526b"
+  ],
   "version": "7",
   "dialect": "sqlite",
-  "id": "12ba29d1-153c-4451-b221-28e0d16a331e",
-  "prevIds": [
-    "2aced1f7-8a2b-45d9-a24d-3ffffe25df8b"
-  ],
   "ddl": [
+    {
+      "name": "budgetcategories",
+      "entityType": "tables"
+    },
+    {
+      "name": "budgetdates",
+      "entityType": "tables"
+    },
+    {
+      "name": "budgets",
+      "entityType": "tables"
+    },
     {
       "name": "categories",
       "entityType": "tables"
     },
     {
-      "name": "category_rules",
+      "name": "categoryrules",
       "entityType": "tables"
     },
     {
-      "name": "file_formats",
-      "entityType": "tables"
-    },
-    {
-      "name": "invites",
+      "name": "fileformats",
       "entityType": "tables"
     },
     {
       "name": "groups",
+      "entityType": "tables"
+    },
+    {
+      "name": "invites",
       "entityType": "tables"
     },
     {
@@ -41,7 +53,117 @@
     {
       "type": "integer",
       "notNull": false,
-      "autoincrement": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "budgetcategories"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "group_id",
+      "entityType": "columns",
+      "table": "budgetcategories"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "budget_id",
+      "entityType": "columns",
+      "table": "budgetcategories"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "category_id",
+      "entityType": "columns",
+      "table": "budgetcategories"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "budgetdates"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "group_id",
+      "entityType": "columns",
+      "table": "budgetdates"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "budget_id",
+      "entityType": "columns",
+      "table": "budgetdates"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "date",
+      "entityType": "columns",
+      "table": "budgetdates"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "budgets"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "group_id",
+      "entityType": "columns",
+      "table": "budgets"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "name",
+      "entityType": "columns",
+      "table": "budgets"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
       "default": null,
       "generated": null,
       "name": "id",
@@ -69,34 +191,14 @@
       "table": "categories"
     },
     {
-      "type": "text",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "name": "description",
-      "entityType": "columns",
-      "table": "categories"
-    },
-    {
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": "false",
-      "generated": null,
-      "name": "archived",
-      "entityType": "columns",
-      "table": "categories"
-    },
-    {
       "type": "integer",
       "notNull": false,
-      "autoincrement": true,
+      "autoincrement": false,
       "default": null,
       "generated": null,
       "name": "id",
       "entityType": "columns",
-      "table": "category_rules"
+      "table": "categoryrules"
     },
     {
       "type": "integer",
@@ -106,7 +208,7 @@
       "generated": null,
       "name": "group_id",
       "entityType": "columns",
-      "table": "category_rules"
+      "table": "categoryrules"
     },
     {
       "type": "text",
@@ -116,7 +218,7 @@
       "generated": null,
       "name": "pattern",
       "entityType": "columns",
-      "table": "category_rules"
+      "table": "categoryrules"
     },
     {
       "type": "integer",
@@ -126,17 +228,17 @@
       "generated": null,
       "name": "category_id",
       "entityType": "columns",
-      "table": "category_rules"
+      "table": "categoryrules"
     },
     {
       "type": "integer",
       "notNull": false,
-      "autoincrement": true,
+      "autoincrement": false,
       "default": null,
       "generated": null,
       "name": "id",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "integer",
@@ -146,7 +248,7 @@
       "generated": null,
       "name": "group_id",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "text",
@@ -156,7 +258,7 @@
       "generated": null,
       "name": "name",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "integer",
@@ -166,7 +268,7 @@
       "generated": null,
       "name": "skip_rows",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "text",
@@ -176,7 +278,7 @@
       "generated": null,
       "name": "row_pattern",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "integer",
@@ -186,7 +288,7 @@
       "generated": null,
       "name": "date_index",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "integer",
@@ -196,7 +298,7 @@
       "generated": null,
       "name": "summary_index",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "integer",
@@ -206,7 +308,7 @@
       "generated": null,
       "name": "amount_index",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "text",
@@ -216,7 +318,7 @@
       "generated": null,
       "name": "date_format",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "integer",
@@ -226,12 +328,22 @@
       "generated": null,
       "name": "positive_is_spending",
       "entityType": "columns",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "type": "integer",
       "notNull": false,
-      "autoincrement": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "groups"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
       "default": null,
       "generated": null,
       "name": "id",
@@ -271,17 +383,7 @@
     {
       "type": "integer",
       "notNull": false,
-      "autoincrement": true,
-      "default": null,
-      "generated": null,
-      "name": "id",
-      "entityType": "columns",
-      "table": "groups"
-    },
-    {
-      "type": "integer",
-      "notNull": false,
-      "autoincrement": true,
+      "autoincrement": false,
       "default": null,
       "generated": null,
       "name": "id",
@@ -351,7 +453,7 @@
     {
       "type": "integer",
       "notNull": false,
-      "autoincrement": true,
+      "autoincrement": false,
       "default": null,
       "generated": null,
       "name": "id",
@@ -404,6 +506,16 @@
       "autoincrement": false,
       "default": null,
       "generated": null,
+      "name": "budget_id",
+      "entityType": "columns",
+      "table": "transactions"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
       "name": "category_id",
       "entityType": "columns",
       "table": "transactions"
@@ -421,7 +533,7 @@
     {
       "type": "integer",
       "notNull": false,
-      "autoincrement": true,
+      "autoincrement": false,
       "default": null,
       "generated": null,
       "name": "id",
@@ -489,6 +601,117 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
+      "name": "fk_budgetcategories_group_id_groups_id_fk",
+      "entityType": "fks",
+      "table": "budgetcategories"
+    },
+    {
+      "columns": [
+        "group_id",
+        "budget_id"
+      ],
+      "tableTo": "budgets",
+      "columnsTo": [
+        "group_id",
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "budgetcategories_group_budget_fk",
+      "entityType": "fks",
+      "table": "budgetcategories"
+    },
+    {
+      "columns": [
+        "group_id",
+        "category_id"
+      ],
+      "tableTo": "categories",
+      "columnsTo": [
+        "group_id",
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "budgetcategories_group_category_fk",
+      "entityType": "fks",
+      "table": "budgetcategories"
+    },
+    {
+      "columns": [
+        "group_id"
+      ],
+      "tableTo": "groups",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "name": "fk_budgetdates_group_id_groups_id_fk",
+      "entityType": "fks",
+      "table": "budgetdates"
+    },
+    {
+      "columns": [
+        "date"
+      ],
+      "tableTo": "dates",
+      "columnsTo": [
+        "date"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "name": "fk_budgetdates_date_dates_date_fk",
+      "entityType": "fks",
+      "table": "budgetdates"
+    },
+    {
+      "columns": [
+        "group_id",
+        "budget_id"
+      ],
+      "tableTo": "budgets",
+      "columnsTo": [
+        "group_id",
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "budgetdates_group_budget_fk",
+      "entityType": "fks",
+      "table": "budgetdates"
+    },
+    {
+      "columns": [
+        "group_id"
+      ],
+      "tableTo": "groups",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "name": "fk_budgets_group_id_groups_id_fk",
+      "entityType": "fks",
+      "table": "budgets"
+    },
+    {
+      "columns": [
+        "group_id"
+      ],
+      "tableTo": "groups",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
       "name": "fk_categories_group_id_groups_id_fk",
       "entityType": "fks",
       "table": "categories"
@@ -504,9 +727,9 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
-      "name": "fk_category_rules_group_id_groups_id_fk",
+      "name": "fk_categoryrules_group_id_groups_id_fk",
       "entityType": "fks",
-      "table": "category_rules"
+      "table": "categoryrules"
     },
     {
       "columns": [
@@ -521,9 +744,9 @@
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": true,
-      "name": "category_rules_group_category_fk",
+      "name": "categoryrules_group_category_fk",
       "entityType": "fks",
-      "table": "category_rules"
+      "table": "categoryrules"
     },
     {
       "columns": [
@@ -536,9 +759,9 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
-      "name": "fk_file_formats_group_id_groups_id_fk",
+      "name": "fk_fileformats_group_id_groups_id_fk",
       "entityType": "fks",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "columns": [
@@ -607,7 +830,7 @@
         "group_id",
         "file_format_id"
       ],
-      "tableTo": "file_formats",
+      "tableTo": "fileformats",
       "columnsTo": [
         "group_id",
         "id"
@@ -615,7 +838,7 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": true,
-      "name": "sources_group_file_format_fk",
+      "name": "sources_group_fileformat_fk",
       "entityType": "fks",
       "table": "sources"
     },
@@ -654,17 +877,38 @@
     {
       "columns": [
         "group_id",
+        "budget_id",
         "category_id"
       ],
-      "tableTo": "categories",
+      "tableTo": "budgetcategories",
       "columnsTo": [
         "group_id",
-        "id"
+        "budget_id",
+        "category_id"
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": true,
-      "name": "transactions_group_category_fk",
+      "name": "transactions_group_budget_category_fk",
+      "entityType": "fks",
+      "table": "transactions"
+    },
+    {
+      "columns": [
+        "group_id",
+        "budget_id",
+        "date"
+      ],
+      "tableTo": "budgetdates",
+      "columnsTo": [
+        "group_id",
+        "budget_id",
+        "date"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "transactions_group_budget_date_fk",
       "entityType": "fks",
       "table": "transactions"
     },
@@ -688,6 +932,33 @@
         "id"
       ],
       "nameExplicit": false,
+      "name": "budgetcategories_pk",
+      "table": "budgetcategories",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "budgetdates_pk",
+      "table": "budgetdates",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "budgets_pk",
+      "table": "budgets",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
       "name": "categories_pk",
       "table": "categories",
       "entityType": "pks"
@@ -697,8 +968,8 @@
         "id"
       ],
       "nameExplicit": false,
-      "name": "category_rules_pk",
-      "table": "category_rules",
+      "name": "categoryrules_pk",
+      "table": "categoryrules",
       "entityType": "pks"
     },
     {
@@ -706,17 +977,8 @@
         "id"
       ],
       "nameExplicit": false,
-      "name": "file_formats_pk",
-      "table": "file_formats",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "invites_pk",
-      "table": "invites",
+      "name": "fileformats_pk",
+      "table": "fileformats",
       "entityType": "pks"
     },
     {
@@ -726,6 +988,15 @@
       "nameExplicit": false,
       "name": "groups_pk",
       "table": "groups",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "invites_pk",
+      "table": "invites",
       "entityType": "pks"
     },
     {
@@ -758,6 +1029,47 @@
     {
       "columns": [
         "group_id",
+        "date"
+      ],
+      "nameExplicit": true,
+      "name": "budgetdates_group_date_uq",
+      "entityType": "uniques",
+      "table": "budgetdates"
+    },
+    {
+      "columns": [
+        "group_id",
+        "budget_id",
+        "date"
+      ],
+      "nameExplicit": true,
+      "name": "budgetdates_group_budget_date_uq",
+      "entityType": "uniques",
+      "table": "budgetdates"
+    },
+    {
+      "columns": [
+        "group_id",
+        "id"
+      ],
+      "nameExplicit": true,
+      "name": "budgets_group_id_uq",
+      "entityType": "uniques",
+      "table": "budgets"
+    },
+    {
+      "columns": [
+        "group_id",
+        "name"
+      ],
+      "nameExplicit": true,
+      "name": "budgets_group_name_uq",
+      "entityType": "uniques",
+      "table": "budgets"
+    },
+    {
+      "columns": [
+        "group_id",
         "id"
       ],
       "nameExplicit": true,
@@ -781,9 +1093,9 @@
         "pattern"
       ],
       "nameExplicit": true,
-      "name": "category_rules_group_pattern_uq",
+      "name": "categoryrules_group_pattern_uq",
       "entityType": "uniques",
-      "table": "category_rules"
+      "table": "categoryrules"
     },
     {
       "columns": [
@@ -791,9 +1103,9 @@
         "id"
       ],
       "nameExplicit": true,
-      "name": "file_formats_group_id_uq",
+      "name": "fileformats_group_id_uq",
       "entityType": "uniques",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "columns": [
@@ -801,9 +1113,9 @@
         "name"
       ],
       "nameExplicit": true,
-      "name": "file_formats_group_name_uq",
+      "name": "fileformats_group_name_uq",
       "entityType": "uniques",
-      "table": "file_formats"
+      "table": "fileformats"
     },
     {
       "columns": [

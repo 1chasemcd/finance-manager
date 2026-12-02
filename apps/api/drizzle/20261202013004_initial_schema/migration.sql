@@ -1,0 +1,120 @@
+CREATE TABLE `budgetcategories` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`budget_id` integer NOT NULL,
+	`category_id` integer NOT NULL,
+	CONSTRAINT `fk_budgetcategories_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `budgetcategories_group_budget_fk` FOREIGN KEY (`group_id`,`budget_id`) REFERENCES `budgets`(`group_id`,`id`),
+	CONSTRAINT `budgetcategories_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `budgetdates` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`budget_id` integer NOT NULL,
+	`date` integer NOT NULL,
+	CONSTRAINT `fk_budgetdates_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `fk_budgetdates_date_dates_date_fk` FOREIGN KEY (`date`) REFERENCES `dates`(`date`),
+	CONSTRAINT `budgetdates_group_budget_fk` FOREIGN KEY (`group_id`,`budget_id`) REFERENCES `budgets`(`group_id`,`id`),
+	CONSTRAINT `budgetdates_group_date_uq` UNIQUE(`group_id`,`date`),
+	CONSTRAINT `budgetdates_group_budget_date_uq` UNIQUE(`group_id`,`budget_id`,`date`)
+);
+--> statement-breakpoint
+CREATE TABLE `budgets` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`name` text NOT NULL,
+	CONSTRAINT `fk_budgets_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `budgets_group_id_uq` UNIQUE(`group_id`,`id`),
+	CONSTRAINT `budgets_group_name_uq` UNIQUE(`group_id`,`name`)
+);
+--> statement-breakpoint
+CREATE TABLE `categories` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`name` text NOT NULL,
+	CONSTRAINT `fk_categories_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `categories_group_id_uq` UNIQUE(`group_id`,`id`),
+	CONSTRAINT `categories_group_name_uq` UNIQUE(`group_id`,`name`)
+);
+--> statement-breakpoint
+CREATE TABLE `categoryrules` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`pattern` text NOT NULL,
+	`category_id` integer,
+	CONSTRAINT `fk_categoryrules_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `categoryrules_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`) ON DELETE CASCADE,
+	CONSTRAINT `categoryrules_group_pattern_uq` UNIQUE(`group_id`,`pattern`)
+);
+--> statement-breakpoint
+CREATE TABLE `fileformats` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`name` text NOT NULL,
+	`skip_rows` integer NOT NULL,
+	`row_pattern` text,
+	`date_index` integer NOT NULL,
+	`summary_index` integer NOT NULL,
+	`amount_index` integer NOT NULL,
+	`date_format` text,
+	`positive_is_spending` integer NOT NULL,
+	CONSTRAINT `fk_fileformats_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `fileformats_group_id_uq` UNIQUE(`group_id`,`id`),
+	CONSTRAINT `fileformats_group_name_uq` UNIQUE(`group_id`,`name`)
+);
+--> statement-breakpoint
+CREATE TABLE `groups` (
+	`id` integer PRIMARY KEY
+);
+--> statement-breakpoint
+CREATE TABLE `invites` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`user_id` integer NOT NULL,
+	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
+	CONSTRAINT `fk_invites_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `fk_invites_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+	CONSTRAINT `invites_group_user_uq` UNIQUE(`group_id`,`user_id`)
+);
+--> statement-breakpoint
+CREATE TABLE `sources` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`name` text NOT NULL,
+	`description` text,
+	`archived` integer DEFAULT false NOT NULL,
+	`owner_id` integer NOT NULL,
+	`file_format_id` integer,
+	CONSTRAINT `fk_sources_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `sources_group_owner_fk` FOREIGN KEY (`group_id`,`owner_id`) REFERENCES `users`(`group_id`,`id`),
+	CONSTRAINT `sources_group_fileformat_fk` FOREIGN KEY (`group_id`,`file_format_id`) REFERENCES `fileformats`(`group_id`,`id`),
+	CONSTRAINT `sources_group_id_uq` UNIQUE(`group_id`,`id`),
+	CONSTRAINT `sources_group_name_uq` UNIQUE(`group_id`,`name`)
+);
+--> statement-breakpoint
+CREATE TABLE `transactions` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`date` text NOT NULL,
+	`amount` integer NOT NULL,
+	`summary` text,
+	`budget_id` integer NOT NULL,
+	`category_id` integer NOT NULL,
+	`source_id` integer NOT NULL,
+	CONSTRAINT `fk_transactions_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `transactions_group_source_fk` FOREIGN KEY (`group_id`,`source_id`) REFERENCES `sources`(`group_id`,`id`),
+	CONSTRAINT `transactions_group_budget_category_fk` FOREIGN KEY (`group_id`,`budget_id`,`category_id`) REFERENCES `budgetcategories`(`group_id`,`budget_id`,`category_id`),
+	CONSTRAINT `transactions_group_budget_date_fk` FOREIGN KEY (`group_id`,`budget_id`,`date`) REFERENCES `budgetdates`(`group_id`,`budget_id`,`date`)
+);
+--> statement-breakpoint
+CREATE TABLE `users` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`subject` text NOT NULL UNIQUE,
+	`email` text NOT NULL UNIQUE,
+	`first_name` text NOT NULL,
+	`last_name` text NOT NULL,
+	CONSTRAINT `fk_users_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `users_group_id_uq` UNIQUE(`group_id`,`id`)
+);

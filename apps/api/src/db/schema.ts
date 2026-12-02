@@ -4,6 +4,10 @@ import { sql } from "drizzle-orm";
 
 const table = snakeCase.table;
 
+const dates = table("dates", {
+  date: integer().primaryKey({ autoIncrement: false }),
+});
+
 export const groups = table("groups", {
   ...id(),
 });
@@ -86,19 +90,74 @@ export const sources = table(
   ],
 );
 
+export const budgets = table(
+  "budgets",
+  {
+    ...id(),
+    ...groupId(),
+    name: text().notNull(),
+  },
+  (table) => [
+    unique("budgets_group_id_uq").on(table.groupId, table.id),
+    unique("budgets_group_name_uq").on(table.groupId, table.name),
+  ],
+);
+
+export const budgetDates = table(
+  "budgetdates",
+  {
+    ...id(),
+    ...groupId(),
+    budgetId: integer().notNull(),
+    date: integer()
+      .notNull()
+      .references(() => dates.date),
+  },
+  (table) => [
+    unique("budgetdates_group_date_uq").on(table.groupId, table.date),
+    unique("budgetdates_group_budget_date_uq").on(table.groupId, table.budgetId, table.date),
+    foreignKey({
+      name: "budgetdates_group_budget_fk",
+      columns: [table.groupId, table.budgetId],
+      foreignColumns: [budgets.groupId, budgets.id],
+    }),
+  ],
+);
+
 export const categories = table(
   "categories",
   {
     ...id(),
     ...groupId(),
     name: text().notNull(),
-    description: text(),
-    archived: integer({ mode: "boolean" }).notNull().default(false),
   },
 
   (table) => [
     unique("categories_group_id_uq").on(table.groupId, table.id),
     unique("categories_group_name_uq").on(table.groupId, table.name),
+  ],
+);
+
+export const budgetCategories = table(
+  "budgetcategories",
+  {
+    ...id(),
+    ...groupId(),
+    budgetId: integer().notNull(),
+    categoryId: integer().notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "budgetcategories_group_budget_fk",
+      columns: [table.groupId, table.budgetId],
+      foreignColumns: [budgets.groupId, budgets.id],
+    }),
+
+    foreignKey({
+      name: "budgetcategories_group_category_fk",
+      columns: [table.groupId, table.categoryId],
+      foreignColumns: [categories.groupId, categories.id],
+    }),
   ],
 );
 
@@ -110,6 +169,7 @@ export const transactions = table(
     date: text().notNull(),
     amount: integer().notNull(),
     summary: text(),
+    budgetId: integer().notNull(),
     categoryId: integer().notNull(),
     sourceId: integer().notNull(),
   },
@@ -121,9 +181,18 @@ export const transactions = table(
     }),
 
     foreignKey({
-      name: "transactions_group_category_fk",
-      columns: [table.groupId, table.categoryId],
-      foreignColumns: [categories.groupId, categories.id],
+      name: "transactions_group_budget_category_fk",
+      columns: [table.groupId, table.budgetId, table.categoryId],
+      foreignColumns: [
+        budgetCategories.groupId,
+        budgetCategories.budgetId,
+        budgetCategories.categoryId,
+      ],
+    }),
+    foreignKey({
+      name: "transactions_group_budget_date_fk",
+      columns: [table.groupId, table.budgetId, table.date],
+      foreignColumns: [budgetDates.groupId, budgetDates.budgetId, budgetDates.date],
     }),
   ],
 );
