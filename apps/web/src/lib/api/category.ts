@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ensureOk } from ".";
-import type { CreateCategoryRequest, UpdateCategoryRequest } from "@finapp/schema";
+import type { WriteCategoryRequest } from "@finapp/schema";
 
 export const categoryQueryKey = ["category"] as const;
 
@@ -38,7 +38,7 @@ export function useQueryCategory(id: number | null | undefined) {
 export function useCreateCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (json: CreateCategoryRequest) => {
+    mutationFn: async (json: WriteCategoryRequest) => {
       const res = await api.category.$post({ json });
       ensureOk(res);
       return res.json();
@@ -56,7 +56,7 @@ export function useCreateCategory() {
 export function useUpdateCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, json }: { id: number; json: UpdateCategoryRequest }) => {
+    mutationFn: async ({ id, json }: { id: number; json: WriteCategoryRequest }) => {
       const res = await api.category[":id"].$put({ param: { id: id.toString() }, json });
       ensureOk(res);
       return res.json();

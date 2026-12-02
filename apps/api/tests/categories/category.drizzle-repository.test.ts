@@ -15,8 +15,6 @@ describe("CategoryDrizzleRepository.byId", () => {
     expect(await categories.byId(group.id, category.id)).toEqual({
       id: category.id,
       name: category.name,
-      description: null,
-      archived: false,
     });
   });
 
@@ -150,7 +148,6 @@ describe("CategoryDrizzleRepository.update", () => {
 
     const result = await categories.update(group.id, -1, {
       name: "Missing",
-      description: null,
       archived: false,
     });
 

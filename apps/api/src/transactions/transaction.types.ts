@@ -4,6 +4,7 @@ export interface Transaction {
   amount: number;
   summary: string | null;
   categoryId: number;
+  budgetId: number;
   sourceId: number;
 }
 
@@ -12,6 +13,7 @@ export interface CreateTransactionInput {
   amount: number;
   summary?: string | null | undefined;
   categoryId: number;
+  budgetId: number;
   sourceId: number;
 }
 

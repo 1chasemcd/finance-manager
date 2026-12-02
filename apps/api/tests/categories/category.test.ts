@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createWorker } from "../test-utils/app-harness";
 import { unwrapResponse } from "../test-utils/unwrap";
-import type { Category, CategoryDetail } from "@/categories/category.types";
+import type { Category } from "@/categories/category.types";
 
 const { app, login } = createWorker();
 
@@ -17,15 +17,12 @@ describe("/api/category", () => {
     const added = await unwrapResponse<Category>(
       authedApp.post("/api/category", {
         name: "Groceries",
-        description: "Food and household items",
       }),
     );
 
     expect(added).toEqual({
       id: added.id,
       name: "Groceries",
-      description: "Food and household items",
-      archived: false,
     });
 
     expect(await unwrapResponse<Category[]>(authedApp.get("/api/category"))).toEqual([added]);
@@ -44,7 +41,7 @@ describe("/api/category", () => {
       archived: true,
     });
 
-    const updated = await unwrapResponse<CategoryDetail>(
+    const updated = await unwrapResponse<Category>(
       authedApp.get(`/api/category/${added.id.toString()}`),
     );
     expect(updated).toEqual({

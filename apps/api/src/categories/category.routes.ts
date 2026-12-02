@@ -1,6 +1,6 @@
 import router from "@/core/router";
 import { zValidator } from "@hono/zod-validator";
-import { createCategorySchema, idSchema, updateCategorySchema } from "@finapp/schema";
+import { writeCategorySchema, idSchema } from "@finapp/schema";
 import type { CategoryService } from "./category.service";
 import { match } from "@finapp/result";
 
@@ -20,9 +20,9 @@ export function createCategoryRoutes({ categoryService }: CategoryRouteDeps) {
       if (!category) return c.body(null, 404);
       return c.json(category, 200);
     })
-    .post("/", zValidator("json", createCategorySchema), async (c) => {
-      const createCategoryRequest = c.req.valid("json");
-      const result = await categoryService.create(createCategoryRequest);
+    .post("/", zValidator("json", writeCategorySchema), async (c) => {
+      const writeCategoryRequest = c.req.valid("json");
+      const result = await categoryService.create(writeCategoryRequest);
       return match(result, {
         Ok: (x) => c.json(x, 201),
         Err: c.body(null, 409),
@@ -31,11 +31,11 @@ export function createCategoryRoutes({ categoryService }: CategoryRouteDeps) {
     .put(
       "/:id",
       zValidator("param", idSchema),
-      zValidator("json", updateCategorySchema),
+      zValidator("json", writeCategorySchema),
       async (c) => {
         const { id } = c.req.valid("param");
-        const updateCategoryRequest = c.req.valid("json");
-        const result = await categoryService.update(id, updateCategoryRequest);
+        const writeCategoryRequest = c.req.valid("json");
+        const result = await categoryService.update(id, writeCategoryRequest);
         return match(result, {
           Ok: (x) => c.json(x, 200),
           NotFound: c.body(null, 404),

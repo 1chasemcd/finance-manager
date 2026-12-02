@@ -5,7 +5,7 @@ import { categories } from "@/db/schema";
 import { and, eq, getColumns } from "drizzle-orm";
 import type { CategoryRepository } from "./category.repository";
 import { handleSqliteConstraintError } from "@/db/errors";
-import type { CreateCategoryRequest, UpdateCategoryRequest } from "@finapp/schema";
+import type { WriteCategoryRequest } from "@finapp/schema";
 
 export class CategoryDrizzleRepository implements CategoryRepository {
   constructor(private readonly db: Db) {}
@@ -21,7 +21,7 @@ export class CategoryDrizzleRepository implements CategoryRepository {
     return this.db.query.categories.findMany({ columns: { groupId: false }, where: { groupId } });
   }
 
-  async create(groupId: number, input: CreateCategoryRequest): Promise<Result<Category>> {
+  async create(groupId: number, input: WriteCategoryRequest): Promise<Result<Category>> {
     const { groupId: _, ...returningColumns } = getColumns(categories);
 
     const result = await handleSqliteConstraintError(() =>
@@ -35,7 +35,7 @@ export class CategoryDrizzleRepository implements CategoryRepository {
     return ok(result.data[0]);
   }
 
-  async update(groupId: number, id: number, input: UpdateCategoryRequest): Promise<Result> {
+  async update(groupId: number, id: number, input: WriteCategoryRequest): Promise<Result> {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .update(categories)

@@ -6,7 +6,7 @@ import { CategoryService } from "@/categories/category.service";
 import { CurrentUser } from "@/identity/current-user";
 
 const repos = createFakeRepositoryContainer();
-const { seedGroup, seedUser, seedCategory, seedTransaction } = createDataSeeds(repos);
+const { seedGroup, seedUser, seedCategory } = createDataSeeds(repos);
 
 async function setup() {
   const group = await seedGroup();
@@ -15,7 +15,7 @@ async function setup() {
   return {
     group,
     user,
-    service: new CategoryService(repos.categories, repos.transactions, currentUser),
+    service: new CategoryService(repos.categories, currentUser),
   };
 }
 
@@ -45,14 +45,6 @@ describe("CategoryService.get", () => {
     const { service } = await setup();
 
     expect(await service.get(-1)).toBeUndefined();
-  });
-
-  it("returns canDelete false when there are transactions with a category", async () => {
-    const { group, service } = await setup();
-    const category = await seedCategory({ group });
-    await seedTransaction({ group, category });
-
-    expect((await service.get(category.id))?.canDelete).toBe(false);
   });
 });
 
@@ -87,30 +79,19 @@ describe("CategoryService.all", () => {
 describe("CategoryService.create", () => {
   it("adds category to db and returns same category", async () => {
     const name = "Groceries";
-    const description = "Food and household items";
 
     const { group, service } = await setup();
 
-    const returned = await unwrap(service.create({ name, description }));
+    const returned = await unwrap(service.create({ name }));
 
     expect(returned.id).greaterThan(0);
     expect(returned).toEqual({
       id: returned.id,
       name,
-      description,
-      archived: false,
     });
 
     const created = await repos.categories.byId(group.id, returned.id);
     expect(created).toEqual(returned);
-  });
-
-  it("defaults description to null when omitted", async () => {
-    const { service } = await setup();
-
-    const returned = await unwrap(service.create({ name: "Groceries" }));
-
-    expect(returned.description).toBeNull();
   });
 });
 
@@ -122,16 +103,12 @@ describe("CategoryService.update", () => {
     const result = await unwrap(
       service.update(category.id, {
         name: "Dining",
-        description: "Restaurants and takeout",
-        archived: true,
       }),
     );
 
     expect(result).toEqual({
       id: category.id,
       name: "Dining",
-      description: "Restaurants and takeout",
-      archived: true,
     });
 
     const updated = await repos.categories.byId(group.id, category.id);
@@ -139,8 +116,6 @@ describe("CategoryService.update", () => {
     expect(updated).toEqual({
       id: category.id,
       name: "Dining",
-      description: "Restaurants and takeout",
-      archived: true,
     });
   });
 
@@ -149,8 +124,6 @@ describe("CategoryService.update", () => {
 
     const result = await service.update(-1, {
       name: "Missing",
-      description: null,
-      archived: false,
     });
 
     expect(result.isErr && result.error).toBe("NotFound");

@@ -1,10 +1,8 @@
-import type { CategoryDetail, Category } from "./category.types";
+import type { Category } from "./category.types";
 import type { CurrentUser } from "@/identity/current-user";
 import { err, ok, type Result } from "@finapp/result";
 import type { CategoryRepository } from "./category.repository";
-import type { CreateCategoryRequest, UpdateCategoryRequest } from "@finapp/schema";
-import type { TransactionRepository } from "@/transactions/transaction.repository";
-import { normalizeProp } from "@/core/helpers";
+import type { WriteCategoryRequest } from "@finapp/schema";
 
 type NotFound = "NotFound";
 type Conflict = "Conflict";
@@ -12,7 +10,6 @@ type Conflict = "Conflict";
 export class CategoryService {
   constructor(
     private readonly categories: CategoryRepository,
-    private readonly transactions: TransactionRepository,
     private readonly currentUser: CurrentUser,
   ) {}
 
@@ -21,23 +18,20 @@ export class CategoryService {
     return this.categories.all(groupId);
   }
 
-  async get(id: number): Promise<CategoryDetail | undefined> {
+  get(id: number): Promise<Category | undefined> {
     const { groupId } = this.currentUser.require();
-    const result = await this.categories.byId(groupId, id);
-    return result && { ...result, canDelete: await this.canDelete(result.id) };
+    return this.categories.byId(groupId, id);
   }
 
-  create(request: CreateCategoryRequest): Promise<Result<Category>> {
-    normalizeProp(request, "description");
+  create(request: WriteCategoryRequest): Promise<Result<Category>> {
     const { groupId } = this.currentUser.require();
     return this.categories.create(groupId, request);
   }
 
   async update(
     id: number,
-    request: UpdateCategoryRequest,
+    request: WriteCategoryRequest,
   ): Promise<Result<Category, NotFound | Conflict>> {
-    normalizeProp(request, "description");
     const { groupId } = this.currentUser.require();
 
     const toUpdate = await this.categories.byId(groupId, id);
@@ -55,17 +49,8 @@ export class CategoryService {
     const toDelete = await this.categories.byId(groupId, id);
     if (!toDelete) return err("NotFound");
 
-    const canDelete = await this.canDelete(id);
-    if (!canDelete) return err("Conflict");
-
     const result = await this.categories.delete(groupId, id);
     if (result.isErr) return err("Conflict");
     return result;
-  }
-
-  private async canDelete(id: number): Promise<boolean> {
-    const { groupId } = this.currentUser.require();
-    const transactions = await this.transactions.search(groupId, { categoryId: id });
-    return transactions.length === 0;
   }
 }

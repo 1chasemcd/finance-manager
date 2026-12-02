@@ -20,9 +20,8 @@ import type {
   Transaction,
 } from "@/transactions/transaction.types";
 import type {
-  CreateCategoryRequest,
+  WriteCategoryRequest,
   CreateSourceRequest,
-  UpdateCategoryRequest,
   UpdateSourceRequest,
   WriteCategoryRuleRequest,
   WriteFileFormatRequest,
@@ -220,24 +219,14 @@ type FakeCategoryRepository = CategoryRepository & FakeRepository<WithGroup<Cate
 export function createFakeCategoryRepository(): FakeCategoryRepository {
   const records: WithGroup<Category>[] = [];
 
-  const createMapper = (input: CreateCategoryRequest) => ({
-    ...input,
-    description: input.description ?? null,
-    archived: false,
-  });
-
-  const updateMapper = (input: UpdateCategoryRequest) => ({
-    ...input,
-    description: input.description ?? null,
-    archived: input.archived,
-  });
+  const mapper = (input: WriteCategoryRequest) => input;
 
   return {
     records,
     byId: byIdCapability(records),
     all: allCapability(records),
-    create: createCapability(records, createMapper),
-    update: updateCapability(records, updateMapper),
+    create: createCapability(records, mapper),
+    update: updateCapability(records, mapper),
     delete: deleteCapability(records),
   };
 }
