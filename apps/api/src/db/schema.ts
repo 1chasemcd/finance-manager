@@ -1,12 +1,8 @@
 import { foreignKey, integer, snakeCase, text, unique } from "drizzle-orm/sqlite-core";
-import { id, groupId } from "./utils";
+import { id, groupId, checkDate } from "./utils";
 import { sql } from "drizzle-orm";
 
 const table = snakeCase.table;
-
-const dates = table("dates", {
-  date: integer().primaryKey({ autoIncrement: false }),
-});
 
 export const groups = table("groups", {
   ...id(),
@@ -69,7 +65,6 @@ export const sources = table(
     ...id(),
     ...groupId(),
     name: text().notNull(),
-    description: text(),
     archived: integer({ mode: "boolean" }).notNull().default(false),
     ownerId: integer().notNull(),
     fileFormatId: integer(),
@@ -106,14 +101,12 @@ export const budgets = table(
 export const budgetDates = table(
   "budgetdates",
   {
-    ...id(),
     ...groupId(),
     budgetId: integer().notNull(),
-    date: integer()
-      .notNull()
-      .references(() => dates.date),
+    date: text().notNull(),
   },
   (table) => [
+    checkDate(table.date),
     unique("budgetdates_group_date_uq").on(table.groupId, table.date),
     unique("budgetdates_group_budget_date_uq").on(table.groupId, table.budgetId, table.date),
     foreignKey({

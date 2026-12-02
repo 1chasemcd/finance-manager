@@ -9,15 +9,17 @@ CREATE TABLE `budgetcategories` (
 );
 --> statement-breakpoint
 CREATE TABLE `budgetdates` (
-	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
 	`budget_id` integer NOT NULL,
-	`date` integer NOT NULL,
+	`date` text NOT NULL,
 	CONSTRAINT `fk_budgetdates_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
-	CONSTRAINT `fk_budgetdates_date_dates_date_fk` FOREIGN KEY (`date`) REFERENCES `dates`(`date`),
 	CONSTRAINT `budgetdates_group_budget_fk` FOREIGN KEY (`group_id`,`budget_id`) REFERENCES `budgets`(`group_id`,`id`),
 	CONSTRAINT `budgetdates_group_date_uq` UNIQUE(`group_id`,`date`),
-	CONSTRAINT `budgetdates_group_budget_date_uq` UNIQUE(`group_id`,`budget_id`,`date`)
+	CONSTRAINT `budgetdates_group_budget_date_uq` UNIQUE(`group_id`,`budget_id`,`date`),
+	CONSTRAINT "date_valid" CHECK(
+      "date" GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]' 
+      AND date("date") IS "date"
+    )
 );
 --> statement-breakpoint
 CREATE TABLE `budgets` (
@@ -82,7 +84,6 @@ CREATE TABLE `sources` (
 	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
 	`name` text NOT NULL,
-	`description` text,
 	`archived` integer DEFAULT false NOT NULL,
 	`owner_id` integer NOT NULL,
 	`file_format_id` integer,

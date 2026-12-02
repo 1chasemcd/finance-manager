@@ -1,10 +1,10 @@
 {
-  "id": "dab3af41-e4ad-4111-b1b0-f3f7c09501ea",
-  "prevIds": [
-    "8d76028b-6fb5-4bb8-951f-bad83307526b"
-  ],
   "version": "7",
   "dialect": "sqlite",
+  "id": "906e1f0e-b63d-4940-b3f3-c1c9e8ad2bc2",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
   "ddl": [
     {
       "name": "budgetcategories",
@@ -92,16 +92,6 @@
     },
     {
       "type": "integer",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "name": "id",
-      "entityType": "columns",
-      "table": "budgetdates"
-    },
-    {
-      "type": "integer",
       "notNull": true,
       "autoincrement": false,
       "default": null,
@@ -121,7 +111,7 @@
       "table": "budgetdates"
     },
     {
-      "type": "integer",
+      "type": "text",
       "notNull": true,
       "autoincrement": false,
       "default": null,
@@ -411,16 +401,6 @@
       "table": "sources"
     },
     {
-      "type": "text",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "name": "description",
-      "entityType": "columns",
-      "table": "sources"
-    },
-    {
       "type": "integer",
       "notNull": true,
       "autoincrement": false,
@@ -651,21 +631,6 @@
       "onDelete": "NO ACTION",
       "nameExplicit": false,
       "name": "fk_budgetdates_group_id_groups_id_fk",
-      "entityType": "fks",
-      "table": "budgetdates"
-    },
-    {
-      "columns": [
-        "date"
-      ],
-      "tableTo": "dates",
-      "columnsTo": [
-        "date"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
-      "nameExplicit": false,
-      "name": "fk_budgetdates_date_dates_date_fk",
       "entityType": "fks",
       "table": "budgetdates"
     },
@@ -941,15 +906,6 @@
         "id"
       ],
       "nameExplicit": false,
-      "name": "budgetdates_pk",
-      "table": "budgetdates",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
       "name": "budgets_pk",
       "table": "budgets",
       "entityType": "pks"
@@ -1174,6 +1130,12 @@
       "name": "users_email_unique",
       "entityType": "uniques",
       "table": "users"
+    },
+    {
+      "value": "\n      \"date\" GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]' \n      AND date(\"date\") IS \"date\"\n    ",
+      "name": "date_valid",
+      "entityType": "checks",
+      "table": "budgetdates"
     }
   ],
   "renames": []
