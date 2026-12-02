@@ -1,22 +1,22 @@
 import { err, ok, type Result } from "@finapp/result";
 import type { CurrentUser } from "@/identity/current-user";
 import type { UserRepository } from "@/users/user.repository";
-import type { GroupInviteRepository } from "./group-invite.repository";
-import type { GroupInvite } from "./group-invites.types";
+import type { InviteRepository } from "./invite.repository";
+import type { Invite } from "./invite.types";
 
-export const GROUP_INVITE_VALID_DURATION_MS = 24 * 60 * 60 * 1000;
+export const INVITE_VALID_DURATION_MS = 24 * 60 * 60 * 1000;
 
-export class GroupInviteService {
+export class InviteService {
   constructor(
     private readonly users: UserRepository,
-    private readonly groupInvites: GroupInviteRepository,
+    private readonly invites: InviteRepository,
     private readonly currentUser: CurrentUser,
     private readonly currentTime: () => Date,
   ) {}
 
-  async getPendingInvites(): Promise<GroupInvite[]> {
+  async getPendingInvites(): Promise<Invite[]> {
     const user = this.currentUser.require();
-    const invites = await this.groupInvites.byUser(user.id);
+    const invites = await this.invites.byUser(user.id);
 
     const oldestDate = this.getOldestValidInviteDate();
 
@@ -26,12 +26,12 @@ export class GroupInviteService {
   async inviteUserToGroup(emailOfUserToInvite: string): Promise<void> {
     const groupId = this.currentUser.require().groupId;
 
-    await this.groupInvites.deleteExpired(this.getOldestValidInviteDate());
+    await this.invites.deleteExpired(this.getOldestValidInviteDate());
 
     const user = await this.users.byEmail(emailOfUserToInvite);
     if (!user) return; // fail silently if user not found
 
-    await this.groupInvites.create(groupId, user.id);
+    await this.invites.create(groupId, user.id);
   }
 
   async acceptInviteToGroup(inviteId: number): Promise<Result> {
@@ -40,7 +40,7 @@ export class GroupInviteService {
 
     const userId = this.currentUser.require().id;
     await this.users.update(userId, { groupId: invite.data.groupId });
-    await this.groupInvites.delete(invite.data.id);
+    await this.invites.delete(invite.data.id);
     return ok();
   }
 
@@ -48,19 +48,19 @@ export class GroupInviteService {
     const invite = await this.getInviteById(inviteId);
     if (invite.isErr) return invite;
 
-    await this.groupInvites.delete(invite.data.id);
+    await this.invites.delete(invite.data.id);
     return ok();
   }
 
   async cleanupExpiredInvites(): Promise<void> {
-    await this.groupInvites.deleteExpired(this.getOldestValidInviteDate());
+    await this.invites.deleteExpired(this.getOldestValidInviteDate());
   }
 
   private getOldestValidInviteDate(): Date {
-    return new Date(this.currentTime().getTime() - GROUP_INVITE_VALID_DURATION_MS);
+    return new Date(this.currentTime().getTime() - INVITE_VALID_DURATION_MS);
   }
 
-  private async getInviteById(inviteId: number): Promise<Result<GroupInvite>> {
+  private async getInviteById(inviteId: number): Promise<Result<Invite>> {
     const invite = (await this.getPendingInvites()).find((i) => i.id == inviteId);
     if (!invite) return err();
     return ok(invite);

@@ -10,16 +10,16 @@ const DAY_MS = 24 * HOUR_MS;
 const d1 = await createFakeD1();
 const repos = await createRepositoryContainer(d1);
 const { seedUser } = createDataSeeds(repos);
-const { groupInvites } = repos;
+const { invites } = repos;
 
-describe("GroupInviteDrizzleRepository.create", () => {
+describe("InviteDrizzleRepository.create", () => {
   it("inserts an invite with a id and a creation timestamp", async () => {
     const user = await seedUser();
     const other = await seedUser();
 
-    unwrap(await groupInvites.create(user.groupId, other.id));
+    unwrap(await invites.create(user.groupId, other.id));
 
-    const rows = await groupInvites.byUser(other.id);
+    const rows = await invites.byUser(other.id);
     expect(rows).toHaveLength(1);
     const invite = rows[0];
     if (invite === undefined) throw new Error("expected an invite");
@@ -35,100 +35,100 @@ describe("GroupInviteDrizzleRepository.create", () => {
     const second = await seedUser();
     const invitee = await seedUser();
 
-    unwrap(await groupInvites.create(first.groupId, invitee.id));
-    unwrap(await groupInvites.create(second.groupId, invitee.id));
+    unwrap(await invites.create(first.groupId, invitee.id));
+    unwrap(await invites.create(second.groupId, invitee.id));
 
-    expect(await groupInvites.byUser(invitee.id)).toHaveLength(2);
+    expect(await invites.byUser(invitee.id)).toHaveLength(2);
   });
 });
 
-describe("GroupInviteDrizzleRepository.byUser", () => {
+describe("InviteDrizzleRepository.byUser", () => {
   it("returns only that user's invites", async () => {
     const user = await seedUser();
     const invitee = await seedUser();
     const otherInvitee = await seedUser();
 
-    unwrap(await groupInvites.create(user.groupId, invitee.id));
-    unwrap(await groupInvites.create(user.groupId, otherInvitee.id));
+    unwrap(await invites.create(user.groupId, invitee.id));
+    unwrap(await invites.create(user.groupId, otherInvitee.id));
 
-    expect(await groupInvites.byUser(invitee.id)).toHaveLength(1);
-    expect(await groupInvites.byUser(9999)).toEqual([]);
+    expect(await invites.byUser(invitee.id)).toHaveLength(1);
+    expect(await invites.byUser(9999)).toEqual([]);
   });
 });
 
-describe("GroupInviteDrizzleRepository.delete", () => {
+describe("InviteDrizzleRepository.delete", () => {
   it("deletes an existing invite", async () => {
     const user = await seedUser();
     const invitee = await seedUser();
-    unwrap(await groupInvites.create(user.groupId, invitee.id));
-    const [invite] = await groupInvites.byUser(invitee.id);
+    unwrap(await invites.create(user.groupId, invitee.id));
+    const [invite] = await invites.byUser(invitee.id);
     if (invite === undefined) throw new Error("expected an invite");
 
-    unwrap(await groupInvites.delete(invite.id));
-    expect(await groupInvites.byUser(invitee.id)).toEqual([]);
+    unwrap(await invites.delete(invite.id));
+    expect(await invites.byUser(invitee.id)).toEqual([]);
   });
 
   it("returns DeleteError when there is nothing to delete", async () => {
-    expect((await groupInvites.delete(4242)).isErr).toBe(true);
+    expect((await invites.delete(4242)).isErr).toBe(true);
   });
 
   it("returns DeleteError when the invite was already deleted", async () => {
     const user = await seedUser();
     const invitee = await seedUser();
-    unwrap(await groupInvites.create(user.groupId, invitee.id));
-    const [invite] = await groupInvites.byUser(invitee.id);
+    unwrap(await invites.create(user.groupId, invitee.id));
+    const [invite] = await invites.byUser(invitee.id);
     if (invite === undefined) throw new Error("expected an invite");
 
-    unwrap(await groupInvites.delete(invite.id));
-    expect((await groupInvites.delete(invite.id)).isErr).toBe(true);
+    unwrap(await invites.delete(invite.id));
+    expect((await invites.delete(invite.id)).isErr).toBe(true);
   });
 });
 
-describe("GroupInviteDrizzleRepository.deleteExpired", () => {
+describe("InviteDrizzleRepository.deleteExpired", () => {
   it("removes invites created before the cutoff", async () => {
     const user = await seedUser();
     const staleInvitee = await seedUser();
     const freshInvitee = await seedUser();
-    unwrap(await groupInvites.create(user.groupId, staleInvitee.id));
-    unwrap(await groupInvites.create(user.groupId, freshInvitee.id));
-    const [stale] = await groupInvites.byUser(staleInvitee.id);
+    unwrap(await invites.create(user.groupId, staleInvitee.id));
+    unwrap(await invites.create(user.groupId, freshInvitee.id));
+    const [stale] = await invites.byUser(staleInvitee.id);
     if (stale === undefined) throw new Error("expected an invite");
 
     const staleCreatedAt = Math.floor((Date.now() - 2 * DAY_MS) / 1000);
     await d1
-      .prepare("UPDATE group_invites SET created_at = ? WHERE id = ?")
+      .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
       .bind(staleCreatedAt, stale.id)
       .run();
 
-    await groupInvites.deleteExpired(new Date(Date.now() - DAY_MS));
+    await invites.deleteExpired(new Date(Date.now() - DAY_MS));
 
-    expect(await groupInvites.byUser(staleInvitee.id)).toEqual([]);
-    expect(await groupInvites.byUser(freshInvitee.id)).toHaveLength(1);
+    expect(await invites.byUser(staleInvitee.id)).toEqual([]);
+    expect(await invites.byUser(freshInvitee.id)).toHaveLength(1);
   });
 
   it("keeps invites created exactly at the cutoff", async () => {
     const user = await seedUser();
     const invitee = await seedUser();
-    unwrap(await groupInvites.create(user.groupId, invitee.id));
-    const [invite] = await groupInvites.byUser(invitee.id);
+    unwrap(await invites.create(user.groupId, invitee.id));
+    const [invite] = await invites.byUser(invitee.id);
     if (invite === undefined) throw new Error("expected an invite");
 
     const cutoffSeconds = Math.floor(Date.now() / 1000) - Math.floor(DAY_MS / 1000);
     await d1
-      .prepare("UPDATE group_invites SET created_at = ? WHERE id = ?")
+      .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
       .bind(cutoffSeconds, invite.id)
       .run();
 
-    await groupInvites.deleteExpired(new Date(cutoffSeconds * 1000));
+    await invites.deleteExpired(new Date(cutoffSeconds * 1000));
 
-    expect(await groupInvites.byUser(invitee.id)).toHaveLength(1);
+    expect(await invites.byUser(invitee.id)).toHaveLength(1);
 
     await d1
-      .prepare("UPDATE group_invites SET created_at = ? WHERE id = ?")
+      .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
       .bind(cutoffSeconds - 1, invite.id)
       .run();
-    await groupInvites.deleteExpired(new Date(cutoffSeconds * 1000));
+    await invites.deleteExpired(new Date(cutoffSeconds * 1000));
 
-    expect(await groupInvites.byUser(invitee.id)).toEqual([]);
+    expect(await invites.byUser(invitee.id)).toEqual([]);
   });
 });

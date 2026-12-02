@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { AccountService } from "@/accounts/account.service";
-import { GroupInviteService } from "@/group-invites/group-invite.service";
+import { InviteService } from "@/invites/invite.service";
 import { CurrentUser } from "@/identity/current-user";
 import type { RequestContextData } from "@/middleware/request-context";
 import { createFakeClock } from "../test-utils/fake-clock";
 import {
-  createFakeGroupInviteRepository,
+  createFakeInviteRepository,
   createFakeUserRepository,
 } from "../test-utils/fake-repositories";
 import { unwrap } from "../test-utils/unwrap";
@@ -16,10 +16,10 @@ const HOUR_MS = 60 * 60 * 1000;
 function setup() {
   const clock = createFakeClock(NOW);
   const users = createFakeUserRepository();
-  const invites = createFakeGroupInviteRepository(clock.currentTime);
+  const invites = createFakeInviteRepository(clock.currentTime);
   const requestContext: RequestContextData = {};
   const currentUser = new CurrentUser(() => requestContext);
-  const inviteService = new GroupInviteService(users, invites, currentUser, clock.currentTime);
+  const inviteService = new InviteService(users, invites, currentUser, clock.currentTime);
   const service = new AccountService(users, inviteService, currentUser);
 
   const me = {

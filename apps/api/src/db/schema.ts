@@ -21,8 +21,8 @@ export const users = table(
   (table) => [unique("users_group_id_uq").on(table.groupId, table.id)],
 );
 
-export const groupInvites = table(
-  "group_invites",
+export const invites = table(
+  "invites",
   {
     ...id(),
     ...groupId(),
@@ -33,7 +33,7 @@ export const groupInvites = table(
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (table) => [unique("group_invites_group_user_uq").on(table.groupId, table.userId)],
+  (table) => [unique("invites_group_user_uq").on(table.groupId, table.userId)],
 );
 
 export const fileFormats = table(

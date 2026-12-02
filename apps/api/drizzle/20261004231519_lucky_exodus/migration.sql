@@ -1,11 +1,11 @@
-CREATE TABLE `group_invites` (
+CREATE TABLE `invites` (
 	`id` integer PRIMARY KEY AUTOINCREMENT,
 	`public_id` text NOT NULL UNIQUE,
 	`group_id` integer NOT NULL,
 	`user_id` integer NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
-	CONSTRAINT `fk_group_invites_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
-	CONSTRAINT `fk_group_invites_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`)
+	CONSTRAINT `fk_invites_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `fk_invites_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`)
 );
 --> statement-breakpoint
 CREATE TABLE `groups` (

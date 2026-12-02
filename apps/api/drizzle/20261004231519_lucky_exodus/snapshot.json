@@ -7,7 +7,7 @@
   ],
   "ddl": [
     {
-      "name": "group_invites",
+      "name": "invites",
       "entityType": "tables"
     },
     {
@@ -26,7 +26,7 @@
       "generated": null,
       "name": "id",
       "entityType": "columns",
-      "table": "group_invites"
+      "table": "invites"
     },
     {
       "type": "text",
@@ -36,7 +36,7 @@
       "generated": null,
       "name": "public_id",
       "entityType": "columns",
-      "table": "group_invites"
+      "table": "invites"
     },
     {
       "type": "integer",
@@ -46,7 +46,7 @@
       "generated": null,
       "name": "group_id",
       "entityType": "columns",
-      "table": "group_invites"
+      "table": "invites"
     },
     {
       "type": "integer",
@@ -56,7 +56,7 @@
       "generated": null,
       "name": "user_id",
       "entityType": "columns",
-      "table": "group_invites"
+      "table": "invites"
     },
     {
       "type": "integer",
@@ -66,7 +66,7 @@
       "generated": null,
       "name": "created_at",
       "entityType": "columns",
-      "table": "group_invites"
+      "table": "invites"
     },
     {
       "type": "integer",
@@ -149,9 +149,9 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
-      "name": "fk_group_invites_group_id_groups_id_fk",
+      "name": "fk_invites_group_id_groups_id_fk",
       "entityType": "fks",
-      "table": "group_invites"
+      "table": "invites"
     },
     {
       "columns": [
@@ -164,9 +164,9 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
-      "name": "fk_group_invites_user_id_users_id_fk",
+      "name": "fk_invites_user_id_users_id_fk",
       "entityType": "fks",
-      "table": "group_invites"
+      "table": "invites"
     },
     {
       "columns": [
@@ -188,8 +188,8 @@
         "id"
       ],
       "nameExplicit": false,
-      "name": "group_invites_pk",
-      "table": "group_invites",
+      "name": "invites_pk",
+      "table": "invites",
       "entityType": "pks"
     },
     {
@@ -215,9 +215,9 @@
         "public_id"
       ],
       "nameExplicit": false,
-      "name": "group_invites_public_id_unique",
+      "name": "invites_public_id_unique",
       "entityType": "uniques",
-      "table": "group_invites"
+      "table": "invites"
     },
     {
       "columns": [

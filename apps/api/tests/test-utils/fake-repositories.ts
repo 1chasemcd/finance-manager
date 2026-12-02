@@ -1,6 +1,6 @@
 import { Err, err, Ok, ok, type Result } from "@finapp/result";
-import type { GroupInviteRepository } from "@/group-invites/group-invite.repository";
-import type { GroupInvite } from "@/group-invites/group-invites.types";
+import type { InviteRepository } from "@/invites/invite.repository";
+import type { Invite } from "@/invites/invite.types";
 import type { GroupRepository } from "@/groups/group.repository";
 import type { Group } from "@/groups/group.types";
 import type { User } from "@/users/user.types";
@@ -166,12 +166,12 @@ export function createFakeGroupRepository(): FakeGroupRepository {
   };
 }
 
-type FakeGroupInviteRepository = GroupInviteRepository & FakeRepository<GroupInvite>;
+type FakeInviteRepository = InviteRepository & FakeRepository<Invite>;
 
-export function createFakeGroupInviteRepository(
+export function createFakeInviteRepository(
   currentTime: () => Date = () => new Date(),
-): FakeGroupInviteRepository {
-  const records: GroupInvite[] = [];
+): FakeInviteRepository {
+  const records: Invite[] = [];
   let nextId = 1;
 
   return {

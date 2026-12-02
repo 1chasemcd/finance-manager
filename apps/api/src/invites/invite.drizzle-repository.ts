@@ -1,0 +1,27 @@
+import { err, ok, type Result } from "@finapp/result";
+import type { Invite } from "./invite.types";
+import type { InviteRepository } from "./invite.repository";
+import type { Db } from "@/db/client";
+import { invites } from "@/db/schema";
+import { eq, lt } from "drizzle-orm";
+
+export class InviteDrizzleRepository implements InviteRepository {
+  constructor(private readonly db: Db) {}
+
+  async create(groupId: number, userId: number): Promise<Result<Invite>> {
+    const [newRow] = await this.db.insert(invites).values({ groupId, userId }).returning();
+    if (!newRow) return err();
+    return ok(newRow);
+  }
+  async byUser(userId: number): Promise<Invite[]> {
+    return await this.db.select().from(invites).where(eq(invites.userId, userId));
+  }
+  async delete(id: number): Promise<Result> {
+    const res = await this.db.delete(invites).where(eq(invites.id, id));
+    if (res.meta.changes === 0) return err();
+    return ok();
+  }
+  async deleteExpired(expirationDate: Date): Promise<void> {
+    await this.db.delete(invites).where(lt(invites.createdAt, expirationDate));
+  }
+}

@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  GROUP_INVITE_VALID_DURATION_MS,
-  GroupInviteService,
-} from "@/group-invites/group-invite.service";
+import { INVITE_VALID_DURATION_MS, InviteService } from "@/invites/invite.service";
 import { CurrentUser } from "@/identity/current-user";
 import {
-  createFakeGroupInviteRepository,
+  createFakeInviteRepository,
   createFakeUserRepository,
 } from "../test-utils/fake-repositories";
 import { unwrap } from "../test-utils/unwrap";
@@ -18,10 +15,10 @@ const HOUR_MS = 60 * 60 * 1000;
 function setup() {
   const clock = createFakeClock(NOW);
   const users = createFakeUserRepository();
-  const invites = createFakeGroupInviteRepository(clock.currentTime);
+  const invites = createFakeInviteRepository(clock.currentTime);
   const requestContext: RequestContextData = {};
   const currentUser = new CurrentUser(() => requestContext);
-  const service = new GroupInviteService(users, invites, currentUser, clock.currentTime);
+  const service = new InviteService(users, invites, currentUser, clock.currentTime);
 
   const me = {
     id: 1,
@@ -45,7 +42,7 @@ function setup() {
   return { clock, users, invites, requestContext, service, me, other };
 }
 
-describe("GroupInviteService.getPendingInvites", () => {
+describe("InviteService.getPendingInvites", () => {
   it("requires an authenticated user", async () => {
     const { service, requestContext } = setup();
     delete requestContext.user;
@@ -69,7 +66,7 @@ describe("GroupInviteService.getPendingInvites", () => {
   it("keeps invites issued within the validity window", async () => {
     const { service, invites, clock, me } = setup();
     await unwrap(invites.create(2, me.id));
-    clock.advance(GROUP_INVITE_VALID_DURATION_MS - HOUR_MS);
+    clock.advance(INVITE_VALID_DURATION_MS - HOUR_MS);
 
     expect(await service.getPendingInvites()).toHaveLength(1);
   });
@@ -77,7 +74,7 @@ describe("GroupInviteService.getPendingInvites", () => {
   it("keeps an invite issued exactly at the window boundary", async () => {
     const { service, invites, clock, me } = setup();
     await unwrap(invites.create(2, me.id));
-    clock.advance(GROUP_INVITE_VALID_DURATION_MS);
+    clock.advance(INVITE_VALID_DURATION_MS);
 
     expect(await service.getPendingInvites()).toHaveLength(1);
   });
@@ -85,13 +82,13 @@ describe("GroupInviteService.getPendingInvites", () => {
   it("drops invites older than the validity window", async () => {
     const { service, invites, clock, me } = setup();
     await unwrap(invites.create(2, me.id));
-    clock.advance(GROUP_INVITE_VALID_DURATION_MS + 1);
+    clock.advance(INVITE_VALID_DURATION_MS + 1);
 
     expect(await service.getPendingInvites()).toHaveLength(0);
   });
 });
 
-describe("GroupInviteService.inviteUserToGroup", () => {
+describe("InviteService.inviteUserToGroup", () => {
   it("requires an authenticated user", async () => {
     const { service, requestContext, other } = setup();
     delete requestContext.user;
@@ -135,7 +132,7 @@ describe("GroupInviteService.inviteUserToGroup", () => {
     await service.inviteUserToGroup(other.email);
     const expiredId = invites.records[0]?.id;
 
-    clock.advance(GROUP_INVITE_VALID_DURATION_MS + HOUR_MS);
+    clock.advance(INVITE_VALID_DURATION_MS + HOUR_MS);
     await service.inviteUserToGroup(other.email);
 
     expect(invites.records).toHaveLength(1);
@@ -144,7 +141,7 @@ describe("GroupInviteService.inviteUserToGroup", () => {
   });
 });
 
-describe("GroupInviteService.acceptInviteToGroup", () => {
+describe("InviteService.acceptInviteToGroup", () => {
   it("moves the current user into the inviting group and deletes the invite", async () => {
     const { service, invites, requestContext, me, other } = setup();
     await service.inviteUserToGroup(other.email);
@@ -177,7 +174,7 @@ describe("GroupInviteService.acceptInviteToGroup", () => {
     await service.inviteUserToGroup(other.email);
     const invite = invites.records[0];
     if (invite === undefined) throw new Error("expected an invite");
-    clock.advance(GROUP_INVITE_VALID_DURATION_MS + HOUR_MS);
+    clock.advance(INVITE_VALID_DURATION_MS + HOUR_MS);
 
     requestContext.user = other;
     expect((await service.acceptInviteToGroup(invite.id)).isErr).toBe(true);
@@ -196,7 +193,7 @@ describe("GroupInviteService.acceptInviteToGroup", () => {
   });
 });
 
-describe("GroupInviteService.declineInviteToGroup", () => {
+describe("InviteService.declineInviteToGroup", () => {
   it("deletes the invite without changing groups", async () => {
     const { service, invites, requestContext, other } = setup();
     await service.inviteUserToGroup(other.email);
@@ -217,12 +214,12 @@ describe("GroupInviteService.declineInviteToGroup", () => {
   });
 });
 
-describe("GroupInviteService.cleanupExpiredInvites", () => {
+describe("InviteService.cleanupExpiredInvites", () => {
   it("removes only the invites outside the validity window", async () => {
     const { service, invites, clock, me } = setup();
     const stale = await unwrap(invites.create(2, me.id));
 
-    clock.advance(GROUP_INVITE_VALID_DURATION_MS + HOUR_MS);
+    clock.advance(INVITE_VALID_DURATION_MS + HOUR_MS);
     const fresh = await unwrap(invites.create(1, me.id));
 
     await service.cleanupExpiredInvites();

@@ -4,8 +4,8 @@ import { requestContext } from "@/middleware/request-context";
 import { AccountService } from "@/accounts/account.service";
 import { CurrentUser } from "@/identity/current-user";
 import { GroupDrizzleRepository } from "@/groups/group.drizzle-repository";
-import { GroupInviteService } from "@/group-invites/group-invite.service";
-import { GroupInviteDrizzleRepository } from "@/group-invites/group-invite.drizzle-repository";
+import { InviteService } from "@/invites/invite.service";
+import { InviteDrizzleRepository } from "@/invites/invite.drizzle-repository";
 import {
   CloudflareIdentityService,
   type IdentityService,
@@ -35,19 +35,19 @@ export function createContainer(env: Cloudflare.Env) {
   const categoryRuleRepository = new CategoryRuleDrizzleRepository(db);
   const fileFormatRepository = new FileFormatDrizzleRepository(db);
   const groupRepository = new GroupDrizzleRepository(db);
-  const groupInviteRepository = new GroupInviteDrizzleRepository(db);
+  const inviteRepository = new InviteDrizzleRepository(db);
   const sourceRepository = new SourceDrizzleRepository(db);
   const transactionRepository = new TransactionDrizzleRepository(db);
   const userRepository = new UserDrizzleRepository(db);
 
-  const groupInviteService = new GroupInviteService(
+  const inviteService = new InviteService(
     userRepository,
-    groupInviteRepository,
+    inviteRepository,
     currentUser,
     currentTime,
   );
 
-  const accountService = new AccountService(userRepository, groupInviteService, currentUser);
+  const accountService = new AccountService(userRepository, inviteService, currentUser);
   const categoryService = new CategoryService(
     categoryRepository,
     transactionRepository,
@@ -72,7 +72,7 @@ export function createContainer(env: Cloudflare.Env) {
     categoryService,
     categoryRuleService,
     fileFormatService,
-    groupInviteService,
+    inviteService,
     sourceService,
     transactionService,
     userService,

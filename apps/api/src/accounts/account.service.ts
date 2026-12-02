@@ -2,12 +2,12 @@ import type { UserRepository } from "@/users/user.repository";
 import type { CurrentUser } from "@/identity/current-user";
 import type { AccountInfo } from "./account.types";
 import type { User } from "@/users/user.types";
-import type { GroupInviteService } from "@/group-invites/group-invite.service";
+import type { InviteService } from "@/invites/invite.service";
 
 export class AccountService {
   constructor(
     private readonly users: UserRepository,
-    private readonly groupInvites: GroupInviteService,
+    private readonly invites: InviteService,
     private readonly currentUser: CurrentUser,
   ) {}
 
@@ -20,7 +20,7 @@ export class AccountService {
       groupMembers: members,
     };
 
-    const invites = await this.groupInvites.getPendingInvites();
+    const invites = await this.invites.getPendingInvites();
 
     if (invites.length == 0) return res;
 

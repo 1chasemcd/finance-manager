@@ -64,19 +64,19 @@ CREATE TABLE `transactions` (
 );
 --> statement-breakpoint
 PRAGMA foreign_keys=OFF;--> statement-breakpoint
-CREATE TABLE `__new_group_invites` (
+CREATE TABLE `__new_invites` (
 	`id` integer PRIMARY KEY AUTOINCREMENT,
 	`group_id` integer NOT NULL,
 	`user_id` integer NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
-	CONSTRAINT `fk_group_invites_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
-	CONSTRAINT `fk_group_invites_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
-	CONSTRAINT `group_invites_group_user_uq` UNIQUE(`group_id`,`user_id`)
+	CONSTRAINT `fk_invites_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `fk_invites_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+	CONSTRAINT `invites_group_user_uq` UNIQUE(`group_id`,`user_id`)
 );
 --> statement-breakpoint
-INSERT INTO `__new_group_invites`(`id`, `group_id`, `user_id`, `created_at`) SELECT `id`, `group_id`, `user_id`, `created_at` FROM `group_invites`;--> statement-breakpoint
-DROP TABLE `group_invites`;--> statement-breakpoint
-ALTER TABLE `__new_group_invites` RENAME TO `group_invites`;--> statement-breakpoint
+INSERT INTO `__new_invites`(`id`, `group_id`, `user_id`, `created_at`) SELECT `id`, `group_id`, `user_id`, `created_at` FROM `invites`;--> statement-breakpoint
+DROP TABLE `invites`;--> statement-breakpoint
+ALTER TABLE `__new_invites` RENAME TO `invites`;--> statement-breakpoint
 PRAGMA foreign_keys=ON;--> statement-breakpoint
 PRAGMA foreign_keys=OFF;--> statement-breakpoint
 CREATE TABLE `__new_users` (

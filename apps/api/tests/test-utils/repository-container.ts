@@ -9,14 +9,14 @@ import { GroupDrizzleRepository } from "@/groups/group.drizzle-repository";
 import { beforeEach } from "vitest";
 import type { UserRepository } from "@/users/user.repository";
 import type { GroupRepository } from "@/groups/group.repository";
-import type { GroupInviteRepository } from "@/group-invites/group-invite.repository";
-import { GroupInviteDrizzleRepository } from "@/group-invites/group-invite.drizzle-repository";
+import type { InviteRepository } from "@/invites/invite.repository";
+import { InviteDrizzleRepository } from "@/invites/invite.drizzle-repository";
 import {
   createFakeCategoryRepository,
   createFakeCategoryRuleRepository,
   createFakeFileFormatRepository,
   createFakeSourceRepository,
-  createFakeGroupInviteRepository,
+  createFakeInviteRepository,
   createFakeGroupRepository,
   createFakeTransactionRepository,
   createFakeUserRepository,
@@ -31,7 +31,7 @@ import type { TransactionRepository } from "@/transactions/transaction.repositor
 export interface RepositoryContainer {
   groups: GroupRepository;
   users: UserRepository;
-  groupInvites: GroupInviteRepository;
+  invites: InviteRepository;
   fileFormats: FileFormatRepository;
   sources: SourceRepository;
   categories: CategoryRepository;
@@ -45,7 +45,7 @@ export async function createRepositoryContainer(d1?: D1Database): Promise<Reposi
 
   return {
     groups: new GroupDrizzleRepository(db),
-    groupInvites: new GroupInviteDrizzleRepository(db),
+    invites: new InviteDrizzleRepository(db),
     users: new UserDrizzleRepository(db),
     fileFormats: new FileFormatDrizzleRepository(db),
     sources: new SourceDrizzleRepository(db),
@@ -58,7 +58,7 @@ export async function createRepositoryContainer(d1?: D1Database): Promise<Reposi
 export function createFakeRepositoryContainer(): RepositoryContainer {
   const repositories: RepositoryContainer & Record<string, { records: unknown[] }> = {
     groups: createFakeGroupRepository(),
-    groupInvites: createFakeGroupInviteRepository(),
+    invites: createFakeInviteRepository(),
     users: createFakeUserRepository(),
     fileFormats: createFakeFileFormatRepository(),
     sources: createFakeSourceRepository(),

@@ -12,15 +12,15 @@ export const relations = defineRelations(schema, (r) => ({
   groups: {
     members: r.many.users(),
   },
-  groupInvites: {
+  invites: {
     group: r.one.groups({
       optional: false,
-      from: r.groupInvites.groupId,
+      from: r.invites.groupId,
       to: r.groups.id,
     }),
     user: r.one.users({
       optional: false,
-      from: r.groupInvites.userId,
+      from: r.invites.userId,
       to: r.users.id,
     }),
   },

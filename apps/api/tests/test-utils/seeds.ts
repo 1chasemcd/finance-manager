@@ -36,10 +36,10 @@ export function createDataSeeds(repos: RepositoryContainer) {
         }),
       );
     },
-    seedGroupInvite: async (data: { group?: Group; user?: User } = {}) => {
+    seedInvite: async (data: { group?: Group; user?: User } = {}) => {
       data.group ??= await seeds.seedGroup();
       data.user ??= await seeds.seedUser();
-      unwrap(await repos.groupInvites.create(data.group.id, data.user.id));
+      unwrap(await repos.invites.create(data.group.id, data.user.id));
     },
     seedFileFormat: async (data: { group?: Group } & Partial<WriteFileFormatRequest> = {}) => {
       data.group ??= await seeds.seedGroup();
