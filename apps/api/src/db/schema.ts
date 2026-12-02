@@ -37,7 +37,7 @@ export const invites = table(
 );
 
 export const fileFormats = table(
-  "file_formats",
+  "fileformats",
   {
     ...id(),
     ...groupId(),
@@ -54,8 +54,8 @@ export const fileFormats = table(
     positiveIsSpending: integer({ mode: "boolean" }).notNull(),
   },
   (table) => [
-    unique("file_formats_group_id_uq").on(table.groupId, table.id),
-    unique("file_formats_group_name_uq").on(table.groupId, table.name),
+    unique("fileformats_group_id_uq").on(table.groupId, table.id),
+    unique("fileformats_group_name_uq").on(table.groupId, table.name),
   ],
 );
 
@@ -79,7 +79,7 @@ export const sources = table(
       foreignColumns: [users.groupId, users.id],
     }),
     foreignKey({
-      name: "sources_group_file_format_fk",
+      name: "sources_group_fileformat_fk",
       columns: [table.groupId, table.fileFormatId],
       foreignColumns: [fileFormats.groupId, fileFormats.id],
     }),
@@ -129,7 +129,7 @@ export const transactions = table(
 );
 
 export const categoryRules = table(
-  "category_rules",
+  "categoryrules",
   {
     ...id(),
     ...groupId(),
@@ -137,9 +137,9 @@ export const categoryRules = table(
     categoryId: integer(),
   },
   (table) => [
-    unique("category_rules_group_pattern_uq").on(table.groupId, table.pattern),
+    unique("categoryrules_group_pattern_uq").on(table.groupId, table.pattern),
     foreignKey({
-      name: "category_rules_group_category_fk",
+      name: "categoryrules_group_category_fk",
       columns: [table.groupId, table.categoryId],
       foreignColumns: [categories.groupId, categories.id],
     }).onDelete("cascade"),
