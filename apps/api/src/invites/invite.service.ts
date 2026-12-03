@@ -4,14 +4,14 @@ import type { UserRepository } from "@/users/user.repository";
 import type { InviteRepository } from "./invite.repository";
 import type { Invite } from "./invite.types";
 
-export const INVITE_VALID_DURATION_MS = 24 * 60 * 60 * 1000;
+export const INVITE_VALID_DURATION = Temporal.Duration.from({ hours: 24 });
 
 export class InviteService {
   constructor(
     private readonly users: UserRepository,
     private readonly invites: InviteRepository,
     private readonly currentUser: CurrentUser,
-    private readonly currentTime: () => Date,
+    private readonly currentTime: () => Temporal.Instant,
   ) {}
 
   async getPendingInvites(): Promise<Invite[]> {
@@ -48,8 +48,8 @@ export class InviteService {
     return ok();
   }
 
-  private getOldestValidInviteDate(): Date {
-    return new Date(this.currentTime().getTime() - INVITE_VALID_DURATION_MS);
+  private getOldestValidInviteDate(): Temporal.Instant {
+    return this.currentTime().subtract(INVITE_VALID_DURATION);
   }
 
   private async getInviteById(inviteId: number): Promise<Result<Invite>> {

@@ -5,5 +5,5 @@ export interface InviteRepository {
   byUser(userId: number): Promise<Invite[]>;
   create(groupId: number, userId: number): Promise<Result<Invite>>;
   delete(id: number): Promise<Result>;
-  deleteExpired(expirationDate: Date): Promise<void>;
+  deleteExpired(expirationDate: Temporal.Instant): Promise<void>;
 }

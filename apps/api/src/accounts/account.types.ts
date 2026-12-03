@@ -7,7 +7,7 @@ interface AccountInfoUser {
 interface PendingInvite {
   inviteId: number;
   groupMembers: AccountInfoUser[];
-  createdAt: Date;
+  createdAt: Temporal.Instant;
 }
 
 export interface AccountInfo {

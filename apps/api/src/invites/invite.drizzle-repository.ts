@@ -21,7 +21,7 @@ export class InviteDrizzleRepository implements InviteRepository {
     if (res.meta.changes === 0) return err();
     return ok();
   }
-  async deleteExpired(expirationDate: Date): Promise<void> {
+  async deleteExpired(expirationDate: Temporal.Instant): Promise<void> {
     await this.db.delete(invites).where(lt(invites.createdAt, expirationDate));
   }
 }

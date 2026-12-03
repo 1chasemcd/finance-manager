@@ -1,4 +1,4 @@
-import { check, integer, SQLiteColumn } from "drizzle-orm/sqlite-core";
+import { check, integer, customType, SQLiteColumn } from "drizzle-orm/sqlite-core";
 import { groups } from "./schema";
 import { sql, type ColumnBaseConfig } from "drizzle-orm";
 
@@ -9,7 +9,11 @@ export const groupId = () => ({
     .references(() => groups.id),
 });
 
-export const checkDate = (column: SQLiteColumn<ColumnBaseConfig<"string">>) =>
+export const checkDate = (
+  column: SQLiteColumn<
+    ColumnBaseConfig<"custom"> & { data: Temporal.PlainDate; driverParam: string }
+  >,
+) =>
   check(
     `${column.name}_valid`,
     sql`
@@ -17,3 +21,21 @@ export const checkDate = (column: SQLiteColumn<ColumnBaseConfig<"string">>) =>
       AND date(${column}) IS ${column}
     `,
   );
+
+export const plainDate = customType<{
+  data: Temporal.PlainDate;
+  driverData: string;
+}>({
+  dataType: () => "text",
+  toDriver: (value) => value.toString(),
+  fromDriver: (value) => Temporal.PlainDate.from(value),
+});
+
+export const instant = customType<{
+  data: Temporal.Instant;
+  driverData: number;
+}>({
+  dataType: () => "integer",
+  toDriver: (value) => value.epochMilliseconds,
+  fromDriver: (value) => Temporal.Instant.fromEpochMilliseconds(value),
+});

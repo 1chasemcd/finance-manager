@@ -10,7 +10,7 @@ import {
 } from "../test-utils/fake-repositories";
 import { unwrap } from "../test-utils/unwrap";
 
-const NOW = new Date("2026-06-15T12:00:00.000Z");
+const NOW = Temporal.Instant.from("2026-06-15T12:00:00.000Z");
 const HOUR_MS = 60 * 60 * 1000;
 
 function setup() {

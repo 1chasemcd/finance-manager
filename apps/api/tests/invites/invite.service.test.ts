@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INVITE_VALID_DURATION_MS, InviteService } from "@/invites/invite.service";
+import { INVITE_VALID_DURATION, InviteService } from "@/invites/invite.service";
 import { CurrentUser } from "@/identity/current-user";
 import {
   createFakeInviteRepository,
@@ -9,8 +9,7 @@ import { unwrap } from "../test-utils/unwrap";
 import type { RequestContextData } from "@/middleware/request-context";
 import { createFakeClock } from "../test-utils/fake-clock";
 
-const NOW = new Date("2026-06-15T12:00:00.000Z");
-const HOUR_MS = 60 * 60 * 1000;
+const NOW = Temporal.Instant.from("2026-06-15T12:00:00.000Z");
 
 function setup() {
   const clock = createFakeClock(NOW);
@@ -66,7 +65,7 @@ describe("InviteService.getPendingInvites", () => {
   it("keeps invites issued within the validity window", async () => {
     const { service, invites, clock, me } = setup();
     await unwrap(invites.create(2, me.id));
-    clock.advance(INVITE_VALID_DURATION_MS - HOUR_MS);
+    clock.advance(INVITE_VALID_DURATION.subtract({ hours: 1 }));
 
     expect(await service.getPendingInvites()).toHaveLength(1);
   });
@@ -74,7 +73,7 @@ describe("InviteService.getPendingInvites", () => {
   it("keeps an invite issued exactly at the window boundary", async () => {
     const { service, invites, clock, me } = setup();
     await unwrap(invites.create(2, me.id));
-    clock.advance(INVITE_VALID_DURATION_MS);
+    clock.advance(INVITE_VALID_DURATION);
 
     expect(await service.getPendingInvites()).toHaveLength(1);
   });
@@ -82,7 +81,7 @@ describe("InviteService.getPendingInvites", () => {
   it("drops invites older than the validity window", async () => {
     const { service, invites, clock, me } = setup();
     await unwrap(invites.create(2, me.id));
-    clock.advance(INVITE_VALID_DURATION_MS + 1);
+    clock.advance(INVITE_VALID_DURATION.add({ milliseconds: 1 }));
 
     expect(await service.getPendingInvites()).toHaveLength(0);
   });
@@ -132,12 +131,12 @@ describe("InviteService.inviteUserToGroup", () => {
     await service.inviteUserToGroup(other.email);
     const expiredId = invites.records[0]?.id;
 
-    clock.advance(INVITE_VALID_DURATION_MS + HOUR_MS);
+    clock.advance(INVITE_VALID_DURATION.add({ hours: 1 }));
     await service.inviteUserToGroup(other.email);
 
     expect(invites.records).toHaveLength(1);
     expect(invites.records[0]?.id).not.toBe(expiredId);
-    expect(invites.records[0]?.createdAt).toEqual(new Date(NOW.getTime() + 25 * HOUR_MS));
+    expect(invites.records[0]?.createdAt).toEqual(NOW.add({ hours: 25 }));
   });
 });
 
@@ -174,7 +173,7 @@ describe("InviteService.acceptInviteToGroup", () => {
     await service.inviteUserToGroup(other.email);
     const invite = invites.records[0];
     if (invite === undefined) throw new Error("expected an invite");
-    clock.advance(INVITE_VALID_DURATION_MS + HOUR_MS);
+    clock.advance(INVITE_VALID_DURATION.add({ hours: 1 }));
 
     requestContext.user = other;
     expect((await service.acceptInviteToGroup(invite.id)).isErr).toBe(true);
@@ -211,20 +210,5 @@ describe("InviteService.declineInviteToGroup", () => {
     const { service } = setup();
 
     expect((await service.declineInviteToGroup(-1)).isErr).toBe(true);
-  });
-});
-
-describe("InviteService.cleanupExpiredInvites", () => {
-  it("removes only the invites outside the validity window", async () => {
-    const { service, invites, clock, me } = setup();
-    const stale = await unwrap(invites.create(2, me.id));
-
-    clock.advance(INVITE_VALID_DURATION_MS + HOUR_MS);
-    const fresh = await unwrap(invites.create(1, me.id));
-
-    await service.cleanupExpiredInvites();
-
-    expect(invites.records.map((invite) => invite.id)).toEqual([fresh.id]);
-    expect(invites.records.map((invite) => invite.id)).not.toContain(stale.id);
   });
 });

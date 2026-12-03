@@ -5,10 +5,9 @@ import { createDataSeeds } from "../test-utils/seeds";
 import { createFakeD1 } from "../test-utils/d1";
 
 const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
 
 const d1 = await createFakeD1();
-const repos = await createRepositoryContainer(d1);
+const repos = createRepositoryContainer(d1);
 const { seedUser } = createDataSeeds(repos);
 const { invites } = repos;
 
@@ -26,8 +25,10 @@ describe("InviteDrizzleRepository.create", () => {
 
     expect(invite.groupId).toBe(user.groupId);
     expect(invite.userId).toBe(other.id);
-    expect(invite.createdAt).toBeInstanceOf(Date);
-    expect(Math.abs(invite.createdAt.getTime() - Date.now())).toBeLessThan(HOUR_MS);
+    expect(invite.createdAt).toBeInstanceOf(Temporal.Instant);
+    expect(
+      Math.abs(invite.createdAt.since(Temporal.Now.instant()).total("millisecond")),
+    ).toBeLessThan(HOUR_MS);
   });
 
   it("allows inviting the same user to a different group", async () => {
@@ -94,13 +95,13 @@ describe("InviteDrizzleRepository.deleteExpired", () => {
     const [stale] = await invites.byUser(staleInvitee.id);
     if (stale === undefined) throw new Error("expected an invite");
 
-    const staleCreatedAt = Math.floor((Date.now() - 2 * DAY_MS) / 1000);
+    const staleCreatedAt = Temporal.Now.instant().subtract({ days: 2 }).epochMilliseconds;
     await d1
       .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
       .bind(staleCreatedAt, stale.id)
       .run();
 
-    await invites.deleteExpired(new Date(Date.now() - DAY_MS));
+    await invites.deleteExpired(Temporal.Now.instant().subtract({ days: 1 }));
 
     expect(await invites.byUser(staleInvitee.id)).toEqual([]);
     expect(await invites.byUser(freshInvitee.id)).toHaveLength(1);
@@ -113,21 +114,21 @@ describe("InviteDrizzleRepository.deleteExpired", () => {
     const [invite] = await invites.byUser(invitee.id);
     if (invite === undefined) throw new Error("expected an invite");
 
-    const cutoffSeconds = Math.floor(Date.now() / 1000) - Math.floor(DAY_MS / 1000);
+    const cutoff = Temporal.Now.instant().subtract({ days: 1 });
     await d1
       .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
-      .bind(cutoffSeconds, invite.id)
+      .bind(cutoff.epochMilliseconds, invite.id)
       .run();
 
-    await invites.deleteExpired(new Date(cutoffSeconds * 1000));
+    await invites.deleteExpired(cutoff);
 
     expect(await invites.byUser(invitee.id)).toHaveLength(1);
 
     await d1
       .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
-      .bind(cutoffSeconds - 1, invite.id)
+      .bind(cutoff.epochMilliseconds - 1, invite.id)
       .run();
-    await invites.deleteExpired(new Date(cutoffSeconds * 1000));
+    await invites.deleteExpired(cutoff);
 
     expect(await invites.byUser(invitee.id)).toEqual([]);
   });

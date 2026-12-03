@@ -1,14 +1,14 @@
 export interface FakeClock {
-  readonly currentTime: () => Date;
-  advance(ms: number): void;
+  readonly currentTime: () => Temporal.Instant;
+  advance(duration: Temporal.Duration): void;
 }
 
-export function createFakeClock(start: Date): FakeClock {
+export function createFakeClock(start: Temporal.Instant): FakeClock {
   let now = start;
   return {
     currentTime: () => now,
-    advance(ms: number): void {
-      now = new Date(now.getTime() + ms);
+    advance(duration: Temporal.Duration): void {
+      now = now.add(duration);
     },
   };
 }

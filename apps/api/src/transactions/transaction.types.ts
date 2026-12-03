@@ -1,6 +1,6 @@
 export interface Transaction {
   id: number;
-  date: string;
+  date: Temporal.PlainDate;
   amount: number;
   summary: string | null;
   categoryId: number;
@@ -10,7 +10,7 @@ export interface Transaction {
 }
 
 export interface CreateTransactionInput {
-  date: string;
+  date: Temporal.PlainDate;
   amount: number;
   summary?: string | null | undefined;
   categoryId: number;
@@ -22,8 +22,8 @@ export interface CreateTransactionInput {
 export interface SearchTransactionsInput {
   page?: number | undefined;
   limit?: number | undefined;
-  minDate?: string | undefined;
-  maxDate?: string | undefined;
+  minDate?: Temporal.PlainDate | undefined;
+  maxDate?: Temporal.PlainDate | undefined;
   minAmount?: number | undefined;
   maxAmount?: number | undefined;
   categoryId?: number | undefined;

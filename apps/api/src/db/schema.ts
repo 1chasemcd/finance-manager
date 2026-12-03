@@ -1,5 +1,5 @@
 import { foreignKey, integer, snakeCase, text, unique } from "drizzle-orm/sqlite-core";
-import { id, groupId, checkDate } from "./utils";
+import { id, groupId, checkDate, instant, plainDate } from "./utils";
 import { sql } from "drizzle-orm";
 
 const table = snakeCase.table;
@@ -29,7 +29,7 @@ export const invites = table(
     userId: integer()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    createdAt: integer({ mode: "timestamp" })
+    createdAt: instant()
       .notNull()
       .default(sql`(unixepoch())`),
   },
@@ -90,9 +90,11 @@ export const budgets = table(
   {
     ...id(),
     ...groupId(),
+    reference: text().notNull(),
     name: text().notNull(),
   },
   (table) => [
+    unique("budgets_reference_uq").on(table.reference),
     unique("budgets_group_id_uq").on(table.groupId, table.id),
     unique("budgets_group_name_uq").on(table.groupId, table.name),
   ],
@@ -103,7 +105,7 @@ export const budgetDates = table(
   {
     ...groupId(),
     budgetId: integer().notNull(),
-    date: text().notNull(),
+    date: plainDate().notNull(),
   },
   (table) => [
     checkDate(table.date),
@@ -160,10 +162,10 @@ export const batches = table(
     ...id(),
     ...groupId(),
     userId: integer().notNull(),
-    createdAt: integer({ mode: "timestamp" })
+    createdAt: instant()
       .notNull()
       .default(sql`(unixepoch())`),
-    type: text({ enum: ["upload", "manual"] }),
+    type: text({ enum: ["upload", "manual"] }).notNull(),
   },
   (table) => [
     unique("batches_group_id_uq").on(table.groupId, table.id),
@@ -180,7 +182,7 @@ export const transactions = table(
   {
     ...id(),
     ...groupId(),
-    date: text().notNull(),
+    date: plainDate().notNull(),
     amount: integer().notNull(),
     summary: text(),
     budgetId: integer().notNull(),

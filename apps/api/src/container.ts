@@ -25,7 +25,7 @@ import { TransactionService } from "./transactions/transaction.service";
 
 export function createContainer(env: Cloudflare.Env) {
   const db = createDb(env.DB);
-  const currentTime = () => new Date();
+  const currentTime = () => Temporal.Now.instant();
   const fetchHandler = fetch.bind(globalThis);
 
   const currentUser = new CurrentUser(requestContext);

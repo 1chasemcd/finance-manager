@@ -168,7 +168,7 @@ export function createFakeGroupRepository(): FakeGroupRepository {
 type FakeInviteRepository = InviteRepository & FakeRepository<Invite>;
 
 export function createFakeInviteRepository(
-  currentTime: () => Date = () => new Date(),
+  currentTime: () => Temporal.Instant = () => Temporal.Now.instant(),
 ): FakeInviteRepository {
   const records: Invite[] = [];
   let nextId = 1;
@@ -185,7 +185,7 @@ export function createFakeInviteRepository(
       records.splice(index, 1);
       return Promise.resolve(ok());
     },
-    deleteExpired(oldestDate: Date): Promise<void> {
+    deleteExpired(oldestDate: Temporal.Instant): Promise<void> {
       const remaining = records.filter((x) => x.createdAt >= oldestDate);
       records.splice(0, records.length, ...remaining);
       return Promise.resolve();

@@ -154,7 +154,7 @@ describe("CloudflareIdentityService.jwtVerify", () => {
 
     const token = await issuer.signToken({
       sub: "user-1",
-      exp: Math.floor(Date.now() / 1000) - 60,
+      exp: Math.floor(Temporal.Now.instant().epochMilliseconds / 1000) - 60,
     });
 
     expect((await identity.jwtVerify(token, env)).isErr).toBe(true);

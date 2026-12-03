@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createWorker } from "../test-utils/app-harness";
 import type { AccountInfo } from "@/accounts/account.types";
+import { invariant } from "@finapp/result";
 
 const { app, login } = createWorker();
 
@@ -59,20 +60,17 @@ describe("/api/account/invite", () => {
     const pendingResponse = await app.auth(bobToken).get("/api/account");
     expect(pendingResponse.status).toBe(200);
     const pending = await pendingResponse.json<AccountInfo>();
-    expect(pending.pendingInvite).toBeDefined();
-    expect(pending.pendingInvite?.groupMembers).toEqual([
+    invariant(pending.pendingInvite, "pending invite should be defined");
+    expect(pending.pendingInvite.groupMembers).toEqual([
       { firstName: "Alice", lastName: "Smith", email: "alice@example.com" },
     ]);
-    expect(typeof pending.pendingInvite?.createdAt).toBe("string");
-    expect(Number.isNaN(Date.parse(pending.pendingInvite?.createdAt as unknown as string))).toBe(
-      false,
-    );
-    const inviteId = pending.pendingInvite?.inviteId ?? 0;
-    expect(inviteId).toBeGreaterThan(0);
+    expect(typeof pending.pendingInvite.createdAt).toBe("string");
+    expect(Number.isNaN(Temporal.Instant.from(pending.pendingInvite.createdAt))).toBe(false);
+    expect(pending.pendingInvite.inviteId).toBeGreaterThan(0);
 
     const acceptResponse = await app
       .auth(bobToken)
-      .post(`/api/account/invite/${inviteId.toString()}/accept`);
+      .post(`/api/account/invite/${pending.pendingInvite.inviteId.toString()}/accept`);
     expect(acceptResponse.status).toBe(204);
 
     const bobAccountResponse = await app.auth(bobToken).get("/api/account");
