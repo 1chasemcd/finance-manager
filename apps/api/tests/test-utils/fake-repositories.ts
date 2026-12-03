@@ -238,15 +238,13 @@ export function createFakeCategoryRuleRepository(): FakeCategoryRuleRepository {
 
   const mapper = (input: WriteCategoryRuleRequest) => ({
     ...input,
-    categoryId: input.categoryId ?? null,
+    categoryId: input.categoryId,
   });
 
   return {
     records,
-    byId: byIdCapability(records),
     all: allCapability(records),
     create: createCapability(records, mapper),
-    update: updateCapability(records, mapper),
     delete: deleteCapability(records),
   };
 }
@@ -264,8 +262,6 @@ export function createFakeTransactionRepository(): FakeTransactionRepository {
   return {
     records,
     byId: byIdCapability(records),
-    count: (groupId) =>
-      Promise.resolve(records.filter((transaction) => transaction.groupId === groupId).length),
     search: (groupId, input: SearchTransactionsInput) => {
       const {
         page = 0,
@@ -278,19 +274,23 @@ export function createFakeTransactionRepository(): FakeTransactionRepository {
         sourceId,
       } = input;
 
-      const results = records
+      const filtered = records
         .filter((transaction) => transaction.groupId === groupId)
         .filter((transaction) => minDate === undefined || transaction.date >= minDate)
         .filter((transaction) => maxDate === undefined || transaction.date <= maxDate)
         .filter((transaction) => minAmount === undefined || transaction.amount >= minAmount)
         .filter((transaction) => maxAmount === undefined || transaction.amount <= maxAmount)
         .filter((transaction) => categoryId === undefined || transaction.categoryId === categoryId)
-        .filter((transaction) => sourceId === undefined || transaction.sourceId === sourceId)
+        .filter((transaction) => sourceId === undefined || transaction.sourceId === sourceId);
+
+      const transactions = filtered
         .sort((a, b) => b.date.localeCompare(a.date))
         .slice(page * limit, page * limit + limit)
         .map(omitGroup);
 
-      return Promise.resolve(results);
+      const count = filtered.length;
+
+      return Promise.resolve({ transactions, count });
     },
     create: createCapability(records, mapper),
   };
@@ -303,19 +303,12 @@ export function createFakeSourceRepository(): FakeSourceRepository {
 
   const mapper = (input: CreateSourceRequest | UpdateSourceRequest) => ({
     ...input,
-    description: input.description ?? null,
     fileFormatId: input.fileFormatId ?? null,
     archived: "archived" in input ? input.archived : false,
   });
 
   return {
     records,
-    byFileFormat: (groupId, fileFormatId) =>
-      Promise.resolve(
-        records
-          .filter((x) => x.groupId === groupId && x.fileFormatId === fileFormatId)
-          .map(omitGroup),
-      ),
     byId: byIdCapability(records),
     all: allCapability(records),
     create: createCapability(records, mapper),

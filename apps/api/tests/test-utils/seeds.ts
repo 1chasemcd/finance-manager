@@ -8,8 +8,8 @@ import type { Category } from "@/categories/category.types";
 import type { Source } from "@/sources/source.types";
 import type { CreateTransactionInput } from "@/transactions/transaction.types";
 import type {
-  CreateCategoryRequest,
   CreateSourceRequest,
+  WriteCategoryRequest,
   WriteCategoryRuleRequest,
   WriteFileFormatRequest,
 } from "@finapp/schema";
@@ -70,7 +70,6 @@ export function createDataSeeds(repos: RepositoryContainer) {
       const result = unwrap(
         await repos.sources.create(user.groupId, {
           name: data.name ?? `source-${index}`,
-          description: data.description,
           ownerId: user.id,
           fileFormatId: fileFormat?.id,
         }),
@@ -82,7 +81,7 @@ export function createDataSeeds(repos: RepositoryContainer) {
       return result;
     },
     seedCategory: async (
-      data: { group?: Group } & Partial<CreateCategoryRequest> & {
+      data: { group?: Group } & Partial<WriteCategoryRequest> & {
           archived?: boolean;
         } = {},
     ) => {
@@ -91,7 +90,6 @@ export function createDataSeeds(repos: RepositoryContainer) {
       const result = unwrap(
         await repos.categories.create(data.group.id, {
           name: data.name ?? `category-${index}`,
-          description: data.description,
         }),
       );
 
@@ -99,8 +97,6 @@ export function createDataSeeds(repos: RepositoryContainer) {
         unwrap(
           await repos.categories.update(data.group.id, result.id, {
             name: result.name,
-            description: result.description,
-            archived: true,
           }),
         );
         return { ...result, archived: true };
@@ -114,11 +110,12 @@ export function createDataSeeds(repos: RepositoryContainer) {
       > = {},
     ) => {
       data.group ??= await seeds.seedGroup();
+      data.category ??= await seeds.seedCategory();
       const index = String(counter++);
       return unwrap(
         await repos.categoryRules.create(data.group.id, {
           pattern: data.pattern ?? `pattern-${index}`,
-          categoryId: "category" in data ? data.category.id : null,
+          categoryId: data.category.id,
         }),
       );
     },
@@ -140,6 +137,8 @@ export function createDataSeeds(repos: RepositoryContainer) {
           summary: data.summary,
           categoryId: category.id,
           sourceId: source.id,
+          batchId: 0,
+          budgetId: 0,
         }),
       );
     },
