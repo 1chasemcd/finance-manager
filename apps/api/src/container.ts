@@ -48,19 +48,11 @@ export function createContainer(env: Cloudflare.Env) {
   );
 
   const accountService = new AccountService(userRepository, inviteService, currentUser);
-  const categoryService = new CategoryService(
-    categoryRepository,
-    transactionRepository,
-    currentUser,
-  );
+  const categoryService = new CategoryService(categoryRepository, currentUser);
   const categoryRuleService = new CategoryRuleService(categoryRuleRepository, currentUser);
-  const fileFormatService = new FileFormatService(
-    fileFormatRepository,
-    sourceRepository,
-    currentUser,
-  );
+  const fileFormatService = new FileFormatService(fileFormatRepository, currentUser);
   const transactionService = new TransactionService(transactionRepository, currentUser);
-  const sourceService = new SourceService(sourceRepository, transactionRepository, currentUser);
+  const sourceService = new SourceService(sourceRepository, currentUser);
   const userService = new UserService(userRepository, groupRepository, currentUser);
 
   const identityService: IdentityService = new CloudflareIdentityService(fetchHandler, logger);
