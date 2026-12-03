@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { createTestHarness, type TestHarness } from "wrangler";
 import path from "path";
 import { clearD1 } from "./d1";
+import { createRepositoryContainer, type RepositoryContainer } from "./repository-container";
 
 const TEAM_DOMAIN = "https://mcdnld.cloudflareaccess.com";
 const POLICY_AUD = "policy-aud-123";
@@ -26,22 +27,12 @@ class AppFetcher implements Fetcher {
     private readonly server: TestHarness,
     private readonly token?: string,
   ) {}
-  get(path: string) {
-    return this.fetch(path, "GET");
-  }
-  post(path: string, body: unknown) {
-    return this.fetch(path, "POST", body);
-  }
-  put(path: string, body: unknown) {
-    return this.fetch(path, "PUT", body);
-  }
-  delete(path: string) {
-    return this.fetch(path, "DELETE");
-  }
 
-  auth(token: string): Fetcher {
-    return new AppFetcher(this.server, token);
-  }
+  get = (path: string) => this.fetch(path, "GET");
+  post = (path: string, body: unknown) => this.fetch(path, "POST", body);
+  put = (path: string, body: unknown) => this.fetch(path, "PUT", body);
+  delete = (path: string) => this.fetch(path, "DELETE");
+  auth = (token: string): Fetcher => new AppFetcher(this.server, token);
 
   private fetch(path: string, method: string, body?: unknown): Promise<Response> {
     const headers: [string, string][] = [];
@@ -58,11 +49,11 @@ class AppFetcher implements Fetcher {
 
 export interface AppHarness {
   app: Fetcher & { auth: (token: string) => Fetcher };
-  getEnv: () => Cloudflare.Env;
+  repos: () => RepositoryContainer;
   login: (identity: CloudflareAccessIdentity) => Promise<string>;
 }
 
-export function createWorker() {
+export function createWorker(): AppHarness {
   const server = createTestHarness({
     workers: [
       {
@@ -110,7 +101,7 @@ export function createWorker() {
 
   return {
     app,
-    getEnv: () => env,
+    repos: () => createRepositoryContainer(env.DB),
     login: async (identity: CloudflareAccessIdentity): Promise<string> => {
       const sub = crypto.randomUUID();
       const token = await issuer.signToken({ sub });

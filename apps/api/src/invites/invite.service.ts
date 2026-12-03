@@ -15,18 +15,14 @@ export class InviteService {
   ) {}
 
   async getPendingInvites(): Promise<Invite[]> {
+    await this.invites.deleteExpired(this.getOldestValidInviteDate());
+
     const user = this.currentUser.require();
-    const invites = await this.invites.byUser(user.id);
-
-    const oldestDate = this.getOldestValidInviteDate();
-
-    return invites.filter((i) => i.createdAt >= oldestDate);
+    return this.invites.byUser(user.id);
   }
 
   async inviteUserToGroup(emailOfUserToInvite: string): Promise<void> {
     const groupId = this.currentUser.require().groupId;
-
-    await this.invites.deleteExpired(this.getOldestValidInviteDate());
 
     const user = await this.users.byEmail(emailOfUserToInvite);
     if (!user) return; // fail silently if user not found
@@ -50,10 +46,6 @@ export class InviteService {
 
     await this.invites.delete(invite.data.id);
     return ok();
-  }
-
-  async cleanupExpiredInvites(): Promise<void> {
-    await this.invites.deleteExpired(this.getOldestValidInviteDate());
   }
 
   private getOldestValidInviteDate(): Date {

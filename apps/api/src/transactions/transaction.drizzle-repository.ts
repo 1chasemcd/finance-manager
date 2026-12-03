@@ -3,10 +3,11 @@ import type {
   CreateTransactionInput,
   SearchTransactionsInput,
   Transaction,
+  TransactionList,
 } from "./transaction.types";
 import type { Db } from "@/db/client";
 import { transactions } from "@/db/schema";
-import { eq, getColumns } from "drizzle-orm";
+import { and, eq, getColumns, gte, lte, sql, desc } from "drizzle-orm";
 import type { TransactionRepository } from "./transaction.repository";
 import { handleSqliteConstraintError } from "@/db/errors";
 
@@ -20,11 +21,7 @@ export class TransactionDrizzleRepository implements TransactionRepository {
     });
   }
 
-  count(groupId: number): Promise<number> {
-    return this.db.$count(transactions, eq(transactions.groupId, groupId));
-  }
-
-  search(groupId: number, input: SearchTransactionsInput): Promise<Transaction[]> {
+  async search(groupId: number, input: SearchTransactionsInput): Promise<TransactionList> {
     const {
       page = 0,
       limit = 50,
@@ -36,27 +33,30 @@ export class TransactionDrizzleRepository implements TransactionRepository {
       sourceId,
     } = input;
 
-    return this.db.query.transactions.findMany({
-      columns: {
-        groupId: false,
-      },
-      where: {
-        groupId,
-        date: {
-          ...(minDate !== undefined ? { gte: minDate } : {}),
-          ...(maxDate !== undefined ? { lte: maxDate } : {}),
-        },
-        amount: {
-          ...(minAmount !== undefined ? { gte: minAmount } : {}),
-          ...(maxAmount !== undefined ? { lte: maxAmount } : {}),
-        },
-        ...(categoryId !== undefined ? { categoryId } : {}),
-        ...(sourceId !== undefined ? { sourceId } : {}),
-      },
-      orderBy: (transactions, { desc }) => [desc(transactions.date)],
-      limit,
-      offset: page * limit,
-    });
+    const conditions = [
+      eq(transactions.groupId, groupId),
+      minDate && gte(transactions.date, minDate),
+      maxDate && lte(transactions.date, maxDate),
+      minAmount && gte(transactions.amount, minAmount),
+      maxAmount && lte(transactions.amount, maxAmount),
+      categoryId && eq(transactions.categoryId, categoryId),
+      sourceId && eq(transactions.sourceId, sourceId),
+    ].filter((x) => !!x);
+
+    const { groupId: _, ...columns } = getColumns(transactions);
+
+    const result = await this.db
+      .select({ ...columns, totalCount: sql<number>`count(*) over()`.mapWith(Number) })
+      .from(transactions)
+      .where(and(...conditions))
+      .orderBy(desc(transactions.date))
+      .limit(limit)
+      .offset(page * limit);
+
+    return {
+      count: result[0]?.totalCount ?? 0,
+      transactions: result.map(({ totalCount, ...rest }) => rest),
+    };
   }
 
   async create(groupId: number, input: CreateTransactionInput): Promise<Result<Transaction>> {

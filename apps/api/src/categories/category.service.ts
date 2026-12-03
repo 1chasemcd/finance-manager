@@ -18,16 +18,6 @@ export class CategoryService {
     return this.categories.all(groupId);
   }
 
-  get(id: number): Promise<Category | undefined> {
-    const { groupId } = this.currentUser.require();
-    return this.categories.byId(groupId, id);
-  }
-
-  create(request: WriteCategoryRequest): Promise<Result<Category>> {
-    const { groupId } = this.currentUser.require();
-    return this.categories.create(groupId, request);
-  }
-
   async update(
     id: number,
     request: WriteCategoryRequest,
@@ -41,16 +31,5 @@ export class CategoryService {
     if (result.isErr) return err("Conflict");
 
     return ok({ id, ...request });
-  }
-
-  async delete(id: number): Promise<Result<void, NotFound | Conflict>> {
-    const { groupId } = this.currentUser.require();
-
-    const toDelete = await this.categories.byId(groupId, id);
-    if (!toDelete) return err("NotFound");
-
-    const result = await this.categories.delete(groupId, id);
-    if (result.isErr) return err("Conflict");
-    return result;
   }
 }

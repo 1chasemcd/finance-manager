@@ -154,6 +154,27 @@ export const budgetCategories = table(
   ],
 );
 
+export const batches = table(
+  "batches",
+  {
+    ...id(),
+    ...groupId(),
+    userId: integer().notNull(),
+    createdAt: integer({ mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+    type: text({ enum: ["upload", "manual"] }),
+  },
+  (table) => [
+    unique("batches_group_id_uq").on(table.groupId, table.id),
+    foreignKey({
+      name: "batches_group_user_fk",
+      columns: [table.groupId, table.userId],
+      foreignColumns: [users.groupId, users.id],
+    }),
+  ],
+);
+
 export const transactions = table(
   "transactions",
   {
@@ -165,6 +186,7 @@ export const transactions = table(
     budgetId: integer().notNull(),
     categoryId: integer().notNull(),
     sourceId: integer().notNull(),
+    batchId: integer().notNull(),
   },
   (table) => [
     foreignKey({
@@ -172,7 +194,11 @@ export const transactions = table(
       columns: [table.groupId, table.sourceId],
       foreignColumns: [sources.groupId, sources.id],
     }),
-
+    foreignKey({
+      name: "transactions_group_batch_fk",
+      columns: [table.groupId, table.batchId],
+      foreignColumns: [batches.groupId, batches.id],
+    }),
     foreignKey({
       name: "transactions_group_budget_category_fk",
       columns: [table.groupId, table.budgetId, table.categoryId],
@@ -196,7 +222,7 @@ export const categoryRules = table(
     ...id(),
     ...groupId(),
     pattern: text().notNull(),
-    categoryId: integer(),
+    categoryId: integer().notNull(),
   },
   (table) => [
     unique("categoryrules_group_pattern_uq").on(table.groupId, table.pattern),

@@ -9,7 +9,3 @@ export interface FileFormat {
   dateFormat: string | null;
   positiveIsSpending: boolean;
 }
-
-export interface FileFormatDetail extends FileFormat {
-  canDelete: boolean;
-}

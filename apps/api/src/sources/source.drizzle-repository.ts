@@ -17,13 +17,6 @@ export class SourceDrizzleRepository implements SourceRepository {
     });
   }
 
-  byFileFormat(groupId: number, fileFormatId: number): Promise<Source[]> {
-    return this.db.query.sources.findMany({
-      columns: { groupId: false },
-      where: { groupId, fileFormatId },
-    });
-  }
-
   all(groupId: number): Promise<Source[]> {
     return this.db.query.sources.findMany({
       columns: { groupId: false },
@@ -56,6 +49,7 @@ export class SourceDrizzleRepository implements SourceRepository {
     if (result.isErr || result.data.meta.changes === 0) return err();
     return ok();
   }
+
   async delete(groupId: number, id: number): Promise<Result> {
     const result = await handleSqliteConstraintError(() =>
       this.db.delete(sources).where(and(eq(sources.groupId, groupId), eq(sources.id, id))),

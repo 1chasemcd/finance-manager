@@ -21,7 +21,6 @@ import {
   createFakeTransactionRepository,
   createFakeUserRepository,
 } from "./fake-repositories";
-import { createFakeD1 } from "./d1";
 import type { FileFormatRepository } from "@/file-formats/file-format.repository";
 import type { SourceRepository } from "@/sources/source.repository";
 import type { CategoryRepository } from "@/categories/category.repository";
@@ -39,8 +38,7 @@ export interface RepositoryContainer {
   transactions: TransactionRepository;
 }
 
-export async function createRepositoryContainer(d1?: D1Database): Promise<RepositoryContainer> {
-  d1 ??= await createFakeD1();
+export function createRepositoryContainer(d1: D1Database): RepositoryContainer {
   const db = createDb(d1);
 
   return {

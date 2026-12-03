@@ -1,11 +1,15 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "906e1f0e-b63d-4940-b3f3-c1c9e8ad2bc2",
+  "id": "1beb1200-30e4-4ad0-a18f-b7e074315cbb",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
   "ddl": [
+    {
+      "name": "batches",
+      "entityType": "tables"
+    },
     {
       "name": "budgetcategories",
       "entityType": "tables"
@@ -49,6 +53,56 @@
     {
       "name": "users",
       "entityType": "tables"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "batches"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "group_id",
+      "entityType": "columns",
+      "table": "batches"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "user_id",
+      "entityType": "columns",
+      "table": "batches"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "(unixepoch())",
+      "generated": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "table": "batches"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "type",
+      "entityType": "columns",
+      "table": "batches"
     },
     {
       "type": "integer",
@@ -212,7 +266,7 @@
     },
     {
       "type": "integer",
-      "notNull": false,
+      "notNull": true,
       "autoincrement": false,
       "default": null,
       "generated": null,
@@ -512,6 +566,16 @@
     },
     {
       "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "batch_id",
+      "entityType": "columns",
+      "table": "transactions"
+    },
+    {
+      "type": "integer",
       "notNull": false,
       "autoincrement": false,
       "default": null,
@@ -569,6 +633,38 @@
       "name": "last_name",
       "entityType": "columns",
       "table": "users"
+    },
+    {
+      "columns": [
+        "group_id"
+      ],
+      "tableTo": "groups",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "name": "fk_batches_group_id_groups_id_fk",
+      "entityType": "fks",
+      "table": "batches"
+    },
+    {
+      "columns": [
+        "group_id",
+        "user_id"
+      ],
+      "tableTo": "users",
+      "columnsTo": [
+        "group_id",
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "batches_group_user_fk",
+      "entityType": "fks",
+      "table": "batches"
     },
     {
       "columns": [
@@ -842,6 +938,23 @@
     {
       "columns": [
         "group_id",
+        "batch_id"
+      ],
+      "tableTo": "batches",
+      "columnsTo": [
+        "group_id",
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "transactions_group_batch_fk",
+      "entityType": "fks",
+      "table": "transactions"
+    },
+    {
+      "columns": [
+        "group_id",
         "budget_id",
         "category_id"
       ],
@@ -891,6 +1004,15 @@
       "name": "fk_users_group_id_groups_id_fk",
       "entityType": "fks",
       "table": "users"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "batches_pk",
+      "table": "batches",
+      "entityType": "pks"
     },
     {
       "columns": [
@@ -981,6 +1103,16 @@
       "name": "users_pk",
       "table": "users",
       "entityType": "pks"
+    },
+    {
+      "columns": [
+        "group_id",
+        "id"
+      ],
+      "nameExplicit": true,
+      "name": "batches_group_id_uq",
+      "entityType": "uniques",
+      "table": "batches"
     },
     {
       "columns": [

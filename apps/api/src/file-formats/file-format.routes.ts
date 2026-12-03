@@ -14,12 +14,6 @@ export function createFileFormatRoutes({ fileFormatService }: FileFormatRouteDep
       const all = await fileFormatService.all();
       return c.json(all, 200);
     })
-    .get("/:id", zValidator("param", idSchema), async (c) => {
-      const { id } = c.req.valid("param");
-      const fileFormat = await fileFormatService.get(id);
-      if (!fileFormat) return c.body(null, 404);
-      return c.json(fileFormat, 200);
-    })
     .post("/", zValidator("json", writeFileFormatSchema), async (c) => {
       const writeFileFormatRequest = c.req.valid("json");
       const result = await fileFormatService.create(writeFileFormatRequest);

@@ -1,3 +1,14 @@
+CREATE TABLE `batches` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`user_id` integer NOT NULL,
+	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
+	`type` text,
+	CONSTRAINT `fk_batches_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `batches_group_user_fk` FOREIGN KEY (`group_id`,`user_id`) REFERENCES `users`(`group_id`,`id`),
+	CONSTRAINT `batches_group_id_uq` UNIQUE(`group_id`,`id`)
+);
+--> statement-breakpoint
 CREATE TABLE `budgetcategories` (
 	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
@@ -44,7 +55,7 @@ CREATE TABLE `categoryrules` (
 	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
 	`pattern` text NOT NULL,
-	`category_id` integer,
+	`category_id` integer NOT NULL,
 	CONSTRAINT `fk_categoryrules_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `categoryrules_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`) ON DELETE CASCADE,
 	CONSTRAINT `categoryrules_group_pattern_uq` UNIQUE(`group_id`,`pattern`)
@@ -103,8 +114,10 @@ CREATE TABLE `transactions` (
 	`budget_id` integer NOT NULL,
 	`category_id` integer NOT NULL,
 	`source_id` integer NOT NULL,
+	`batch_id` integer NOT NULL,
 	CONSTRAINT `fk_transactions_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `transactions_group_source_fk` FOREIGN KEY (`group_id`,`source_id`) REFERENCES `sources`(`group_id`,`id`),
+	CONSTRAINT `transactions_group_batch_fk` FOREIGN KEY (`group_id`,`batch_id`) REFERENCES `batches`(`group_id`,`id`),
 	CONSTRAINT `transactions_group_budget_category_fk` FOREIGN KEY (`group_id`,`budget_id`,`category_id`) REFERENCES `budgetcategories`(`group_id`,`budget_id`,`category_id`),
 	CONSTRAINT `transactions_group_budget_date_fk` FOREIGN KEY (`group_id`,`budget_id`,`date`) REFERENCES `budgetdates`(`group_id`,`budget_id`,`date`)
 );

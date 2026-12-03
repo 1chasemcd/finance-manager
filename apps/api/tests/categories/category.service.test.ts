@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createFakeRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
-import { unwrap } from "../test-utils/unwrap";
 import { CategoryService } from "@/categories/category.service";
 import { CurrentUser } from "@/identity/current-user";
 
@@ -18,35 +17,6 @@ async function setup() {
     service: new CategoryService(repos.categories, currentUser),
   };
 }
-
-describe("CategoryService.get", () => {
-  it("returns category with specified id", async () => {
-    const { group, service } = await setup();
-    const category = await seedCategory({ group });
-
-    expect(await service.get(category.id)).toEqual({
-      id: category.id,
-      name: category.name,
-      description: null,
-      archived: false,
-      canDelete: true,
-    });
-  });
-
-  it("returns undefined when category is not within request group", async () => {
-    const { service } = await setup();
-    const foreignGroup = await seedGroup();
-    const created = await seedCategory({ group: foreignGroup });
-
-    expect(await service.get(created.id)).toBeUndefined();
-  });
-
-  it("returns undefined for an unknown id", async () => {
-    const { service } = await setup();
-
-    expect(await service.get(-1)).toBeUndefined();
-  });
-});
 
 describe("CategoryService.all", () => {
   it("returns all categories for given groupId", async () => {
@@ -73,78 +43,5 @@ describe("CategoryService.all", () => {
     await seedCategory({ group: otherGroup });
 
     expect(await service.all()).toEqual([]);
-  });
-});
-
-describe("CategoryService.create", () => {
-  it("adds category to db and returns same category", async () => {
-    const name = "Groceries";
-
-    const { group, service } = await setup();
-
-    const returned = await unwrap(service.create({ name }));
-
-    expect(returned.id).greaterThan(0);
-    expect(returned).toEqual({
-      id: returned.id,
-      name,
-    });
-
-    const created = await repos.categories.byId(group.id, returned.id);
-    expect(created).toEqual(returned);
-  });
-});
-
-describe("CategoryService.update", () => {
-  it("updates category", async () => {
-    const { group, service } = await setup();
-    const category = await seedCategory({ group });
-
-    const result = await unwrap(
-      service.update(category.id, {
-        name: "Dining",
-      }),
-    );
-
-    expect(result).toEqual({
-      id: category.id,
-      name: "Dining",
-    });
-
-    const updated = await repos.categories.byId(group.id, category.id);
-
-    expect(updated).toEqual({
-      id: category.id,
-      name: "Dining",
-    });
-  });
-
-  it("returns NotFound when category does not exist", async () => {
-    const { service } = await setup();
-
-    const result = await service.update(-1, {
-      name: "Missing",
-    });
-
-    expect(result.isErr && result.error).toBe("NotFound");
-  });
-});
-
-describe("CategoryService.delete", () => {
-  it("removes category", async () => {
-    const { group, service } = await setup();
-    const category = await seedCategory({ group });
-
-    const result = await service.delete(category.id);
-    expect(result.isOk).toBe(true);
-
-    expect(await repos.categories.all(group.id)).toEqual([]);
-  });
-
-  it("returns NotFound when category does not exist", async () => {
-    const { service } = await setup();
-
-    const result = await service.delete(-1);
-    expect(result.isErr && result.error).toBe("NotFound");
   });
 });

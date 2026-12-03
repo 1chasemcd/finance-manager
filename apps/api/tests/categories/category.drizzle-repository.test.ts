@@ -58,29 +58,18 @@ describe("CategoryDrizzleRepository.all", () => {
 describe("CategoryDrizzleRepository.create", () => {
   it("adds category to db and returns same category", async () => {
     const name = "Groceries";
-    const description = "Food and household items";
 
     const group = await seedGroup();
 
-    const returned = await unwrap(categories.create(group.id, { name, description }));
+    const returned = await unwrap(categories.create(group.id, { name }));
     const created = await categories.byId(group.id, returned.id);
 
     expect(returned.id).greaterThan(0);
     expect(returned).toEqual({
       id: returned.id,
       name,
-      description,
-      archived: false,
     });
     expect(created).toEqual(returned);
-  });
-
-  it("defaults description to null when omitted", async () => {
-    const group = await seedGroup();
-
-    const returned = await unwrap(categories.create(group.id, { name: "Groceries" }));
-
-    expect(returned.description).toBeNull();
   });
 
   it("returns err when name is duplicate within the group", async () => {

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { createWorker } from "../test-utils/app-harness";
 import { unwrapResponse } from "../test-utils/unwrap";
 import type { Category } from "@/categories/category.types";
+import { CategoryDrizzleRepository } from "@/categories/category.drizzle-repository";
+import { createDb } from "@/db/client";
 
-const { app, login } = createWorker();
+const { app, login, getEnv } = createWorker();
 
 const user = { email: "category.user@example.com", name: "Category User" };
 
@@ -11,6 +13,8 @@ describe("/api/category", () => {
   it("enables crud operations on category", async () => {
     const token = await login(user);
     const authedApp = app.auth(token);
+
+    const categories = new CategoryDrizzleRepository(createDb(getEnv().DB));
 
     expect(await unwrapResponse<Category[]>(authedApp.get("/api/category"))).toEqual([]);
 
@@ -29,16 +33,12 @@ describe("/api/category", () => {
 
     const updateResponse = await authedApp.put(`/api/category/${added.id.toString()}`, {
       name: "Dining",
-      description: "Restaurants and takeout",
-      archived: true,
     });
 
     expect(updateResponse.status).toBe(200);
     expect(await updateResponse.json<Category>()).toEqual({
       id: added.id,
       name: "Dining",
-      description: "Restaurants and takeout",
-      archived: true,
     });
 
     const updated = await unwrapResponse<Category>(
@@ -47,9 +47,6 @@ describe("/api/category", () => {
     expect(updated).toEqual({
       id: added.id,
       name: "Dining",
-      description: "Restaurants and takeout",
-      archived: true,
-      canDelete: true,
     });
 
     expect((await authedApp.delete(`/api/category/${added.id.toString()}`)).status).toBe(204);

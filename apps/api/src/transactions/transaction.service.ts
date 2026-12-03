@@ -9,11 +9,9 @@ export class TransactionService {
     private readonly currentUser: CurrentUser,
   ) {}
 
-  async search(request: SearchTransactionsRequest): Promise<TransactionList> {
+  search(request: SearchTransactionsRequest): Promise<TransactionList> {
     const { groupId } = this.currentUser.require();
-    const transactions = await this.transactions.search(groupId, request);
-    const count = await this.transactions.count(groupId);
-    return { count, transactions };
+    return this.transactions.search(groupId, request);
   }
 
   get(id: number): Promise<Transaction | undefined> {

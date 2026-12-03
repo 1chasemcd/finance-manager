@@ -10,13 +10,6 @@ import type { WriteCategoryRuleRequest } from "@finapp/schema";
 export class CategoryRuleDrizzleRepository implements CategoryRuleRepository {
   constructor(private readonly db: Db) {}
 
-  byId(groupId: number, id: number): Promise<CategoryRule | undefined> {
-    return this.db.query.categoryRules.findFirst({
-      columns: { groupId: false },
-      where: { groupId, id },
-    });
-  }
-
   all(groupId: number): Promise<CategoryRule[]> {
     return this.db.query.categoryRules.findMany({
       columns: { groupId: false },
@@ -38,17 +31,6 @@ export class CategoryRuleDrizzleRepository implements CategoryRuleRepository {
     return ok(result.data[0]);
   }
 
-  async update(groupId: number, id: number, input: WriteCategoryRuleRequest): Promise<Result> {
-    const result = await handleSqliteConstraintError(() =>
-      this.db
-        .update(categoryRules)
-        .set(input)
-        .where(and(eq(categoryRules.groupId, groupId), eq(categoryRules.id, id))),
-    );
-
-    if (result.isErr || result.data.meta.changes === 0) return err();
-    return ok();
-  }
   async delete(groupId: number, id: number): Promise<Result> {
     const result = await handleSqliteConstraintError(() =>
       this.db
