@@ -132,7 +132,7 @@ export function createDataSeeds(repos: RepositoryContainer) {
 
       return unwrap(
         await repos.transactions.create(data.group.id, {
-          date: data.date ?? "2026-01-01",
+          date: data.date ?? Temporal.PlainDate.from("2026-01-01"),
           amount: data.amount ?? 0,
           summary: data.summary,
           categoryId: category.id,

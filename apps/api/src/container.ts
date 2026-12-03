@@ -11,7 +11,7 @@ import {
   type IdentityService,
 } from "./identity/cloudflare-identity.service";
 import { createLogger } from "./core/logger";
-import { createDb } from "./db/client";
+import { createDb, type Db } from "./db/client";
 import { SourceDrizzleRepository } from "./sources/source.drizzle-repository";
 import { SourceService } from "./sources/source.service";
 import { FileFormatDrizzleRepository } from "./file-formats/file-format.drizzle-repository";
@@ -22,6 +22,38 @@ import { CategoryRuleDrizzleRepository } from "./category-rules/category-rule.dr
 import { CategoryRuleService } from "./category-rules/category-rule.service";
 import { TransactionDrizzleRepository } from "./transactions/transaction.drizzle-repository";
 import { TransactionService } from "./transactions/transaction.service";
+import type { GroupRepository } from "./groups/group.repository";
+import type { UserRepository } from "./users/user.repository";
+import type { InviteRepository } from "./invites/invite.repository";
+import type { FileFormatRepository } from "./file-formats/file-format.repository";
+import type { SourceRepository } from "./sources/source.repository";
+import type { CategoryRepository } from "./categories/category.repository";
+import type { CategoryRuleRepository } from "./category-rules/category-rule.repository";
+import type { TransactionRepository } from "./transactions/transaction.repository";
+
+export interface Repositories {
+  groupRepository: GroupRepository;
+  userRepository: UserRepository;
+  inviteRepository: InviteRepository;
+  fileFormatRepository: FileFormatRepository;
+  sourceRepository: SourceRepository;
+  categoryRepository: CategoryRepository;
+  categoryRuleRepository: CategoryRuleRepository;
+  transactionRepository: TransactionRepository;
+}
+
+export function createRepositories(db: Db): Repositories {
+  return {
+    groupRepository: new GroupDrizzleRepository(db),
+    inviteRepository: new InviteDrizzleRepository(db),
+    userRepository: new UserDrizzleRepository(db),
+    fileFormatRepository: new FileFormatDrizzleRepository(db),
+    sourceRepository: new SourceDrizzleRepository(db),
+    categoryRepository: new CategoryDrizzleRepository(db),
+    categoryRuleRepository: new CategoryRuleDrizzleRepository(db),
+    transactionRepository: new TransactionDrizzleRepository(db),
+  };
+}
 
 export function createContainer(env: Cloudflare.Env) {
   const db = createDb(env.DB);
@@ -31,14 +63,7 @@ export function createContainer(env: Cloudflare.Env) {
   const currentUser = new CurrentUser(requestContext);
   const logger = createLogger(env.LOG_LEVEL ?? "info");
 
-  const categoryRepository = new CategoryDrizzleRepository(db);
-  const categoryRuleRepository = new CategoryRuleDrizzleRepository(db);
-  const fileFormatRepository = new FileFormatDrizzleRepository(db);
-  const groupRepository = new GroupDrizzleRepository(db);
-  const inviteRepository = new InviteDrizzleRepository(db);
-  const sourceRepository = new SourceDrizzleRepository(db);
-  const transactionRepository = new TransactionDrizzleRepository(db);
-  const userRepository = new UserDrizzleRepository(db);
+  const repositories = createRepositories(db);
 
   const inviteService = new InviteService(
     userRepository,

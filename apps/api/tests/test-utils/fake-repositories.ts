@@ -284,7 +284,7 @@ export function createFakeTransactionRepository(): FakeTransactionRepository {
         .filter((transaction) => sourceId === undefined || transaction.sourceId === sourceId);
 
       const transactions = filtered
-        .sort((a, b) => b.date.localeCompare(a.date))
+        .sort((a, b) => a.date.until(b.date).total("milliseconds"))
         .slice(page * limit, page * limit + limit)
         .map(omitGroup);
 
