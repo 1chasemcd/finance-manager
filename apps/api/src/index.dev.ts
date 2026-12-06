@@ -5,6 +5,4 @@ import users from "./dev-users.json";
 
 container.add("identityService", () => new DevIdentityService(users));
 const app = createApp();
-
-export type AppType = typeof app;
 export default app.fetch;

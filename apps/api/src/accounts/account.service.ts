@@ -23,7 +23,7 @@ export class AccountService {
     if (invites.length == 0) return res;
 
     const oldest = invites.reduce((oldest, current) =>
-      current.createdAt < oldest.createdAt ? current : oldest,
+      Temporal.Instant.compare(current.createdAt, oldest.createdAt) < 0 ? current : oldest,
     );
 
     const inviteMembers = (await this.users.byGroup(oldest.groupId)).map((m) => mapUser(m));

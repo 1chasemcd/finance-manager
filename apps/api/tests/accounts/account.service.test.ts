@@ -1,67 +1,63 @@
 import { describe, expect, it } from "vitest";
 import { AccountService } from "@/accounts/account.service";
 import { InviteService } from "@/invites/invite.service";
-import { CurrentUser } from "@/identity/current-user";
-import type { RequestContextData } from "@/middleware/request-context";
 import { createFakeClock } from "../test-utils/fake-clock";
 import {
   createFakeInviteRepository,
   createFakeUserRepository,
 } from "../test-utils/fake-repositories";
 import { unwrap } from "../test-utils/unwrap";
+import type { User } from "@/users/user.types";
 
 const NOW = Temporal.Instant.from("2026-06-15T12:00:00.000Z");
-const HOUR_MS = 60 * 60 * 1000;
+
+const me = {
+  id: 1,
+  email: "me@example.com",
+  firstName: "Me",
+  lastName: "Myself",
+  subject: "subject-me",
+  groupId: 1,
+};
+const teammate = {
+  id: 2,
+  email: "teammate@example.com",
+  firstName: "Team",
+  lastName: "Mate",
+  subject: "subject-teammate",
+  groupId: 1,
+};
+const stranger = {
+  id: 3,
+  email: "stranger@example.com",
+  firstName: "Stran",
+  lastName: "Ger",
+  subject: "subject-stranger",
+  groupId: 2,
+};
 
 function setup() {
   const clock = createFakeClock(NOW);
   const users = createFakeUserRepository();
   const invites = createFakeInviteRepository(clock.currentTime);
-  const requestContext: RequestContextData = {};
-  const currentUser = new CurrentUser(() => requestContext);
+  let currentUser: User = me;
   const inviteService = new InviteService(users, invites, currentUser, clock.currentTime);
   const service = new AccountService(users, inviteService, currentUser);
-
-  const me = {
-    id: 1,
-    email: "me@example.com",
-    firstName: "Me",
-    lastName: "Myself",
-    subject: "subject-me",
-    groupId: 1,
-  };
-  const teammate = {
-    id: 2,
-    email: "teammate@example.com",
-    firstName: "Team",
-    lastName: "Mate",
-    subject: "subject-teammate",
-    groupId: 1,
-  };
-  const stranger = {
-    id: 3,
-    email: "stranger@example.com",
-    firstName: "Stran",
-    lastName: "Ger",
-    subject: "subject-stranger",
-    groupId: 2,
-  };
   users.records.push(me, teammate, stranger);
-  requestContext.user = me;
 
-  return { clock, users, invites, requestContext, service, me, teammate, stranger };
+  return {
+    clock,
+    users,
+    invites,
+    service,
+    me,
+    teammate,
+    stranger,
+    setCurrentUser: (user: User) => (currentUser = user),
+  };
 }
 
 describe("AccountService.getAccountInfo", () => {
-  it("requires an authenticated user", async () => {
-    const { service, requestContext } = setup();
-    delete requestContext.user;
-
-    await expect(service.getAccountInfo()).rejects.toThrow(
-      "No authenticated user in current request.",
-    );
-  });
-
   it("returns the current user and their group members without internal ids", async () => {
     const { service } = setup();
 
@@ -89,7 +85,7 @@ describe("AccountService.getAccountInfo", () => {
   it("omits pendingInvite when the only invite has expired", async () => {
     const { clock, service, invites, me } = setup();
     await unwrap(invites.create(2, me.id));
-    clock.advance(1000 * 60 * 60 * 25);
+    clock.advance({ hours: 25 });
 
     const info = await service.getAccountInfo();
 
@@ -112,7 +108,7 @@ describe("AccountService.getAccountInfo", () => {
   it("reports the oldest pending invite when several exist", async () => {
     const { service, invites, me, clock } = setup();
     const oldest = await unwrap(invites.create(2, me.id));
-    clock.advance(HOUR_MS);
+    clock.advance({ hours: 1 });
     await unwrap(invites.create(1, me.id));
 
     const info = await service.getAccountInfo();

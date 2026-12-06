@@ -186,7 +186,9 @@ export function createFakeInviteRepository(
       return Promise.resolve(ok());
     },
     deleteExpired(oldestDate: Temporal.Instant): Promise<void> {
-      const remaining = records.filter((x) => x.createdAt >= oldestDate);
+      const remaining = records.filter(
+        (x) => Temporal.Instant.compare(x.createdAt, oldestDate) > 0,
+      );
       records.splice(0, records.length, ...remaining);
       return Promise.resolve();
     },
