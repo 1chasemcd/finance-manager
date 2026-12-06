@@ -1,12 +1,11 @@
-import { err, ok, type Result } from "@finapp/result";
+import { type Result } from "@finapp/result";
 import type { UserRepository } from "./user.repository";
 import type { User } from "./user.types";
 import type { GroupRepository } from "@/groups/group.repository";
-import type { CurrentUser } from "@/identity/current-user";
 
 interface OnboardUserInput {
   email: string;
-  name: string;
+  name: string | undefined;
   subject: string;
 }
 
@@ -14,21 +13,20 @@ export class UserService {
   constructor(
     private readonly users: UserRepository,
     private readonly groups: GroupRepository,
-    private readonly currentUser: CurrentUser,
+    private readonly currentUser: User,
   ) {}
 
-  async getUser(subject: string): Promise<Result<User>> {
-    const result = await this.users.bySubject(subject);
-    return result ? ok(result) : err();
+  bySubject(subject: string): Promise<User | undefined> {
+    return this.users.bySubject(subject);
   }
 
   all(): Promise<User[]> {
-    return this.users.byGroup(this.currentUser.require().groupId);
+    return this.users.byGroup(this.currentUser.groupId);
   }
 
   async onboardUser(input: OnboardUserInput): Promise<Result<User>> {
     const group = await this.groups.create();
-    const { firstName, lastName } = splitName(input.name);
+    const { firstName, lastName } = splitName(input.name ?? "");
 
     return this.users.create({
       email: input.email,

@@ -4,14 +4,14 @@ import { writeCategorySchema, idSchema } from "@finapp/schema";
 import type { CategoryService } from "./category.service";
 import { match } from "@finapp/result";
 
-interface CategoryRouteDeps {
+interface CategoryRouteContext {
   categoryService: CategoryService;
 }
 
-export function createCategoryRoutes({ categoryService }: CategoryRouteDeps) {
-  return router()
+export function createCategoryRoutes() {
+  return router<CategoryRouteContext>()
     .get("/", async (c) => {
-      const all = await categoryService.all();
+      const all = await c.var.categoryService.all();
       return c.json(all, 200);
     })
     .put(
@@ -21,7 +21,7 @@ export function createCategoryRoutes({ categoryService }: CategoryRouteDeps) {
       async (c) => {
         const { id } = c.req.valid("param");
         const writeCategoryRequest = c.req.valid("json");
-        const result = await categoryService.update(id, writeCategoryRequest);
+        const result = await c.var.categoryService.update(id, writeCategoryRequest);
         return match(result, {
           Ok: (x) => c.json(x, 200),
           NotFound: c.body(null, 404),

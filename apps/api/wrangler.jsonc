@@ -29,7 +29,7 @@
       },
       "d1_databases": [
         {
-          "binding": "DB",
+          "binding": "D1",
           "migrations_dir": "drizzle",
           "migrations_pattern": "drizzle/*/migration.sql",
         },
@@ -45,7 +45,7 @@
       "minify": true,
       "d1_databases": [
         {
-          "binding": "DB",
+          "binding": "D1",
           "migrations_dir": "drizzle",
           "migrations_pattern": "drizzle/*/migration.sql",
           "database_id": "9f099c2f-69a2-45f4-ba3d-69fe5febd79d",

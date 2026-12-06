@@ -2,13 +2,13 @@ import router from "@/core/router";
 import type { UserService } from "./user.service";
 import type { User } from "./user.types";
 
-interface UserRouteDeps {
+interface UserRouteContext {
   userService: UserService;
 }
 
-export function createUserRoutes({ userService }: UserRouteDeps) {
-  return router().get("/", async (c) => {
-    const info = await userService.all();
+export function createUserRoutes() {
+  return router<UserRouteContext>().get("/", async (c) => {
+    const info = await c.var.userService.all();
     return c.json(info.map(mapUser), 200);
   });
 }

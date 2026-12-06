@@ -18,11 +18,7 @@ describe("/api/category", () => {
 
     expect(await unwrapResponse<Category[]>(authedApp.get("/api/category"))).toEqual([]);
 
-    const added = await unwrapResponse<Category>(
-      authedApp.post("/api/category", {
-        name: "Groceries",
-      }),
-    );
+    categories.create();
 
     expect(added).toEqual({
       id: added.id,

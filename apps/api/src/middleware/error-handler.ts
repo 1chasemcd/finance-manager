@@ -1,13 +1,9 @@
 import type { ErrorHandler } from "hono";
-import type { Logger } from "@/core/logger";
+import type { AppEnv } from "@/core/router";
 
-export function createErrorHandler({
-  logger,
-}: {
-  logger: Logger;
-}): ErrorHandler<{ Bindings: Cloudflare.Env }> {
+export function createErrorHandler(): ErrorHandler<AppEnv> {
   return (err, c) => {
-    logger.error("Unhandled API exception", {
+    c.var.services.logger().error("Unhandled API exception", {
       error: err.message,
       stack: err.stack,
     });

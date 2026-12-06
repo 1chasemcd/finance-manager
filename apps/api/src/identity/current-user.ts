@@ -1,19 +1,21 @@
 import { invariant } from "@finapp/result";
-import { type RequestContext } from "@/middleware/request-context";
 import type { User } from "@/users/user.types";
 
-export class CurrentUser {
-  constructor(private readonly requestContext: RequestContext) {}
+export interface CurrentUserStore {
+  require(): User;
+  assign(assignedUser: User): void;
+}
 
-  get(): User | undefined {
-    return this.requestContext()?.user;
-  }
-
-  require(): User {
-    const user = this.get();
-
-    invariant(user, "No authenticated user in current request.");
-
-    return user;
-  }
+export function createCurrentUserStore(): CurrentUserStore {
+  let user: User | undefined = undefined;
+  return {
+    require() {
+      invariant(user, "No authenticated user in current request.");
+      return user;
+    },
+    assign(assignedUser: User) {
+      invariant(!user, "User cannot be reassigned in current request.");
+      user = assignedUser;
+    },
+  };
 }

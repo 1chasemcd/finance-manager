@@ -1,43 +1,35 @@
 import type { Logger } from "@/core/logger";
-import { err, ok, type Result } from "@finapp/result";
-import {
-  createRemoteJWKSet,
-  customFetch,
-  jwtVerify,
-  type JWTPayload,
-  type RemoteJWKSet,
-} from "jose";
+import { err, ok } from "@finapp/result";
+import type { Context } from "hono";
+import { createRemoteJWKSet, jwtVerify, type RemoteJWKSet } from "jose";
+import type { IdentityService } from "./identity-service";
 
-interface Env {
+const CF_ACCESS_JWT_ASSERTION = "Cf-Access-Jwt-Assertion";
+
+interface CfIdentityBindings {
   POLICY_AUD: string;
   TEAM_DOMAIN: string;
 }
 
-type AppJWTPayload = JWTPayload & { sub: string };
-
-export interface IdentityService {
-  jwtVerify(token: string, env: Env): Promise<Result<AppJWTPayload>>;
-  getIdentity(token: string, env: Env): Promise<Result<CloudflareAccessIdentity>>;
-}
-
 export class CloudflareIdentityService implements IdentityService {
   private jwks: RemoteJWKSet | undefined;
-  constructor(
-    private readonly handleFetch: typeof fetch,
-    private readonly logger: Logger,
-  ) {}
+  constructor(private readonly logger: Logger) {}
 
-  async jwtVerify(token: string, env: Env): Promise<Result<AppJWTPayload>> {
+  async extractSubjectFromContext(c: Context<{ Bindings: CfIdentityBindings }>) {
     try {
-      const url = new URL(`${env.TEAM_DOMAIN}/cdn-cgi/access/certs`);
-      this.jwks ??= createRemoteJWKSet(url, { [customFetch]: this.handleFetch });
+      const jwt = c.req.header(CF_ACCESS_JWT_ASSERTION);
+      if (!jwt) return err();
+      const url = new URL(`${c.env.TEAM_DOMAIN}/cdn-cgi/access/certs`);
+      this.jwks ??= createRemoteJWKSet(url);
 
-      const { payload } = await jwtVerify(token, this.jwks, {
-        issuer: env.TEAM_DOMAIN,
-        audience: env.POLICY_AUD,
+      const { payload } = await jwtVerify(jwt, this.jwks, {
+        issuer: c.env.TEAM_DOMAIN,
+        audience: c.env.POLICY_AUD,
       });
 
-      return ok(payload as AppJWTPayload);
+      if (!payload.sub) return err();
+
+      return ok(payload.sub);
     } catch (e) {
       this.logger.warn("JWT verification failure", {
         error: e instanceof Error ? e.message : String(e),
@@ -46,14 +38,17 @@ export class CloudflareIdentityService implements IdentityService {
     }
   }
 
-  async getIdentity(token: string, env: Env): Promise<Result<CloudflareAccessIdentity>> {
-    const url = `${env.TEAM_DOMAIN}/cdn-cgi/access/get-identity`;
+  async retrieveIdentity(c: Context<{ Bindings: CfIdentityBindings }>) {
+    const jwt = c.req.header(CF_ACCESS_JWT_ASSERTION);
+    if (!jwt) return err();
+
+    const url = `${c.env.TEAM_DOMAIN}/cdn-cgi/access/get-identity`;
 
     try {
-      const response = await this.handleFetch(url, {
+      const response = await fetch(url, {
         method: "GET",
         headers: {
-          Cookie: `CF_Authorization=${token}`,
+          Cookie: `CF_Authorization=${jwt}`,
           Accept: "application/json",
         },
       });

@@ -1,5 +1,8 @@
-declare namespace Cloudflare {
-  interface Env {
-    DB: D1Database;
+import { LogLevel } from "./core/logger";
+
+declare global {
+  interface WorkerBindings {
+    D1: D1Database;
+    LOG_LEVEL?: LogLevel;
   }
 }

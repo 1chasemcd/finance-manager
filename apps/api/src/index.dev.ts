@@ -1,21 +1,10 @@
-import { createAppBase, createAppRoutes, cacheApp } from "./app";
-import { createDevMiddleware } from "./middleware/dev";
+import { createApp } from "./app";
+import { container } from "./container";
+import { DevIdentityService } from "./identity/dev-identity.service";
 import users from "./dev-users.json";
 
-function getApp(env: Cloudflare.Env) {
-  return cacheApp(env, (container) =>
-    createAppBase(container)
-      .use(createDevMiddleware({ users, ...container }))
-      .route("/", createAppRoutes(container)),
-  );
-}
+container.add("identityService", () => new DevIdentityService(users));
+const app = createApp();
 
-export default {
-  async fetch(
-    request: Request,
-    env: Cloudflare.Env,
-    executionCtx: ExecutionContext,
-  ): Promise<Response> {
-    return getApp(env).fetch(request, env, executionCtx);
-  },
-};
+export type AppType = typeof app;
+export default app.fetch;

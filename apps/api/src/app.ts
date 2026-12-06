@@ -1,7 +1,5 @@
 import router from "@/core/router";
-import { createRequestContextMiddleware } from "@/middleware/request-context";
 import { createAccountRoutes } from "@/accounts/account.routes";
-import { createContainer, type Container } from "./container";
 import { createErrorHandler } from "./middleware/error-handler";
 import { createSourceRoutes } from "./sources/source.routes";
 import { createUserRoutes } from "./users/user.routes";
@@ -9,38 +7,20 @@ import { createFileFormatRoutes } from "./file-formats/file-format.routes";
 import { createCategoryRoutes } from "./categories/category.routes";
 import { createCategoryRuleRoutes } from "./category-rules/category-rule.routes";
 import { createTransactionRoutes } from "./transactions/transaction.routes";
+import { createAuthMiddleware } from "./middleware/auth";
+import { runInContainer } from "./middleware/run-container";
 
-const cache = new WeakMap<Cloudflare.Env, unknown>();
-
-export function cacheApp<AppType>(
-  env: Cloudflare.Env,
-  appFactory: (container: Container) => AppType,
-): AppType {
-  const cached = cache.get(env);
-  if (cached) return cached as AppType;
-
-  const container = createContainer(env);
-  const app = appFactory(container);
-
-  cache.set(env, app);
-  return app;
-}
-
-export function createAppBase(container: Container) {
+export function createApp() {
   return router()
-    .onError(createErrorHandler(container))
+    .use(runInContainer())
+    .onError(createErrorHandler())
+    .use(createAuthMiddleware())
     .basePath("/api")
-    .use(createRequestContextMiddleware())
-    .get("/health", (c) => c.json({ status: "ok" }));
-}
-
-export function createAppRoutes(container: Container) {
-  return router()
-    .route("/account", createAccountRoutes(container))
-    .route("/category", createCategoryRoutes(container))
-    .route("/categoryrule", createCategoryRuleRoutes(container))
-    .route("/fileformat", createFileFormatRoutes(container))
-    .route("/source", createSourceRoutes(container))
-    .route("/transaction", createTransactionRoutes(container))
-    .route("/user", createUserRoutes(container));
+    .route("/account", createAccountRoutes())
+    .route("/category", createCategoryRoutes())
+    .route("/categoryrule", createCategoryRuleRoutes())
+    .route("/fileformat", createFileFormatRoutes())
+    .route("/source", createSourceRoutes())
+    .route("/transaction", createTransactionRoutes())
+    .route("/user", createUserRoutes());
 }
