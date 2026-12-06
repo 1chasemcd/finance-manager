@@ -95,7 +95,7 @@ export function createDataSeeds(repos: RepositoryContainer) {
       > = {},
     ) => {
       data.group ??= await seeds.seedGroup();
-      data.category ??= await seeds.seedCategory();
+      data.category ??= await seeds.seedCategory(data);
       return unwrap(
         await repos.categoryRules.create(data.group.id, {
           pattern: data.pattern ?? `pattern-${(counter++).toString()}`,

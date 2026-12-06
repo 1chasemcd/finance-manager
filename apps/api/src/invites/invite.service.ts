@@ -4,7 +4,7 @@ import type { InviteRepository } from "./invite.repository";
 import type { Invite } from "./invite.types";
 import type { User } from "@/users/user.types";
 
-export const INVITE_VALID_DURATION = Temporal.Duration.from({ hours: 24 });
+export const INVITE_VALID_DURATION = { hours: 24 };
 
 export class InviteService {
   constructor(

@@ -16,8 +16,8 @@ export function err<T>(data?: T): Err<T> | Err<void> {
 export function invariant<T, E>(result: Result<T, E>, message?: string): asserts result is Ok<T>;
 export function invariant(condition: unknown, message: string): asserts condition;
 export function invariant(value: unknown, message?: string) {
-  if (isResult(value) && value.isErr) throw new Error(message ?? value.toString());
   if (!value) throw new Error(message);
+  if (isResult(value) && value.isErr) throw new Error(message ?? value.toString());
 }
 
 export function isResult<T, E>(value: unknown): value is Result<T, E> {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createWorker } from "../test-utils/app-harness";
+import { createAppHarness } from "../test-utils/app-harness";
 import type { AccountInfo } from "@/accounts/account.types";
 import { invariant } from "@finapp/result";
 
-const { app, login } = createWorker();
+const { app, register } = createAppHarness();
 
 const alice = { email: "alice@example.com", name: "Alice Smith" };
 const bob = { email: "bob@example.com", name: "Bob Jones" };
@@ -11,10 +11,9 @@ const carol = { email: "carol@example.com", name: "Carol Danvers" };
 
 describe("/api/account", () => {
   it("onboards a first-time visitor from the identity profile", async () => {
-    const token = await login(alice);
+    const token = await register(alice);
 
     const response = await app.auth(token).get("/api/account");
-
     expect(response.status).toBe(200);
     const body = await response.json<AccountInfo>();
     expect(body.me).toEqual({
@@ -31,7 +30,7 @@ describe("/api/account", () => {
 
 describe("/api/account/invite", () => {
   it("rejects an invite payload that is not a valid email", async () => {
-    const token = await login(alice);
+    const token = await register(alice);
 
     const response = await app.auth(token).post("/api/account/invite", { email: "not-an-email" });
 
@@ -39,7 +38,7 @@ describe("/api/account/invite", () => {
   });
 
   it("responds 204 when creating an invite for an unknown email", async () => {
-    const token = await login(alice);
+    const token = await register(alice);
 
     const response = await app
       .auth(token)
@@ -49,8 +48,9 @@ describe("/api/account/invite", () => {
   });
 
   it("walks an invite from invitation through acceptance", async () => {
-    const aliceToken = await login(alice);
-    const bobToken = await login(bob);
+    const aliceToken = await register(alice);
+    const bobToken = await register(bob);
+    await app.auth(bobToken).get("/api/account");
 
     const inviteResponse = await app
       .auth(aliceToken)
@@ -92,8 +92,9 @@ describe("/api/account/invite", () => {
   });
 
   it("removes the invite when it is declined", async () => {
-    const aliceToken = await login(alice);
-    const bobToken = await login(bob);
+    const aliceToken = await register(alice);
+    const bobToken = await register(bob);
+    await app.auth(bobToken).get("/api/account");
 
     expect(
       (await app.auth(aliceToken).post("/api/account/invite", { email: "bob@example.com" })).status,
@@ -121,9 +122,12 @@ describe("/api/account/invite", () => {
   });
 
   it("does not let another user accept somebody else's invite", async () => {
-    const aliceToken = await login(alice);
-    const bobToken = await login(bob);
-    const carolToken = await login(carol);
+    const aliceToken = await register(alice);
+    await app.auth(aliceToken).get("/api/account");
+    const bobToken = await register(bob);
+    await app.auth(bobToken).get("/api/account");
+
+    const carolToken = await register(carol);
 
     expect(
       (await app.auth(carolToken).post("/api/account/invite", { email: "alice@example.com" }))
@@ -147,7 +151,7 @@ describe("/api/account/invite", () => {
   });
 
   it("responds 404 for unknown invite ids", async () => {
-    const token = await login(alice);
+    const token = await register(alice);
     const fakeId = "999";
     expect((await app.auth(token).post(`/api/account/invite/${fakeId}/accept`)).status).toBe(404);
     expect((await app.auth(token).post(`/api/account/invite/${fakeId}/decline`)).status).toBe(404);

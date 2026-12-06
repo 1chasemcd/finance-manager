@@ -51,4 +51,4 @@ export const container = createContainer<WorkerBindings>()
   .add("fileFormatService", ({ s }) => new FileFormatService(s.fileFormatRepo(), s.user()))
   .add("sourceService", ({ s }) => new SourceService(s.sourceRepo(), s.user()))
   .add("transactionService", ({ s }) => new TransactionService(s.transactionRepo(), s.user()))
-  .add("userService", ({ s }) => new UserService(s.userRepo(), s.groupRepo(), s.user()));
+  .add("userService", ({ s }) => new UserService(s.userRepo(), s.groupRepo()));

@@ -1,5 +1,4 @@
 import path from "path";
-import { beforeEach } from "vitest";
 import { readD1Migrations, type D1Migration } from "@cloudflare/vitest-plugin";
 import { Miniflare } from "miniflare";
 
@@ -17,10 +16,6 @@ export async function createMockD1(): Promise<D1Database> {
 
   migrations ??= await loadMigrations();
   await applyMigrations(d1, migrations);
-
-  beforeEach(async () => {
-    await clearD1(d1);
-  });
 
   return d1;
 }

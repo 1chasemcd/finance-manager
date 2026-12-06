@@ -1,19 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { createFakeRepositoryContainer } from "../test-utils/repository-container";
+import { createMockRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
 import { CategoryService } from "@/categories/category.service";
-import { CurrentUser } from "@/identity/current-user";
+import type { User } from "@/users/user.types";
 
-const repos = createFakeRepositoryContainer();
+const repos = createMockRepositoryContainer();
 const { seedGroup, seedUser, seedCategory } = createDataSeeds(repos);
 
 async function setup() {
   const group = await seedGroup();
-  const user = await seedUser({ group });
-  const currentUser = new CurrentUser(() => ({ user }));
+  let currentUser = await seedUser({ group });
   return {
     group,
-    user,
+    setCurrentUser: (user: User) => (currentUser = user),
     service: new CategoryService(repos.categories, currentUser),
   };
 }

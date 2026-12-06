@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+
 type MockCallback = (request: Request) => Response | Promise<Response>;
 
 export interface MockFetch {
@@ -10,7 +12,7 @@ export function createMockFetch(): MockFetch {
   const mocks = new Map<string, MockCallback>();
   const requests: Request[] = [];
 
-  return {
+  const mockFetch = {
     register(url: string, callback: MockCallback) {
       mocks.set(url, callback);
     },
@@ -28,4 +30,7 @@ export function createMockFetch(): MockFetch {
       return requests;
     },
   };
+
+  vi.spyOn(globalThis, "fetch").mockImplementation(mockFetch.fetch.bind(mockFetch));
+  return mockFetch;
 }

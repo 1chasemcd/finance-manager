@@ -1,4 +1,4 @@
-import { Err, ok, type Result } from "@finapp/result";
+import { err, ok, type Result } from "@finapp/result";
 
 type SqliteConstraintError =
   SqliteConstraintForeignKeyError | SqliteConstraintUniqueError | SqliteConstraintNotNullError;
@@ -89,6 +89,6 @@ export async function handleSqliteConstraintError<T>(
   } catch (error) {
     const sqliteError = parseSqliteConstraintError(error);
     if (!sqliteError) throw error;
-    return new Err(sqliteError);
+    return err(sqliteError);
   }
 }

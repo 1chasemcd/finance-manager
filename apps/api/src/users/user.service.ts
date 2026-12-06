@@ -13,15 +13,14 @@ export class UserService {
   constructor(
     private readonly users: UserRepository,
     private readonly groups: GroupRepository,
-    private readonly currentUser: User,
   ) {}
 
   bySubject(subject: string): Promise<User | undefined> {
     return this.users.bySubject(subject);
   }
 
-  all(): Promise<User[]> {
-    return this.users.byGroup(this.currentUser.groupId);
+  byGroup(groupId: number): Promise<User[]> {
+    return this.users.byGroup(groupId);
   }
 
   async onboardUser(input: OnboardUserInput): Promise<Result<User>> {

@@ -15,7 +15,6 @@ describe("/api/health", () => {
 
 describe("authentication", () => {
   it("produces response for valid token", async () => {
-    console.warn("test2");
     const token = await login(testUser);
     expect((await app.auth(token).get("/api/account")).status).toBe(200);
   });

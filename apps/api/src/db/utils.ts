@@ -36,6 +36,6 @@ export const instant = customType<{
   driverData: number;
 }>({
   dataType: () => "integer",
-  toDriver: (value) => value.epochMilliseconds,
-  fromDriver: (value) => Temporal.Instant.fromEpochMilliseconds(value),
+  toDriver: (value) => value.epochMilliseconds / 1000,
+  fromDriver: (value) => Temporal.Instant.fromEpochMilliseconds(value * 1000),
 });

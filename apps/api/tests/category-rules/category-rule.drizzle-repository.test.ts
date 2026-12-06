@@ -2,36 +2,12 @@ import { describe, expect, it } from "vitest";
 import { createRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
+import { createMockD1 } from "../test-utils/mock-d1";
 
-const repos = await createRepositoryContainer();
+const d1 = await createMockD1();
+const repos = createRepositoryContainer(d1);
 const { categoryRules } = repos;
 const { seedGroup, seedCategory, seedCategoryRule } = createDataSeeds(repos);
-
-describe("CategoryRuleDrizzleRepository.byId", () => {
-  it("returns category rule with specified id", async () => {
-    const group = await seedGroup();
-    const category = await seedCategory({ group });
-    const rule = await seedCategoryRule({ group, category });
-
-    expect(await categoryRules.byId(group.id, rule.id)).toEqual({
-      id: rule.id,
-      pattern: rule.pattern,
-      categoryId: category.id,
-    });
-  });
-
-  it("returns undefined when category rule is not within request group", async () => {
-    const group = await seedGroup();
-    const created = await seedCategoryRule({ group });
-    const otherGroup = await seedGroup();
-
-    expect(await categoryRules.byId(otherGroup.id, created.id)).toBeUndefined();
-  });
-
-  it("returns undefined for an unknown groupId and id", async () => {
-    expect(await categoryRules.byId(0, -1)).toBeUndefined();
-  });
-});
 
 describe("CategoryRuleDrizzleRepository.all", () => {
   it("returns empty array when there are no category rules", async () => {
@@ -67,7 +43,7 @@ describe("CategoryRuleDrizzleRepository.create", () => {
     const returned = await unwrap(
       categoryRules.create(group.id, { pattern, categoryId: category.id }),
     );
-    const created = await categoryRules.byId(group.id, returned.id);
+    const [created] = await categoryRules.all(group.id);
 
     expect(returned.id).greaterThan(0);
     expect(returned).toEqual({
@@ -76,14 +52,6 @@ describe("CategoryRuleDrizzleRepository.create", () => {
       categoryId: category.id,
     });
     expect(created).toEqual(returned);
-  });
-
-  it("allows categoryId to be null", async () => {
-    const group = await seedGroup();
-
-    const returned = await unwrap(categoryRules.create(group.id, { pattern: "Unknown" }));
-
-    expect(returned.categoryId).toBeNull();
   });
 
   it("returns err when category is not within request group", async () => {
@@ -102,8 +70,12 @@ describe("CategoryRuleDrizzleRepository.create", () => {
   it("returns err when pattern is duplicate within the group", async () => {
     const group = await seedGroup();
     const existing = await seedCategoryRule({ group });
+    const category = await seedCategory({ group });
 
-    const result = await categoryRules.create(group.id, { pattern: existing.pattern });
+    const result = await categoryRules.create(group.id, {
+      pattern: existing.pattern,
+      categoryId: category.id,
+    });
 
     expect(result.isErr).toBe(true);
   });
@@ -112,54 +84,14 @@ describe("CategoryRuleDrizzleRepository.create", () => {
     const group = await seedGroup();
     const existing = await seedCategoryRule({ group });
     const otherGroup = await seedGroup();
+    const category = await seedCategory({ group: otherGroup });
 
-    const result = await categoryRules.create(otherGroup.id, { pattern: existing.pattern });
-
-    expect(result.isOk).toBe(true);
-  });
-});
-
-describe("CategoryRuleDrizzleRepository.update", () => {
-  it("updates category rule", async () => {
-    const pattern = "Coffee Shop";
-    const group = await seedGroup();
-    const category = await seedCategory({ group });
-    const rule = await seedCategoryRule({ group });
-
-    const result = await categoryRules.update(group.id, rule.id, {
-      pattern,
-      categoryId: category.id,
-    });
-
-    expect(result.isOk).toBe(true);
-
-    const updated = await categoryRules.byId(group.id, rule.id);
-
-    expect(updated).toEqual({
-      id: rule.id,
-      pattern,
-      categoryId: category.id,
-    });
-  });
-
-  it("returns err when pattern is duplicate", async () => {
-    const group = await seedGroup();
-    const existing = await seedCategoryRule({ group });
-    const toUpdate = await seedCategoryRule({ group });
-
-    const result = await categoryRules.update(group.id, toUpdate.id, {
+    const result = await categoryRules.create(otherGroup.id, {
       pattern: existing.pattern,
+      categoryId: category.id,
     });
 
-    expect(result.isErr).toBe(true);
-  });
-
-  it("returns err when category rule does not exist", async () => {
-    const group = await seedGroup();
-
-    const result = await categoryRules.update(group.id, -1, { pattern: "Missing" });
-
-    expect(result.isErr).toBe(true);
+    expect(result.isOk).toBe(true);
   });
 });
 

@@ -1,15 +1,19 @@
 import { createMockCloudflareAccess, type MockCloudflareAccess } from "./mock-cloudflare-access";
 import { createMockFetch } from "./mock-fetch";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-import { createTestHarness, type TestHarness } from "wrangler";
+import { createTestHarness } from "wrangler";
 import path from "path";
-import { clearD1 } from "./mock-d1";
-import { createRepositoryContainer, type RepositoryContainer } from "./repository-container";
+import { clearD1, createMockD1 } from "./mock-d1";
 import { createMockJwtIssuer, type MockJwtIssuer } from "./mock-jwt-issuer";
+import index from "@/index";
 
 const TEAM_DOMAIN = "https://mcdnld.cloudflareaccess.com";
 const POLICY_AUD = "policy-aud-123";
 const BASE_URL = "http://finap.mcdnld.cc";
+
+interface Server {
+  fetch: typeof fetch;
+}
 
 interface Fetcher {
   get: (path: string) => Promise<Response>;
@@ -20,7 +24,7 @@ interface Fetcher {
 
 class AppFetcher implements Fetcher {
   constructor(
-    private readonly server: TestHarness,
+    private readonly server: Server,
     private readonly token?: string,
   ) {}
 
@@ -39,17 +43,52 @@ class AppFetcher implements Fetcher {
       method,
       headers,
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    }) as unknown as Promise<Response>;
+    });
   }
 }
 
 export interface AppHarness {
   app: Fetcher & { auth: (token: string) => Fetcher };
-  repos: () => RepositoryContainer;
-  login: (identity: CloudflareAccessIdentity) => Promise<string>;
+  register: (identity: CloudflareAccessIdentity) => Promise<string>;
 }
 
-export function createWorker(): AppHarness {
+export function createAppHarness(): AppHarness {
+  switch (process.env.VITE_HARNESS_MODE) {
+    case "node":
+      return createNodeHarness();
+    case "worker":
+    default:
+      return createWorkerHarness();
+  }
+}
+
+function createIdentityRegistry() {
+  let access: MockCloudflareAccess;
+  let issuer: MockJwtIssuer;
+
+  beforeAll(async () => (issuer = await createMockJwtIssuer(TEAM_DOMAIN, POLICY_AUD)));
+
+  beforeEach(() => {
+    const mockFetch = createMockFetch();
+    access = createMockCloudflareAccess(issuer);
+    access.registerMocks(mockFetch, TEAM_DOMAIN);
+  });
+
+  afterEach(() => {
+    vi.resetAllMocks();
+  });
+
+  return {
+    register: async (identity: CloudflareAccessIdentity): Promise<string> => {
+      const sub = crypto.randomUUID();
+      const token = await issuer.signToken({ sub });
+      access.setupIdentity(sub, identity);
+      return token;
+    },
+  };
+}
+
+function createWorkerHarness(): AppHarness {
   const server = createTestHarness({
     workers: [
       {
@@ -63,31 +102,18 @@ export function createWorker(): AppHarness {
     ],
   });
 
-  const app = new AppFetcher(server);
-  let access: MockCloudflareAccess;
-  let issuer: MockJwtIssuer;
+  const app = new AppFetcher(server as unknown as Server);
+  const { register } = createIdentityRegistry();
   let env: WorkerBindings;
 
   beforeAll(async () => {
     await server.listen();
     const worker = server.getWorker<WorkerBindings>();
     await worker.applyD1Migrations("D1");
-
     env = await worker.getEnv();
-    issuer = await createMockJwtIssuer(TEAM_DOMAIN, POLICY_AUD);
-    access = createMockCloudflareAccess(issuer);
-  });
-
-  beforeEach(() => {
-    const fetchMock = createMockFetch();
-    fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/certs`, access.certs);
-    fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, access.getIdentity);
-    vi.spyOn(globalThis, "fetch").mockImplementation(fetchMock.fetch);
   });
 
   afterEach(async () => {
-    vi.resetAllMocks();
-    access.reset();
     await clearD1(env.D1);
   });
 
@@ -97,13 +123,37 @@ export function createWorker(): AppHarness {
 
   return {
     app,
-    repos: () => createRepositoryContainer(env.D1),
-    login: async (identity: CloudflareAccessIdentity): Promise<string> => {
-      const sub = crypto.randomUUID();
-      const token = await issuer.signToken({ sub });
-      access.setupIdentity(sub, identity);
-      await app.auth(token).get("/api/account");
-      return token;
+    register,
+  };
+}
+
+function createNodeHarness(): AppHarness {
+  let D1: D1Database;
+
+  const server: Server = {
+    fetch: async (input, init) => {
+      return index.fetch(new Request(input, init), {
+        D1,
+        LOG_LEVEL: "debug",
+        POLICY_AUD,
+        TEAM_DOMAIN,
+      });
     },
+  };
+
+  const app = new AppFetcher(server);
+  const { register } = createIdentityRegistry();
+
+  beforeAll(async () => {
+    D1 = await createMockD1();
+  });
+
+  afterEach(async () => {
+    await clearD1(D1);
+  });
+
+  return {
+    app,
+    register,
   };
 }

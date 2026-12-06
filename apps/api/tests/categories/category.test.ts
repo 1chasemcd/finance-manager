@@ -5,7 +5,7 @@ import type { Category } from "@/categories/category.types";
 import { CategoryDrizzleRepository } from "@/categories/category.drizzle-repository";
 import { createDb } from "@/db/client";
 
-const { app, login, getEnv } = createWorker();
+const { app, login, seeds } = createWorker();
 
 const user = { email: "category.user@example.com", name: "Category User" };
 
@@ -13,8 +13,9 @@ describe("/api/category", () => {
   it("enables crud operations on category", async () => {
     const token = await login(user);
     const authedApp = app.auth(token);
+    const { seedCategory } = seeds();
 
-    const categories = new CategoryDrizzleRepository(createDb(getEnv().DB));
+    await seedCategory();
 
     expect(await unwrapResponse<Category[]>(authedApp.get("/api/category"))).toEqual([]);
 

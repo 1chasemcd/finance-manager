@@ -10,7 +10,8 @@ export function createAuthMiddleware(): MiddlewareHandler<AppEnv> {
     invariant(identityService, "IdentityService must be registered");
 
     const sub = await identityService.extractSubjectFromContext(c);
-    if (sub.isErr) return c.body(null, 500);
+    if (sub.isErr)
+      return c.json({ message: "Invalid or missing authentication credentials." }, 401);
 
     const user = await userService.bySubject(sub.data);
     if (user) {
@@ -19,8 +20,16 @@ export function createAuthMiddleware(): MiddlewareHandler<AppEnv> {
     }
 
     const cfIdentity = await identityService.retrieveIdentity(c);
-    if (cfIdentity.isErr) return c.body(null, 500);
-    if (!cfIdentity.data.email) return c.body(null, 500);
+    if (cfIdentity.isErr)
+      return c.json(
+        { message: "A problem occurred during a request to the Identity Provider." },
+        502,
+      );
+    if (!cfIdentity.data.email)
+      return c.json(
+        { message: "The Identity Provider failed to provide an email for the requested user." },
+        409,
+      );
 
     const onboarded = await userService.onboardUser({
       subject: sub.data,
@@ -32,7 +41,8 @@ export function createAuthMiddleware(): MiddlewareHandler<AppEnv> {
     else {
       const alreadyCreated = await userService.bySubject(sub.data);
       if (alreadyCreated) currentUserStore.assign(alreadyCreated);
-      else return c.body(null, 500);
+      else
+        return c.json({ message: "A problem occurred while onboarding the requested user." }, 500);
     }
 
     return next();

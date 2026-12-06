@@ -1,27 +1,25 @@
 import { describe, expect, it, vi } from "vitest";
 import { unwrap, unwrapError } from "../test-utils/unwrap";
 import { CloudflareIdentityService } from "@/identity/cloudflare-identity.service";
-import {
-  createMockCloudflareAccess,
-  createMockJwtIssuer,
-} from "../test-utils/mock-cloudflare-access";
+import { createMockCloudflareAccess } from "../test-utils/mock-cloudflare-access";
 import { createMockFetch } from "../test-utils/mock-fetch";
 import { createMockLogger, type MockLogger } from "../test-utils/mock-logger";
+import { createMockJwtIssuer } from "../test-utils/mock-jwt-issuer";
 
 const TEAM_DOMAIN = "https://team.example.test";
 const POLICY_AUD = "policy-aud-123";
 const env = { TEAM_DOMAIN, POLICY_AUD };
 
 async function setup() {
-  const fetchMock = createMockFetch();
+  const mockFetch = createMockFetch();
   const issuer = await createMockJwtIssuer(TEAM_DOMAIN, POLICY_AUD);
   const access = createMockCloudflareAccess(issuer);
   const certsFn = vi.fn(access.certs);
   const getIdentityFn = vi.fn(access.getIdentity);
-  fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/certs`, certsFn);
-  fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, getIdentityFn);
+  mockFetch.register(`${TEAM_DOMAIN}/cdn-cgi/access/certs`, certsFn);
+  mockFetch.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, getIdentityFn);
   const logger: MockLogger = createMockLogger();
-  const identity = new CloudflareIdentityService(fetchMock.handleFetch, logger);
+  const identity = new CloudflareIdentityService(logger);
 
   return {
     issuer,
@@ -29,7 +27,7 @@ async function setup() {
     certsFn,
     getIdentityFn,
     identity,
-    fetchMock,
+    mockFetch,
     logger,
   };
 }
@@ -65,8 +63,8 @@ describe("CloudflareIdentityService.getIdentity", () => {
   });
 
   it("logs an error when the identity endpoint returns invalid JSON", async () => {
-    const { identity, fetchMock, logger } = await setup();
-    fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, () => new Response("nope"));
+    const { identity, mockFetch, logger } = await setup();
+    mockFetch.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, () => new Response("nope"));
 
     const result = await identity.getIdentity("some-token", env);
     expect(result.isErr).toBe(true);
@@ -79,8 +77,8 @@ describe("CloudflareIdentityService.getIdentity", () => {
   });
 
   it("logs an error when the identity endpoint fetch fails", async () => {
-    const { identity, fetchMock, logger } = await setup();
-    fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, () => {
+    const { identity, mockFetch, logger } = await setup();
+    mockFetch.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, () => {
       throw new TypeError("fetch failed");
     });
 
@@ -96,8 +94,8 @@ describe("CloudflareIdentityService.getIdentity", () => {
   });
 
   it("logs when the identity endpoint returns a non-ok response", async () => {
-    const { identity, fetchMock, logger } = await setup();
-    fetchMock.register(
+    const { identity, mockFetch, logger } = await setup();
+    mockFetch.register(
       `${TEAM_DOMAIN}/cdn-cgi/access/get-identity`,
       () => new Response("not found", { status: 404 }),
     );
