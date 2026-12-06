@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "1beb1200-30e4-4ad0-a18f-b7e074315cbb",
+  "id": "5ffee6ac-2e45-42ee-b4f3-7561274a9f8e",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -96,7 +96,7 @@
     },
     {
       "type": "text",
-      "notNull": false,
+      "notNull": true,
       "autoincrement": false,
       "default": null,
       "generated": null,
@@ -191,6 +191,16 @@
       "default": null,
       "generated": null,
       "name": "group_id",
+      "entityType": "columns",
+      "table": "budgets"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "reference",
       "entityType": "columns",
       "table": "budgets"
     },
@@ -1117,6 +1127,17 @@
     {
       "columns": [
         "group_id",
+        "budget_id",
+        "category_id"
+      ],
+      "nameExplicit": true,
+      "name": "budgetcategories_group_budget_category_uq",
+      "entityType": "uniques",
+      "table": "budgetcategories"
+    },
+    {
+      "columns": [
+        "group_id",
         "date"
       ],
       "nameExplicit": true,
@@ -1134,6 +1155,15 @@
       "name": "budgetdates_group_budget_date_uq",
       "entityType": "uniques",
       "table": "budgetdates"
+    },
+    {
+      "columns": [
+        "reference"
+      ],
+      "nameExplicit": true,
+      "name": "budgets_reference_uq",
+      "entityType": "uniques",
+      "table": "budgets"
     },
     {
       "columns": [

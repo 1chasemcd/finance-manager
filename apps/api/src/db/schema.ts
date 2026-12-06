@@ -142,6 +142,12 @@ export const budgetCategories = table(
     categoryId: integer().notNull(),
   },
   (table) => [
+    unique("budgetcategories_group_budget_category_uq").on(
+      table.groupId,
+      table.budgetId,
+      table.categoryId,
+    ),
+
     foreignKey({
       name: "budgetcategories_group_budget_fk",
       columns: [table.groupId, table.budgetId],

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { createRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
+import { createMockD1 } from "../test-utils/mock-d1";
 
-const repos = await createRepositoryContainer();
+const d1 = await createMockD1();
+const repos = createRepositoryContainer(d1);
 const { categories, categoryRules } = repos;
 const { seedGroup, seedCategory, seedCategoryRule } = createDataSeeds(repos);
 
@@ -102,8 +104,6 @@ describe("CategoryDrizzleRepository.update", () => {
 
     const result = await categories.update(group.id, category.id, {
       name,
-      description,
-      archived: true,
     });
 
     expect(result.isOk).toBe(true);
@@ -125,8 +125,6 @@ describe("CategoryDrizzleRepository.update", () => {
 
     const result = await categories.update(group.id, toUpdate.id, {
       name: existing.name,
-      description: null,
-      archived: false,
     });
 
     expect(result.isErr).toBe(true);
@@ -137,7 +135,6 @@ describe("CategoryDrizzleRepository.update", () => {
 
     const result = await categories.update(group.id, -1, {
       name: "Missing",
-      archived: false,
     });
 
     expect(result.isErr).toBe(true);

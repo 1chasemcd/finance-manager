@@ -6,4 +6,4 @@ container.add("identityService", ({ s }) => new CloudflareIdentityService(s.logg
 const app = createApp();
 
 export type AppType = typeof app;
-export default app.fetch;
+export default app;

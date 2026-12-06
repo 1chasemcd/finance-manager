@@ -3,7 +3,7 @@ CREATE TABLE `batches` (
 	`group_id` integer NOT NULL,
 	`user_id` integer NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
-	`type` text,
+	`type` text NOT NULL,
 	CONSTRAINT `fk_batches_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `batches_group_user_fk` FOREIGN KEY (`group_id`,`user_id`) REFERENCES `users`(`group_id`,`id`),
 	CONSTRAINT `batches_group_id_uq` UNIQUE(`group_id`,`id`)
@@ -16,7 +16,8 @@ CREATE TABLE `budgetcategories` (
 	`category_id` integer NOT NULL,
 	CONSTRAINT `fk_budgetcategories_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `budgetcategories_group_budget_fk` FOREIGN KEY (`group_id`,`budget_id`) REFERENCES `budgets`(`group_id`,`id`),
-	CONSTRAINT `budgetcategories_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`)
+	CONSTRAINT `budgetcategories_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`),
+	CONSTRAINT `budgetcategories_group_budget_category_uq` UNIQUE(`group_id`,`budget_id`,`category_id`)
 );
 --> statement-breakpoint
 CREATE TABLE `budgetdates` (
@@ -36,6 +37,7 @@ CREATE TABLE `budgetdates` (
 CREATE TABLE `budgets` (
 	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
+	`reference` text NOT NULL CONSTRAINT `budgets_reference_uq` UNIQUE,
 	`name` text NOT NULL,
 	CONSTRAINT `fk_budgets_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `budgets_group_id_uq` UNIQUE(`group_id`,`id`),
