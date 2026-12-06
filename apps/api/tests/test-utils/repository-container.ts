@@ -20,49 +20,61 @@ import {
   createMockGroupRepository,
   createMockTransactionRepository,
   createMockUserRepository,
+  createMockBatchRepository,
+  createMockBudgetRepository,
 } from "./mock-repositories";
 import type { FileFormatRepository } from "@/file-formats/file-format.repository";
 import type { SourceRepository } from "@/sources/source.repository";
 import type { CategoryRepository } from "@/categories/category.repository";
 import type { CategoryRuleRepository } from "@/category-rules/category-rule.repository";
 import type { TransactionRepository } from "@/transactions/transaction.repository";
+import { BatchDrizzleRepository } from "@/batches/batch.drizzle-repository";
+import { BudgetDrizzleRepository } from "@/budgets/budget.drizzle-repository";
+import type { BatchRepository } from "@/batches/batch.repository";
+import type { BudgetRepository } from "@/budgets/budget.repository";
 
 export interface RepositoryContainer {
-  groups: GroupRepository;
-  users: UserRepository;
-  invites: InviteRepository;
-  fileFormats: FileFormatRepository;
-  sources: SourceRepository;
+  batches: BatchRepository;
+  budgets: BudgetRepository;
   categories: CategoryRepository;
   categoryRules: CategoryRuleRepository;
+  fileFormats: FileFormatRepository;
+  groups: GroupRepository;
+  invites: InviteRepository;
+  sources: SourceRepository;
   transactions: TransactionRepository;
+  users: UserRepository;
 }
 
 export function createRepositoryContainer(d1: D1Database): RepositoryContainer {
   const db = createDb(d1);
 
   return {
-    groups: new GroupDrizzleRepository(db),
-    invites: new InviteDrizzleRepository(db),
-    users: new UserDrizzleRepository(db),
-    fileFormats: new FileFormatDrizzleRepository(db),
-    sources: new SourceDrizzleRepository(db),
+    batches: new BatchDrizzleRepository(db),
+    budgets: new BudgetDrizzleRepository(db),
     categories: new CategoryDrizzleRepository(db),
     categoryRules: new CategoryRuleDrizzleRepository(db),
+    fileFormats: new FileFormatDrizzleRepository(db),
+    groups: new GroupDrizzleRepository(db),
+    invites: new InviteDrizzleRepository(db),
+    sources: new SourceDrizzleRepository(db),
     transactions: new TransactionDrizzleRepository(db),
+    users: new UserDrizzleRepository(db),
   };
 }
 
 export function createMockRepositoryContainer(): RepositoryContainer {
   const repositories: RepositoryContainer & Record<string, { records: unknown[] }> = {
-    groups: createMockGroupRepository(),
-    invites: createMockInviteRepository(),
-    users: createMockUserRepository(),
-    fileFormats: createMockFileFormatRepository(),
-    sources: createMockSourceRepository(),
+    batches: createMockBatchRepository(),
+    budgets: createMockBudgetRepository(),
     categories: createMockCategoryRepository(),
     categoryRules: createMockCategoryRuleRepository(),
+    groups: createMockGroupRepository(),
+    invites: createMockInviteRepository(),
+    fileFormats: createMockFileFormatRepository(),
+    sources: createMockSourceRepository(),
     transactions: createMockTransactionRepository(),
+    users: createMockUserRepository(),
   };
 
   beforeEach(() => {

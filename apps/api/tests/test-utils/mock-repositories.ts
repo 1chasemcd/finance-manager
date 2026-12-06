@@ -26,6 +26,10 @@ import type {
   WriteCategoryRuleRequest,
   WriteFileFormatRequest,
 } from "@finapp/schema";
+import type { BatchRepository } from "@/batches/batch.repository";
+import type { Batch, CreateBatchInput } from "@/batches/batch.types";
+import type { Budget, WriteBudgetInput } from "@/budgets/budget.types";
+import type { BudgetRepository } from "@/budgets/budget.repository";
 
 // ----------------------------------------------------------------------------
 // Types
@@ -60,6 +64,26 @@ function push<T>(records: T[], value: T): Promise<Ok<T>> {
   return Promise.resolve(ok(value));
 }
 
+function remove<T>(records: T[], predicate: (value: T) => boolean): Promise<Result> {
+  const index = records.findIndex(predicate);
+  if (index === -1) return Promise.resolve(err());
+  records.splice(index, 1);
+  return Promise.resolve(ok());
+}
+
+function removeMany<T>(records: T[], predicate: (value: T) => boolean): Promise<void> {
+  const remaining = records.filter((x) => !predicate(x));
+  records.splice(0, records.length, ...remaining);
+  return Promise.resolve();
+}
+
+function find<T>(records: T[], predicate: (value: T) => boolean) {
+  return Promise.resolve(records.find(predicate));
+}
+
+function filter<T>(records: T[], predicate: (value: T) => boolean) {
+  return Promise.resolve(records.filter(predicate));
+}
 // ----------------------------------------------------------------------------
 // Repository Capabilities
 // ----------------------------------------------------------------------------
@@ -117,10 +141,7 @@ function updateCapability<T extends Entity, UpdateType>(
 
 function deleteCapability<T extends Entity>(records: WithGroup<T>[]) {
   return (groupId: number, id: number): Promise<Result> => {
-    const index = records.findIndex((x) => x.groupId === groupId && x.id === id);
-    if (index === -1) return Promise.resolve(err());
-    records.splice(index, 1);
-    return Promise.resolve(ok());
+    return remove(records, (x) => x.groupId === groupId && x.id === id);
   };
 }
 
@@ -136,11 +157,11 @@ export function createMockUserRepository(): MockUserRepository {
 
   return {
     records,
-    bySubject: (subject) => Promise.resolve(records.find((x) => x.subject === subject)),
-    byEmail: (email) => Promise.resolve(records.find((x) => x.email === email)),
-    byGroup: (groupId) => Promise.resolve(records.filter((x) => x.groupId === groupId)),
+    bySubject: (subject) => find(records, (x) => x.subject === subject),
+    byEmail: (email) => find(records, (x) => x.email === email),
+    byGroup: (groupId) => filter(records, (x) => x.groupId === groupId),
     byGroupAndEmail: (groupId, email) =>
-      Promise.resolve(records.find((x) => x.groupId === groupId && x.email === email)),
+      find(records, (x) => x.groupId === groupId && x.email === email),
     create: (input) =>
       errorOn(records, (x) => x.email === input.email || x.subject === input.subject) ||
       push(records, { id: nextId++, ...input }),
@@ -161,14 +182,14 @@ export function createMockGroupRepository(): MockGroupRepository {
 
   return {
     records,
-    create: () => Promise.resolve((id++, records.push({ id }), { id })),
+    create: () => push(records, { id: id++ }).then((x) => x.data),
   };
 }
 
 type MockInviteRepository = InviteRepository & MockRepository<Invite>;
 
 export function createMockInviteRepository(
-  currentTime: () => Temporal.Instant = () => Temporal.Now.instant(),
+  currentTime: () => Temporal.Instant = Temporal.Now.instant,
 ): MockInviteRepository {
   const records: Invite[] = [];
   let nextId = 1;
@@ -178,20 +199,10 @@ export function createMockInviteRepository(
     create: (groupId, userId) =>
       errorOn(records, (x) => x.groupId === groupId && x.userId === userId) ||
       push(records, { id: nextId++, groupId, userId, createdAt: currentTime() }),
-    byUser: (userId) => Promise.resolve(records.filter((x) => x.userId === userId)),
-    delete: (id) => {
-      const index = records.findIndex((invite) => invite.id === id);
-      if (index === -1) return Promise.resolve(err());
-      records.splice(index, 1);
-      return Promise.resolve(ok());
-    },
-    deleteExpired(oldestDate: Temporal.Instant): Promise<void> {
-      const remaining = records.filter(
-        (x) => Temporal.Instant.compare(x.createdAt, oldestDate) > 0,
-      );
-      records.splice(0, records.length, ...remaining);
-      return Promise.resolve();
-    },
+    byUser: (userId) => filter(records, (x) => x.userId === userId),
+    delete: (id) => remove(records, (x) => x.id === id),
+    deleteExpired: (oldestDate: Temporal.Instant) =>
+      removeMany(records, (x) => Temporal.Instant.compare(x.createdAt, oldestDate) < 0),
   };
 }
 
@@ -238,10 +249,7 @@ type MockCategoryRuleRepository = CategoryRuleRepository & MockRepository<WithGr
 export function createMockCategoryRuleRepository(): MockCategoryRuleRepository {
   const records: WithGroup<CategoryRule>[] = [];
 
-  const mapper = (input: WriteCategoryRuleRequest) => ({
-    ...input,
-    categoryId: input.categoryId,
-  });
+  const mapper = (input: WriteCategoryRuleRequest) => input;
 
   return {
     records,
@@ -308,6 +316,43 @@ export function createMockSourceRepository(): MockSourceRepository {
     fileFormatId: input.fileFormatId ?? null,
     archived: "archived" in input ? input.archived : false,
   });
+
+  return {
+    records,
+    byId: byIdCapability(records),
+    all: allCapability(records),
+    create: createCapability(records, mapper),
+    update: updateCapability(records, mapper),
+    delete: deleteCapability(records),
+  };
+}
+
+type MockBatchRepository = BatchRepository & MockRepository<WithGroup<Batch>>;
+
+export function createMockBatchRepository(
+  currentTime: () => Temporal.Instant = Temporal.Now.instant,
+): MockBatchRepository {
+  const records: WithGroup<Batch>[] = [];
+
+  const createMapper = (input: CreateBatchInput) => ({
+    ...input,
+    createdAt: currentTime(),
+  });
+
+  return {
+    records,
+    byId: byIdCapability(records),
+    all: allCapability(records),
+    create: createCapability(records, createMapper),
+  };
+}
+
+type MockBudgetRepository = BudgetRepository & MockRepository<WithGroup<Budget>>;
+
+export function createMockBudgetRepository(): MockBudgetRepository {
+  const records: WithGroup<Budget>[] = [];
+
+  const mapper = (input: WriteBudgetInput) => input;
 
   return {
     records,

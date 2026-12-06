@@ -7,6 +7,5 @@ export interface Batch {
 
 export interface CreateBatchInput {
   userId: number;
-  createdAt: Temporal.Instant;
   type: "upload" | "manual";
 }

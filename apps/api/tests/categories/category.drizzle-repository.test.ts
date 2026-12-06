@@ -97,7 +97,6 @@ describe("CategoryDrizzleRepository.create", () => {
 describe("CategoryDrizzleRepository.update", () => {
   it("updates category", async () => {
     const name = "Dining";
-    const description = "Restaurants and takeout";
 
     const group = await seedGroup();
     const category = await seedCategory({ group });
@@ -113,8 +112,6 @@ describe("CategoryDrizzleRepository.update", () => {
     expect(updated).toEqual({
       id: category.id,
       name,
-      description,
-      archived: true,
     });
   });
 
