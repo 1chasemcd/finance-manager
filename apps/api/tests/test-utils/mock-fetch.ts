@@ -1,12 +1,12 @@
 type MockCallback = (request: Request) => Response | Promise<Response>;
 
-export interface FetchMock {
+export interface MockFetch {
   readonly register: (url: string, callback: MockCallback) => void;
-  readonly handleFetch: typeof fetch;
+  readonly fetch: typeof fetch;
   get requests(): Request[];
 }
 
-export function createFetchMock(): FetchMock {
+export function createMockFetch(): MockFetch {
   const mocks = new Map<string, MockCallback>();
   const requests: Request[] = [];
 
@@ -14,7 +14,7 @@ export function createFetchMock(): FetchMock {
     register(url: string, callback: MockCallback) {
       mocks.set(url, callback);
     },
-    handleFetch(input: string | Request | URL, init?: RequestInit): Promise<Response> {
+    fetch(input: string | Request | URL, init?: RequestInit): Promise<Response> {
       const request = new Request(input, init);
       requests.push(request);
       const mock = mocks.get(request.url);

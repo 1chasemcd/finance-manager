@@ -6,11 +6,11 @@ export interface LogCall {
   readonly context: LogContext;
 }
 
-export interface FakeLogger extends Logger {
+export interface MockLogger extends Logger {
   readonly calls: LogCall[];
 }
 
-export function createFakeLogger(): FakeLogger {
+export function createMockLogger(): MockLogger {
   const calls: LogCall[] = [];
 
   function record(level: LogCall["level"]) {

@@ -31,7 +31,7 @@ import type {
 // Types
 // ----------------------------------------------------------------------------
 
-export interface FakeRepository<T> {
+export interface MockRepository<T> {
   records: T[];
 }
 
@@ -128,9 +128,9 @@ function deleteCapability<T extends Entity>(records: WithGroup<T>[]) {
 // Repositories
 // ----------------------------------------------------------------------------
 
-type FakeUserRepository = UserRepository & FakeRepository<User>;
+type MockUserRepository = UserRepository & MockRepository<User>;
 
-export function createFakeUserRepository(): FakeUserRepository {
+export function createMockUserRepository(): MockUserRepository {
   const records: User[] = [];
   let nextId = 1;
 
@@ -153,9 +153,9 @@ export function createFakeUserRepository(): FakeUserRepository {
   };
 }
 
-type FakeGroupRepository = GroupRepository & FakeRepository<Group>;
+type MockGroupRepository = GroupRepository & MockRepository<Group>;
 
-export function createFakeGroupRepository(): FakeGroupRepository {
+export function createMockGroupRepository(): MockGroupRepository {
   const records: Group[] = [];
   let id = 0;
 
@@ -165,11 +165,11 @@ export function createFakeGroupRepository(): FakeGroupRepository {
   };
 }
 
-type FakeInviteRepository = InviteRepository & FakeRepository<Invite>;
+type MockInviteRepository = InviteRepository & MockRepository<Invite>;
 
-export function createFakeInviteRepository(
+export function createMockInviteRepository(
   currentTime: () => Temporal.Instant = () => Temporal.Now.instant(),
-): FakeInviteRepository {
+): MockInviteRepository {
   const records: Invite[] = [];
   let nextId = 1;
 
@@ -195,9 +195,9 @@ export function createFakeInviteRepository(
   };
 }
 
-type FakeFileFormatRepository = FileFormatRepository & FakeRepository<WithGroup<FileFormat>>;
+type MockFileFormatRepository = FileFormatRepository & MockRepository<WithGroup<FileFormat>>;
 
-export function createFakeFileFormatRepository(): FakeFileFormatRepository {
+export function createMockFileFormatRepository(): MockFileFormatRepository {
   const records: WithGroup<FileFormat>[] = [];
 
   const mapper = (input: WriteFileFormatRequest) => ({
@@ -216,9 +216,9 @@ export function createFakeFileFormatRepository(): FakeFileFormatRepository {
   };
 }
 
-type FakeCategoryRepository = CategoryRepository & FakeRepository<WithGroup<Category>>;
+type MockCategoryRepository = CategoryRepository & MockRepository<WithGroup<Category>>;
 
-export function createFakeCategoryRepository(): FakeCategoryRepository {
+export function createMockCategoryRepository(): MockCategoryRepository {
   const records: WithGroup<Category>[] = [];
 
   const mapper = (input: WriteCategoryRequest) => input;
@@ -233,9 +233,9 @@ export function createFakeCategoryRepository(): FakeCategoryRepository {
   };
 }
 
-type FakeCategoryRuleRepository = CategoryRuleRepository & FakeRepository<WithGroup<CategoryRule>>;
+type MockCategoryRuleRepository = CategoryRuleRepository & MockRepository<WithGroup<CategoryRule>>;
 
-export function createFakeCategoryRuleRepository(): FakeCategoryRuleRepository {
+export function createMockCategoryRuleRepository(): MockCategoryRuleRepository {
   const records: WithGroup<CategoryRule>[] = [];
 
   const mapper = (input: WriteCategoryRuleRequest) => ({
@@ -251,9 +251,9 @@ export function createFakeCategoryRuleRepository(): FakeCategoryRuleRepository {
   };
 }
 
-type FakeTransactionRepository = TransactionRepository & FakeRepository<WithGroup<Transaction>>;
+type MockTransactionRepository = TransactionRepository & MockRepository<WithGroup<Transaction>>;
 
-export function createFakeTransactionRepository(): FakeTransactionRepository {
+export function createMockTransactionRepository(): MockTransactionRepository {
   const records: WithGroup<Transaction>[] = [];
 
   const mapper = (input: CreateTransactionInput) => ({
@@ -298,9 +298,9 @@ export function createFakeTransactionRepository(): FakeTransactionRepository {
   };
 }
 
-type FakeSourceRepository = SourceRepository & FakeRepository<WithGroup<Source>>;
+type MockSourceRepository = SourceRepository & MockRepository<WithGroup<Source>>;
 
-export function createFakeSourceRepository(): FakeSourceRepository {
+export function createMockSourceRepository(): MockSourceRepository {
   const records: WithGroup<Source>[] = [];
 
   const mapper = (input: CreateSourceRequest | UpdateSourceRequest) => ({

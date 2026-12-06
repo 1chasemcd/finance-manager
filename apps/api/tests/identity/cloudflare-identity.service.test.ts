@@ -1,23 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
 import { unwrap, unwrapError } from "../test-utils/unwrap";
 import { CloudflareIdentityService } from "@/identity/cloudflare-identity.service";
-import { createCloudflareAccessMock, createTestJwtIssuer } from "../test-utils/jwt";
-import { createFetchMock } from "../test-utils/fetch-mock";
-import { createFakeLogger, type FakeLogger } from "../test-utils/fake-logger";
+import {
+  createMockCloudflareAccess,
+  createMockJwtIssuer,
+} from "../test-utils/mock-cloudflare-access";
+import { createMockFetch } from "../test-utils/mock-fetch";
+import { createMockLogger, type MockLogger } from "../test-utils/mock-logger";
 
 const TEAM_DOMAIN = "https://team.example.test";
 const POLICY_AUD = "policy-aud-123";
 const env = { TEAM_DOMAIN, POLICY_AUD };
 
 async function setup() {
-  const fetchMock = createFetchMock();
-  const issuer = await createTestJwtIssuer(TEAM_DOMAIN, POLICY_AUD);
-  const access = createCloudflareAccessMock(issuer);
+  const fetchMock = createMockFetch();
+  const issuer = await createMockJwtIssuer(TEAM_DOMAIN, POLICY_AUD);
+  const access = createMockCloudflareAccess(issuer);
   const certsFn = vi.fn(access.certs);
   const getIdentityFn = vi.fn(access.getIdentity);
   fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/certs`, certsFn);
   fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, getIdentityFn);
-  const logger: FakeLogger = createFakeLogger();
+  const logger: MockLogger = createMockLogger();
   const identity = new CloudflareIdentityService(fetchMock.handleFetch, logger);
 
   return {
@@ -169,7 +172,7 @@ describe("CloudflareIdentityService.jwtVerify", () => {
   it("rejects a token signed with a key that is not in the JWKS", async () => {
     const { identity } = await setup();
 
-    const rogueIssuer = await createTestJwtIssuer(TEAM_DOMAIN, POLICY_AUD);
+    const rogueIssuer = await createMockJwtIssuer(TEAM_DOMAIN, POLICY_AUD);
     const token = await rogueIssuer.signToken({ sub: "user-1" });
 
     expect((await identity.jwtVerify(token, env)).isErr).toBe(true);

@@ -6,14 +6,14 @@ import { Miniflare } from "miniflare";
 let migrations: D1Migration[] | undefined;
 let tables: string[] | undefined;
 
-export async function createFakeD1(): Promise<D1Database> {
+export async function createMockD1(): Promise<D1Database> {
   const miniflare = new Miniflare({
     modules: true,
     script: "",
-    d1Databases: ["DB"],
+    d1Databases: ["D1"],
   });
 
-  const d1 = await miniflare.getD1Database("DB");
+  const d1 = await miniflare.getD1Database("D1");
 
   migrations ??= await loadMigrations();
   await applyMigrations(d1, migrations);

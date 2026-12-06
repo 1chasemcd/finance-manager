@@ -4,15 +4,15 @@ import { CurrentUser } from "@/identity/current-user";
 import {
   createFakeInviteRepository,
   createFakeUserRepository,
-} from "../test-utils/fake-repositories";
+} from "../test-utils/mock-repositories";
 import { unwrap } from "../test-utils/unwrap";
 import type { RequestContextData } from "@/middleware/request-context";
-import { createFakeClock } from "../test-utils/fake-clock";
+import { createMockClock } from "../test-utils/mock-clock";
 
 const NOW = Temporal.Instant.from("2026-06-15T12:00:00.000Z");
 
 function setup() {
-  const clock = createFakeClock(NOW);
+  const clock = createMockClock(NOW);
   const users = createFakeUserRepository();
   const invites = createFakeInviteRepository(clock.currentTime);
   const requestContext: RequestContextData = {};

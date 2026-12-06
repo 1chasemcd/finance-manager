@@ -12,15 +12,15 @@ import type { GroupRepository } from "@/groups/group.repository";
 import type { InviteRepository } from "@/invites/invite.repository";
 import { InviteDrizzleRepository } from "@/invites/invite.drizzle-repository";
 import {
-  createFakeCategoryRepository,
-  createFakeCategoryRuleRepository,
-  createFakeFileFormatRepository,
-  createFakeSourceRepository,
-  createFakeInviteRepository,
-  createFakeGroupRepository,
-  createFakeTransactionRepository,
-  createFakeUserRepository,
-} from "./fake-repositories";
+  createMockCategoryRepository,
+  createMockCategoryRuleRepository,
+  createMockFileFormatRepository,
+  createMockSourceRepository,
+  createMockInviteRepository,
+  createMockGroupRepository,
+  createMockTransactionRepository,
+  createMockUserRepository,
+} from "./mock-repositories";
 import type { FileFormatRepository } from "@/file-formats/file-format.repository";
 import type { SourceRepository } from "@/sources/source.repository";
 import type { CategoryRepository } from "@/categories/category.repository";
@@ -53,16 +53,16 @@ export function createRepositoryContainer(d1: D1Database): RepositoryContainer {
   };
 }
 
-export function createFakeRepositoryContainer(): RepositoryContainer {
+export function createMockRepositoryContainer(): RepositoryContainer {
   const repositories: RepositoryContainer & Record<string, { records: unknown[] }> = {
-    groups: createFakeGroupRepository(),
-    invites: createFakeInviteRepository(),
-    users: createFakeUserRepository(),
-    fileFormats: createFakeFileFormatRepository(),
-    sources: createFakeSourceRepository(),
-    categories: createFakeCategoryRepository(),
-    categoryRules: createFakeCategoryRuleRepository(),
-    transactions: createFakeTransactionRepository(),
+    groups: createMockGroupRepository(),
+    invites: createMockInviteRepository(),
+    users: createMockUserRepository(),
+    fileFormats: createMockFileFormatRepository(),
+    sources: createMockSourceRepository(),
+    categories: createMockCategoryRepository(),
+    categoryRules: createMockCategoryRuleRepository(),
+    transactions: createMockTransactionRepository(),
   };
 
   beforeEach(() => {

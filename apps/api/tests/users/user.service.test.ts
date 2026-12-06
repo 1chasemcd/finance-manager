@@ -6,7 +6,7 @@ import type { User } from "@/users/user.types";
 import {
   createFakeGroupRepository,
   createFakeUserRepository,
-} from "../test-utils/fake-repositories";
+} from "../test-utils/mock-repositories";
 
 function setup() {
   let user: User;

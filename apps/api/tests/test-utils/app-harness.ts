@@ -1,15 +1,11 @@
-import {
-  createCloudflareAccessMock,
-  createTestJwtIssuer,
-  type CloudflareAccessMock,
-  type TestJwtIssuer,
-} from "./jwt";
-import { createFetchMock } from "./fetch-mock";
+import { createMockCloudflareAccess, type MockCloudflareAccess } from "./mock-cloudflare-access";
+import { createMockFetch } from "./mock-fetch";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { createTestHarness, type TestHarness } from "wrangler";
 import path from "path";
-import { clearD1 } from "./d1";
+import { clearD1 } from "./mock-d1";
 import { createRepositoryContainer, type RepositoryContainer } from "./repository-container";
+import { createMockJwtIssuer, type MockJwtIssuer } from "./mock-jwt-issuer";
 
 const TEAM_DOMAIN = "https://mcdnld.cloudflareaccess.com";
 const POLICY_AUD = "policy-aud-123";
@@ -68,31 +64,31 @@ export function createWorker(): AppHarness {
   });
 
   const app = new AppFetcher(server);
-  let access: CloudflareAccessMock;
-  let issuer: TestJwtIssuer;
-  let env: Cloudflare.Env;
+  let access: MockCloudflareAccess;
+  let issuer: MockJwtIssuer;
+  let env: WorkerBindings;
 
   beforeAll(async () => {
     await server.listen();
-    const worker = server.getWorker<Cloudflare.Env>();
-    await worker.applyD1Migrations("DB");
+    const worker = server.getWorker<WorkerBindings>();
+    await worker.applyD1Migrations("D1");
 
     env = await worker.getEnv();
-    issuer = await createTestJwtIssuer(TEAM_DOMAIN, POLICY_AUD);
-    access = createCloudflareAccessMock(issuer);
+    issuer = await createMockJwtIssuer(TEAM_DOMAIN, POLICY_AUD);
+    access = createMockCloudflareAccess(issuer);
   });
 
   beforeEach(() => {
-    const fetchMock = createFetchMock();
+    const fetchMock = createMockFetch();
     fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/certs`, access.certs);
     fetchMock.register(`${TEAM_DOMAIN}/cdn-cgi/access/get-identity`, access.getIdentity);
-    vi.spyOn(globalThis, "fetch").mockImplementation(fetchMock.handleFetch);
+    vi.spyOn(globalThis, "fetch").mockImplementation(fetchMock.fetch);
   });
 
   afterEach(async () => {
     vi.resetAllMocks();
     access.reset();
-    await clearD1(env.DB);
+    await clearD1(env.D1);
   });
 
   afterAll(async () => {
@@ -101,7 +97,7 @@ export function createWorker(): AppHarness {
 
   return {
     app,
-    repos: () => createRepositoryContainer(env.DB),
+    repos: () => createRepositoryContainer(env.D1),
     login: async (identity: CloudflareAccessIdentity): Promise<string> => {
       const sub = crypto.randomUUID();
       const token = await issuer.signToken({ sub });

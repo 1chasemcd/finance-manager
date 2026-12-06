@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils/unwrap";
 import { createRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
-import { createFakeD1 } from "../test-utils/d1";
+import { createMockD1 } from "../test-utils/mock-d1";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-const d1 = await createFakeD1();
+const d1 = await createMockD1();
 const repos = createRepositoryContainer(d1);
 const { seedUser } = createDataSeeds(repos);
 const { invites } = repos;

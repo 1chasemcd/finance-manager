@@ -16,6 +16,7 @@ export function createApp() {
     .onError(createErrorHandler())
     .use(createAuthMiddleware())
     .basePath("/api")
+    .get("/health", (c) => c.json({ status: "ok" }, 200))
     .route("/account", createAccountRoutes())
     .route("/category", createCategoryRoutes())
     .route("/categoryrule", createCategoryRuleRoutes())

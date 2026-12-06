@@ -7,7 +7,7 @@ import { createRequestContextMiddleware, requestContext } from "@/middleware/req
 import {
   createFakeGroupRepository,
   createFakeUserRepository,
-} from "../test-utils/fake-repositories";
+} from "../test-utils/mock-repositories";
 import { unwrap } from "../test-utils/unwrap";
 import { CurrentUser } from "@/identity/current-user";
 

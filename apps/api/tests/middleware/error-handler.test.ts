@@ -1,11 +1,11 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { createErrorHandler } from "@/middleware/error-handler";
-import { createFakeLogger } from "../test-utils/fake-logger";
+import { createMockLogger } from "../test-utils/mock-logger";
 
 describe("createErrorHandler", () => {
   it("logs the unhandled exception and responds with a 500", async () => {
-    const logger = createFakeLogger();
+    const logger = createMockLogger();
     const app = new Hono<{ Bindings: Cloudflare.Env }>()
       .onError(createErrorHandler({ logger }))
       .get("/boom", () => {
@@ -26,7 +26,7 @@ describe("createErrorHandler", () => {
   });
 
   it("logs errors thrown from middleware", async () => {
-    const logger = createFakeLogger();
+    const logger = createMockLogger();
     const app = new Hono<{ Bindings: Cloudflare.Env }>()
       .onError(createErrorHandler({ logger }))
       .use("*", () => {

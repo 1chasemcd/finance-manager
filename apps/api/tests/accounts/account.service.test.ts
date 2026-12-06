@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { AccountService } from "@/accounts/account.service";
 import { InviteService } from "@/invites/invite.service";
-import { createFakeClock } from "../test-utils/fake-clock";
+import { createMockClock } from "../test-utils/mock-clock";
 import {
-  createFakeInviteRepository,
-  createFakeUserRepository,
-} from "../test-utils/fake-repositories";
+  createMockInviteRepository,
+  createMockUserRepository,
+} from "../test-utils/mock-repositories";
 import { unwrap } from "../test-utils/unwrap";
 import type { User } from "@/users/user.types";
 
@@ -37,10 +37,11 @@ const stranger = {
 };
 
 function setup() {
-  const clock = createFakeClock(NOW);
-  const users = createFakeUserRepository();
-  const invites = createFakeInviteRepository(clock.currentTime);
   let currentUser: User = me;
+
+  const clock = createMockClock(NOW);
+  const users = createMockUserRepository();
+  const invites = createMockInviteRepository(clock.currentTime);
   const inviteService = new InviteService(users, invites, currentUser, clock.currentTime);
   const service = new AccountService(users, inviteService, currentUser);
   users.records.push(me, teammate, stranger);

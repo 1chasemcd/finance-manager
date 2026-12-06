@@ -4,11 +4,11 @@ import { createDevMiddleware } from "@/middleware/dev";
 import { createRequestContextMiddleware, requestContext } from "@/middleware/request-context";
 import { UserService } from "@/users/user.service";
 import type { User } from "@/users/user.types";
-import { createFakeLogger } from "../test-utils/fake-logger";
+import { createMockLogger } from "../test-utils/mock-logger";
 import {
   createFakeGroupRepository,
   createFakeUserRepository,
-} from "../test-utils/fake-repositories";
+} from "../test-utils/mock-repositories";
 import { CurrentUser } from "@/identity/current-user";
 
 const users = {
@@ -31,7 +31,7 @@ function setup() {
   const groupRepo = createFakeGroupRepository();
   const currentUser = new CurrentUser(requestContext);
   const userService = new UserService(userRepo, groupRepo, currentUser);
-  const logger = createFakeLogger();
+  const logger = createMockLogger();
 
   const app = new Hono<{ Bindings: Cloudflare.DevEnv }>()
     .use("*", createRequestContextMiddleware())
