@@ -3,7 +3,7 @@ import type { AppEnv } from "@/core/router";
 
 export function createErrorHandler(): ErrorHandler<AppEnv> {
   return (err, c) => {
-    c.var.services.logger().error("Unhandled API exception", {
+    c.var.logger().error("Unhandled API exception", {
       error: err.message,
       stack: err.stack,
     });

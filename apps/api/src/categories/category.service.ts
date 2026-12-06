@@ -1,8 +1,8 @@
 import type { Category } from "./category.types";
-import type { CurrentUser } from "@/identity/current-user";
 import { err, ok, type Result } from "@finapp/result";
 import type { CategoryRepository } from "./category.repository";
 import type { WriteCategoryRequest } from "@finapp/schema";
+import type { User } from "@/users/user.types";
 
 type NotFound = "NotFound";
 type Conflict = "Conflict";
@@ -10,11 +10,11 @@ type Conflict = "Conflict";
 export class CategoryService {
   constructor(
     private readonly categories: CategoryRepository,
-    private readonly currentUser: CurrentUser,
+    private readonly currentUser: User,
   ) {}
 
   all(): Promise<Category[]> {
-    const { groupId } = this.currentUser.require();
+    const { groupId } = this.currentUser;
     return this.categories.all(groupId);
   }
 
@@ -22,7 +22,7 @@ export class CategoryService {
     id: number,
     request: WriteCategoryRequest,
   ): Promise<Result<Category, NotFound | Conflict>> {
-    const { groupId } = this.currentUser.require();
+    const { groupId } = this.currentUser;
 
     const toUpdate = await this.categories.byId(groupId, id);
     if (!toUpdate) return err("NotFound");

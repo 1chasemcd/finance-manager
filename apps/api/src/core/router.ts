@@ -1,15 +1,13 @@
 import type { Services } from "@/container";
-import type { IdentityService } from "@/identity/identity-service";
 import { Hono } from "hono";
 
-interface AppVariables {
-  services: Services;
-  identity: IdentityService;
-}
+// interface AppVariables {
+//   services: Services;
+// }
 
 export interface AppEnv {
   Bindings: WorkerBindings;
-  Variables: AppVariables;
+  Variables: Services;
 }
 
 export default function router(): Hono<AppEnv> {

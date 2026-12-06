@@ -1,5 +1,4 @@
 import type { UserRepository } from "@/users/user.repository";
-import type { CurrentUser } from "@/identity/current-user";
 import type { AccountInfo } from "./account.types";
 import type { User } from "@/users/user.types";
 import type { InviteService } from "@/invites/invite.service";
@@ -8,15 +7,14 @@ export class AccountService {
   constructor(
     private readonly users: UserRepository,
     private readonly invites: InviteService,
-    private readonly currentUser: CurrentUser,
+    private readonly currentUser: User,
   ) {}
 
   async getAccountInfo(): Promise<AccountInfo> {
-    const user = this.currentUser.require();
-    const members = (await this.users.byGroup(user.groupId)).map((m) => mapUser(m));
+    const members = (await this.users.byGroup(this.currentUser.groupId)).map((m) => mapUser(m));
 
     const res: AccountInfo = {
-      me: mapUser(user),
+      me: mapUser(this.currentUser),
       groupMembers: members,
     };
 

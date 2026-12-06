@@ -1,9 +1,9 @@
 import type { FileFormat } from "./file-format.types";
-import type { CurrentUser } from "@/identity/current-user";
 import { err, ok, type Result } from "@finapp/result";
 import type { FileFormatRepository } from "./file-format.repository";
 import type { WriteFileFormatRequest } from "@finapp/schema";
 import { normalizeProp } from "@/core/helpers";
+import type { User } from "@/users/user.types";
 
 type NotFound = "NotFound";
 type Conflict = "Conflict";
@@ -11,17 +11,17 @@ type Conflict = "Conflict";
 export class FileFormatService {
   constructor(
     private readonly fileFormats: FileFormatRepository,
-    private readonly currentUser: CurrentUser,
+    private readonly currentUser: Readonly<User>,
   ) {}
 
   all(): Promise<FileFormat[]> {
-    const { groupId } = this.currentUser.require();
+    const { groupId } = this.currentUser;
     return this.fileFormats.all(groupId);
   }
 
   create(request: WriteFileFormatRequest): Promise<Result<FileFormat>> {
     normalize(request);
-    const { groupId } = this.currentUser.require();
+    const { groupId } = this.currentUser;
     return this.fileFormats.create(groupId, request);
   }
 
@@ -31,7 +31,7 @@ export class FileFormatService {
   ): Promise<Result<FileFormat, NotFound | Conflict>> {
     normalize(request);
 
-    const { groupId } = this.currentUser.require();
+    const { groupId } = this.currentUser;
 
     const toUpdate = await this.fileFormats.byId(groupId, id);
     if (!toUpdate) return err("NotFound");
@@ -43,7 +43,7 @@ export class FileFormatService {
   }
 
   async delete(id: number): Promise<Result<void, NotFound | Conflict>> {
-    const { groupId } = this.currentUser.require();
+    const { groupId } = this.currentUser;
 
     const toDelete = await this.fileFormats.byId(groupId, id);
     if (!toDelete) return err("NotFound");

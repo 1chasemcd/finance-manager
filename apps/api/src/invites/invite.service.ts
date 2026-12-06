@@ -1,8 +1,8 @@
 import { err, ok, type Result } from "@finapp/result";
-import type { CurrentUser } from "@/identity/current-user";
 import type { UserRepository } from "@/users/user.repository";
 import type { InviteRepository } from "./invite.repository";
 import type { Invite } from "./invite.types";
+import type { User } from "@/users/user.types";
 
 export const INVITE_VALID_DURATION = Temporal.Duration.from({ hours: 24 });
 
@@ -10,19 +10,19 @@ export class InviteService {
   constructor(
     private readonly users: UserRepository,
     private readonly invites: InviteRepository,
-    private readonly currentUser: CurrentUser,
+    private readonly currentUser: Readonly<User>,
     private readonly currentTime: () => Temporal.Instant,
   ) {}
 
   async getPendingInvites(): Promise<Invite[]> {
     await this.invites.deleteExpired(this.getOldestValidInviteDate());
 
-    const user = this.currentUser.require();
+    const user = this.currentUser;
     return this.invites.byUser(user.id);
   }
 
   async inviteUserToGroup(emailOfUserToInvite: string): Promise<void> {
-    const groupId = this.currentUser.require().groupId;
+    const { groupId } = this.currentUser;
 
     const user = await this.users.byEmail(emailOfUserToInvite);
     if (!user) return; // fail silently if user not found
@@ -34,7 +34,7 @@ export class InviteService {
     const invite = await this.getInviteById(inviteId);
     if (invite.isErr) return invite;
 
-    const userId = this.currentUser.require().id;
+    const userId = this.currentUser.id;
     await this.users.update(userId, { groupId: invite.data.groupId });
     await this.invites.delete(invite.data.id);
     return ok();

@@ -4,9 +4,9 @@ import { invariant } from "@finapp/result";
 
 export function createAuthMiddleware(): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
-    const userService = c.var.services.userService();
-    const currentUserStore = c.var.services.currentUserStore();
-    const identityService = c.var.services.identityService();
+    const userService = c.var.userService();
+    const currentUserStore = c.var.currentUserStore();
+    const identityService = c.var.identityService();
     invariant(identityService, "IdentityService must be registered");
 
     const sub = await identityService.extractSubjectFromContext(c);
