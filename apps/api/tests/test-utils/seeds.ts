@@ -94,10 +94,10 @@ export function createDataSeeds(repos: RepositoryContainer) {
         Omit<WriteCategoryRuleRequest, "categoryId">
       > = {},
     ) => {
-      data.group ??= await seeds.seedGroup();
+      const group = data.group ?? (await seeds.seedGroup());
       data.category ??= await seeds.seedCategory(data);
       return unwrap(
-        await repos.categoryRules.create(data.group.id, {
+        await repos.categoryRules.create(group.id, {
           pattern: data.pattern ?? `pattern-${(counter++).toString()}`,
           categoryId: data.category.id,
         }),
@@ -109,11 +109,11 @@ export function createDataSeeds(repos: RepositoryContainer) {
         user?: User;
       } & Partial<Omit<CreateBatchInput, "userId">> = {},
     ) => {
-      data.group ??= await seeds.seedGroup();
-      data.user ??= await seeds.seedUser();
+      const group = data.group ?? (await seeds.seedGroup());
+      data.user ??= await seeds.seedUser({ group });
 
       return unwrap(
-        await repos.batches.create(data.group.id, {
+        await repos.batches.create(group.id, {
           userId: data.user.id,
           type: data.type ?? "upload",
         }),
@@ -127,15 +127,33 @@ export function createDataSeeds(repos: RepositoryContainer) {
       data.group ??= await seeds.seedGroup();
       data.startDate ??= Temporal.PlainDate.from("2026-01-01");
       data.endDate ??= data.startDate.add({ years: 1 });
-      data.categoryIds ??= [];
 
       return unwrap(
         await repos.budgets.create(data.group.id, {
           name: data.name ?? `budget-${(counter++).toString()}`,
           startDate: data.startDate,
           endDate: data.endDate,
-          categoryIds: data.categoryIds,
         }),
+      );
+    },
+    seedBudgetCategory: async (
+      data: {
+        group?: Group;
+        budget?: Budget;
+        category?: Category;
+      } = {},
+    ) => {
+      const group = data.group ?? (await seeds.seedGroup());
+      data.budget ??= await seeds.seedBudget({ group });
+      data.category ??= await seeds.seedCategory({ group });
+
+      const existing = await repos.budgetCategories.byBudget(group.id, data.budget.id);
+
+      unwrap(
+        await repos.budgetCategories.setCategoriesForBudget(group.id, data.budget.id, [
+          ...existing,
+          { categoryId: data.category.id },
+        ]),
       );
     },
     seedTransaction: async (
@@ -145,28 +163,28 @@ export function createDataSeeds(repos: RepositoryContainer) {
         budget?: Budget;
         batch?: Batch;
         category?: Category;
+        date?: Temporal.PlainDateLike;
       } & Partial<
-        Omit<CreateTransactionInput, "sourceId" | "categoryId" | "batchId" | "budgetId">
+        Omit<CreateTransactionInput, "sourceId" | "categoryId" | "batchId" | "budgetId" | "date">
       > = {},
     ) => {
-      data.group ??= await seeds.seedGroup();
-      data.batch ??= await seeds.seedBatch(data);
-      data.category ??= await seeds.seedCategory(data);
-      data.budget ??= await seeds.seedBudget({
-        group: data.group,
-        categoryIds: [data.category.id],
-      });
-      data.source ??= await seeds.seedSource(data);
+      const group = data.group ?? (await seeds.seedGroup());
+      const batch = data.batch ?? (await seeds.seedBatch({ group }));
+      const category = data.category ?? (await seeds.seedCategory({ group }));
+      const budget = data.budget ?? (await seeds.seedBudget({ group }));
+      const source = data.source ?? (await seeds.seedSource({ group }));
+      if (!data.batch || !data.category)
+        await seeds.seedBudgetCategory({ group, budget, category });
 
       return unwrap(
-        await repos.transactions.create(data.group.id, {
-          date: data.date ?? Temporal.PlainDate.from("2026-01-01"),
+        await repos.transactions.create(group.id, {
+          date: Temporal.PlainDate.from(data.date ?? "2026-01-01"),
           amount: data.amount ?? 0,
           summary: data.summary,
-          categoryId: data.category.id,
-          sourceId: data.source.id,
-          batchId: data.batch.id,
-          budgetId: data.budget.id,
+          categoryId: category.id,
+          sourceId: source.id,
+          batchId: batch.id,
+          budgetId: budget.id,
         }),
       );
     },

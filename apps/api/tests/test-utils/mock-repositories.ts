@@ -28,8 +28,9 @@ import type {
 } from "@finapp/schema";
 import type { BatchRepository } from "@/batches/batch.repository";
 import type { Batch, CreateBatchInput } from "@/batches/batch.types";
-import type { Budget, BudgetDetail, WriteBudgetInput } from "@/budgets/budget.types";
+import type { Budget, BudgetCategory, WriteBudgetInput } from "@/budgets/budget.types";
 import type { BudgetRepository } from "@/budgets/budget.repository";
+import type { BudgetCategoryRepository } from "@/budgets/budget-category.repository";
 
 // ----------------------------------------------------------------------------
 // Types
@@ -350,7 +351,7 @@ export function createMockBatchRepository(
 type MockBudgetRepository = BudgetRepository & MockRepository<WithGroup<Budget>>;
 
 export function createMockBudgetRepository(): MockBudgetRepository {
-  const records: WithGroup<BudgetDetail>[] = [];
+  const records: WithGroup<Budget>[] = [];
 
   const mapper = (input: WriteBudgetInput) => input;
 
@@ -358,13 +359,28 @@ export function createMockBudgetRepository(): MockBudgetRepository {
     records,
     byId: byIdCapability(records),
     all: allCapability(records),
-    create: (groupId, input) =>
-      createCapability(records, mapper)(groupId, input).then((x) => {
-        if (x.isErr) return x;
-        const { categoryIds, ...rest } = x.data;
-        return ok(rest);
-      }),
+    create: createCapability(records, mapper),
     update: updateCapability(records, mapper),
     delete: deleteCapability(records),
+  };
+}
+
+type MockBudgetCategoryRepository = BudgetCategoryRepository &
+  MockRepository<WithGroup<{ budgetId: number; categories: BudgetCategory[] }>>;
+
+export function createMockBudgetCategoryRepository(): MockBudgetCategoryRepository {
+  const records: WithGroup<{ budgetId: number; categories: BudgetCategory[] }>[] = [];
+
+  return {
+    records,
+    byBudget: (groupId, budgetId) =>
+      find(records, (x) => x.groupId === groupId && x.budgetId === budgetId).then(
+        (x) => x?.categories ?? [],
+      ),
+    setCategoriesForBudget: async (groupId, budgetId, categories) => {
+      await remove(records, (x) => x.groupId === groupId && x.budgetId === budgetId);
+      await push(records, { groupId, budgetId, categories });
+      return ok();
+    },
   };
 }

@@ -20,6 +20,8 @@ import { CategoryRuleService } from "./category-rules/category-rule.service";
 import { FileFormatService } from "./file-formats/file-format.service";
 import { SourceService } from "./sources/source.service";
 import { TransactionService } from "./transactions/transaction.service";
+import { BudgetDrizzleRepository } from "./budgets/budget.drizzle-repository";
+import { BudgetCategoryDrizzleRepository } from "./budgets/budget-category.repository";
 
 export type Services = ServicesType<typeof container>;
 export const container = createContainer<WorkerBindings>()
@@ -32,6 +34,8 @@ export const container = createContainer<WorkerBindings>()
   .add("user", ({ s }) => s.currentUserStore().require())
 
   .add("batchRepo", ({ s }) => new BatchDrizzleRepository(s.db()))
+  .add("budgetRepo", ({ s }) => new BudgetDrizzleRepository(s.db()))
+  .add("budgetCategoryRepo", ({ s }) => new BudgetCategoryDrizzleRepository(s.db()))
   .add("categoryRepo", ({ s }) => new CategoryDrizzleRepository(s.db()))
   .add("categoryRuleRepo", ({ s }) => new CategoryRuleDrizzleRepository(s.db()))
   .add("fileFormatRepo", ({ s }) => new FileFormatDrizzleRepository(s.db()))

@@ -22,6 +22,7 @@ import {
   createMockUserRepository,
   createMockBatchRepository,
   createMockBudgetRepository,
+  createMockBudgetCategoryRepository,
 } from "./mock-repositories";
 import type { FileFormatRepository } from "@/file-formats/file-format.repository";
 import type { SourceRepository } from "@/sources/source.repository";
@@ -32,10 +33,15 @@ import { BatchDrizzleRepository } from "@/batches/batch.drizzle-repository";
 import { BudgetDrizzleRepository } from "@/budgets/budget.drizzle-repository";
 import type { BatchRepository } from "@/batches/batch.repository";
 import type { BudgetRepository } from "@/budgets/budget.repository";
+import {
+  BudgetCategoryDrizzleRepository,
+  type BudgetCategoryRepository,
+} from "@/budgets/budget-category.repository";
 
 export interface RepositoryContainer {
   batches: BatchRepository;
   budgets: BudgetRepository;
+  budgetCategories: BudgetCategoryRepository;
   categories: CategoryRepository;
   categoryRules: CategoryRuleRepository;
   fileFormats: FileFormatRepository;
@@ -52,6 +58,7 @@ export function createRepositoryContainer(d1: D1Database): RepositoryContainer {
   return {
     batches: new BatchDrizzleRepository(db),
     budgets: new BudgetDrizzleRepository(db),
+    budgetCategories: new BudgetCategoryDrizzleRepository(db),
     categories: new CategoryDrizzleRepository(db),
     categoryRules: new CategoryRuleDrizzleRepository(db),
     fileFormats: new FileFormatDrizzleRepository(db),
@@ -67,6 +74,7 @@ export function createMockRepositoryContainer(): RepositoryContainer {
   const repositories: RepositoryContainer & Record<string, { records: unknown[] }> = {
     batches: createMockBatchRepository(),
     budgets: createMockBudgetRepository(),
+    budgetCategories: createMockBudgetCategoryRepository(),
     categories: createMockCategoryRepository(),
     categoryRules: createMockCategoryRuleRepository(),
     groups: createMockGroupRepository(),
