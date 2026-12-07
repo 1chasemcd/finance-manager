@@ -8,13 +8,13 @@ import { eq, lt } from "drizzle-orm";
 export class InviteDrizzleRepository implements InviteRepository {
   constructor(private readonly db: Db) {}
 
-  async create(groupId: number, userId: number): Promise<Result<Invite>> {
-    const [newRow] = await this.db.insert(invites).values({ groupId, userId }).returning();
+  async create(groupId: number, emailToInvite: string): Promise<Result<Invite>> {
+    const [newRow] = await this.db.insert(invites).values({ groupId, emailToInvite }).returning();
     if (!newRow) return err();
     return ok(newRow);
   }
-  async byUser(userId: number): Promise<Invite[]> {
-    return await this.db.select().from(invites).where(eq(invites.userId, userId));
+  async byEmail(email: string): Promise<Invite[]> {
+    return await this.db.select().from(invites).where(eq(invites.emailToInvite, email));
   }
   async delete(id: number): Promise<Result> {
     const res = await this.db.delete(invites).where(eq(invites.id, id));

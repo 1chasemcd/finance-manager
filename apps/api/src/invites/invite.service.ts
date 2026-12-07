@@ -15,19 +15,14 @@ export class InviteService {
   ) {}
 
   async getPendingInvites(): Promise<Invite[]> {
+    // TODO this should eventually happen once in a daily job
     await this.invites.deleteExpired(this.getOldestValidInviteDate());
-
-    const user = this.currentUser;
-    return this.invites.byUser(user.id);
+    return await this.invites.byEmail(this.currentUser.email);
   }
 
   async inviteUserToGroup(emailOfUserToInvite: string): Promise<void> {
     const { groupId } = this.currentUser;
-
-    const user = await this.users.byEmail(emailOfUserToInvite);
-    if (!user) return; // fail silently if user not found
-
-    await this.invites.create(groupId, user.id);
+    await this.invites.create(groupId, emailOfUserToInvite);
   }
 
   async acceptInviteToGroup(inviteId: number): Promise<Result> {

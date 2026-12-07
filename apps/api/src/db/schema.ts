@@ -1,4 +1,4 @@
-import { foreignKey, integer, snakeCase, text, unique } from "drizzle-orm/sqlite-core";
+import { foreignKey, index, integer, snakeCase, text, unique } from "drizzle-orm/sqlite-core";
 import { id, groupId, checkDate, instant, plainDate } from "./utils";
 import { sql } from "drizzle-orm";
 
@@ -26,14 +26,15 @@ export const invites = table(
   {
     ...id(),
     ...groupId(),
-    userId: integer()
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    emailToInvite: text().notNull(),
     createdAt: instant()
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (table) => [unique("invites_group_user_uq").on(table.groupId, table.userId)],
+  (table) => [
+    index("invites_email_idx").on(table.emailToInvite),
+    unique("invites_group_user_uq").on(table.groupId, table.emailToInvite),
+  ],
 );
 
 export const fileFormats = table(

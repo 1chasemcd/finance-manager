@@ -50,7 +50,6 @@ describe("/api/account/invite", () => {
   it("walks an invite from invitation through acceptance", async () => {
     const aliceToken = await register(alice);
     const bobToken = await register(bob);
-    await app.auth(bobToken).get("/api/account");
 
     const inviteResponse = await app
       .auth(aliceToken)
@@ -94,7 +93,6 @@ describe("/api/account/invite", () => {
   it("removes the invite when it is declined", async () => {
     const aliceToken = await register(alice);
     const bobToken = await register(bob);
-    await app.auth(bobToken).get("/api/account");
 
     expect(
       (await app.auth(aliceToken).post("/api/account/invite", { email: "bob@example.com" })).status,
@@ -123,10 +121,7 @@ describe("/api/account/invite", () => {
 
   it("does not let another user accept somebody else's invite", async () => {
     const aliceToken = await register(alice);
-    await app.auth(aliceToken).get("/api/account");
     const bobToken = await register(bob);
-    await app.auth(bobToken).get("/api/account");
-
     const carolToken = await register(carol);
 
     expect(

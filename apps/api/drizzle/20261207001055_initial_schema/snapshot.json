@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "5ffee6ac-2e45-42ee-b4f3-7561274a9f8e",
+  "id": "1a6a9707-af6d-4ef9-8573-6a54efb113b1",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -415,12 +415,12 @@
       "table": "invites"
     },
     {
-      "type": "integer",
+      "type": "text",
       "notNull": true,
       "autoincrement": false,
       "default": null,
       "generated": null,
-      "name": "user_id",
+      "name": "email_to_invite",
       "entityType": "columns",
       "table": "invites"
     },
@@ -851,21 +851,6 @@
     },
     {
       "columns": [
-        "user_id"
-      ],
-      "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "nameExplicit": false,
-      "name": "fk_invites_user_id_users_id_fk",
-      "entityType": "fks",
-      "table": "invites"
-    },
-    {
-      "columns": [
         "group_id"
       ],
       "tableTo": "groups",
@@ -1116,6 +1101,20 @@
     },
     {
       "columns": [
+        {
+          "value": "email_to_invite",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "invites_email_idx",
+      "entityType": "indexes",
+      "table": "invites"
+    },
+    {
+      "columns": [
         "group_id",
         "id"
       ],
@@ -1238,7 +1237,7 @@
     {
       "columns": [
         "group_id",
-        "user_id"
+        "email_to_invite"
       ],
       "nameExplicit": true,
       "name": "invites_group_user_uq",

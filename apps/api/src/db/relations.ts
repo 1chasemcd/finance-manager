@@ -20,8 +20,8 @@ export const relations = defineRelations(schema, (r) => ({
     }),
     user: r.one.users({
       optional: false,
-      from: r.invites.userId,
-      to: r.users.id,
+      from: r.invites.emailToInvite,
+      to: r.users.email,
     }),
   },
   sources: {

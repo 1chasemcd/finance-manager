@@ -196,10 +196,10 @@ export function createMockInviteRepository(
 
   return {
     records,
-    create: (groupId, userId) =>
-      errorOn(records, (x) => x.groupId === groupId && x.userId === userId) ||
-      push(records, { id: nextId++, groupId, userId, createdAt: currentTime() }),
-    byUser: (userId) => filter(records, (x) => x.userId === userId),
+    create: (groupId, emailToInvite) =>
+      errorOn(records, (x) => x.groupId === groupId && x.emailToInvite === emailToInvite) ||
+      push(records, { id: nextId++, groupId, emailToInvite, createdAt: currentTime() }),
+    byEmail: (email) => filter(records, (x) => x.emailToInvite === email),
     delete: (id) => remove(records, (x) => x.id === id),
     deleteExpired: (oldestDate: Temporal.Instant) =>
       removeMany(records, (x) => Temporal.Instant.compare(x.createdAt, oldestDate) < 0),

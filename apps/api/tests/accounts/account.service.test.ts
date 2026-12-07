@@ -85,7 +85,7 @@ describe("AccountService.getAccountInfo", () => {
 
   it("omits pendingInvite when the only invite has expired", async () => {
     const { clock, service, invites, me } = setup();
-    await unwrap(invites.create(2, me.id));
+    await unwrap(invites.create(2, me.email));
     clock.advance({ hours: 25 });
 
     const info = await service.getAccountInfo();
@@ -95,7 +95,7 @@ describe("AccountService.getAccountInfo", () => {
 
   it("describes a pending invite with the inviting group's members", async () => {
     const { service, invites, me } = setup();
-    const invite = await unwrap(invites.create(2, me.id));
+    const invite = await unwrap(invites.create(2, me.email));
 
     const info = await service.getAccountInfo();
 
@@ -108,9 +108,9 @@ describe("AccountService.getAccountInfo", () => {
 
   it("reports the oldest pending invite when several exist", async () => {
     const { service, invites, me, clock } = setup();
-    const oldest = await unwrap(invites.create(2, me.id));
+    const oldest = await unwrap(invites.create(2, me.email));
     clock.advance({ hours: 1 });
-    await unwrap(invites.create(1, me.id));
+    await unwrap(invites.create(1, me.email));
 
     const info = await service.getAccountInfo();
 
@@ -122,7 +122,7 @@ describe("AccountService.getAccountInfo", () => {
 
   it("ignores invites addressed to other users", async () => {
     const { service, invites, stranger } = setup();
-    await unwrap(invites.create(2, stranger.id));
+    await unwrap(invites.create(2, stranger.email));
 
     const info = await service.getAccountInfo();
 

@@ -86,11 +86,10 @@ CREATE TABLE `groups` (
 CREATE TABLE `invites` (
 	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
-	`user_id` integer NOT NULL,
+	`email_to_invite` text NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
 	CONSTRAINT `fk_invites_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
-	CONSTRAINT `fk_invites_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
-	CONSTRAINT `invites_group_user_uq` UNIQUE(`group_id`,`user_id`)
+	CONSTRAINT `invites_group_user_uq` UNIQUE(`group_id`,`email_to_invite`)
 );
 --> statement-breakpoint
 CREATE TABLE `sources` (
@@ -134,3 +133,5 @@ CREATE TABLE `users` (
 	CONSTRAINT `fk_users_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `users_group_id_uq` UNIQUE(`group_id`,`id`)
 );
+--> statement-breakpoint
+CREATE INDEX `invites_email_idx` ON `invites` (`email_to_invite`);
