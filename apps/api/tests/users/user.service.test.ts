@@ -1,29 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { UserService } from "@/users/user.service";
-import { CurrentUser } from "@/identity/current-user";
 import { unwrap } from "../test-utils/unwrap";
-import type { User } from "@/users/user.types";
 import {
-  createFakeGroupRepository,
-  createFakeUserRepository,
+  createMockGroupRepository,
+  createMockUserRepository,
 } from "../test-utils/mock-repositories";
 
 function setup() {
-  let user: User;
-  const groups = createFakeGroupRepository();
-  const users = createFakeUserRepository();
-  const currentUser = new CurrentUser(() => ({ user }));
+  const groups = createMockGroupRepository();
+  const users = createMockUserRepository();
   return {
-    service: new UserService(users, groups, currentUser),
+    service: new UserService(users, groups),
     users,
     groups,
-    setCurrentUser: (newUser: User) => {
-      user = newUser;
-    },
   };
 }
 
-describe("UserService.getUser", () => {
+describe("UserService.bySubject", () => {
   it("returns the user with the matching subject", async () => {
     const { service, users } = setup();
     const user = await unwrap(
@@ -36,19 +29,19 @@ describe("UserService.getUser", () => {
       }),
     );
 
-    expect(unwrap(await service.getUser("subject-1"))).toEqual(user);
+    expect(await service.bySubject("subject-1")).toEqual(user);
   });
 
-  it("returns err for an unknown subject", async () => {
+  it("returns undefined for an unknown subject", async () => {
     const { service } = setup();
 
-    expect((await service.getUser("missing")).isErr).toBe(true);
+    expect(await service.bySubject("missing")).toBe(undefined);
   });
 });
 
-describe("UserService.all", () => {
-  it("returns the user with the matching subject", async () => {
-    const { service, users, setCurrentUser } = setup();
+describe("UserService.byGroup", () => {
+  it("returns the users with the matching group", async () => {
+    const { service, users } = setup();
     const user = await unwrap(
       users.create({
         email: "jane@example.com",
@@ -58,9 +51,8 @@ describe("UserService.all", () => {
         groupId: 1,
       }),
     );
-    setCurrentUser(user);
 
-    expect(await service.all()).toEqual([user]);
+    expect(await service.byGroup(user.groupId)).toEqual([user]);
   });
 });
 

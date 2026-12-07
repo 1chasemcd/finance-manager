@@ -1,12 +1,28 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils/unwrap";
 import { createRepositoryContainer } from "../test-utils/repository-container";
-import { createDataSeeds } from "../test-utils/seeds";
+import { createDataSeeds, type Seeds } from "../test-utils/seeds";
+import type { UserRepository } from "@/users/user.repository";
+import { clearD1, createMockD1 } from "../test-utils/mock-d1";
 
-const repos = await createRepositoryContainer();
-const { users, groups } = repos;
-const { seedUser } = createDataSeeds(repos);
+let d1: D1Database;
+let seedUser: Seeds["seedUser"];
+let seedGroup: Seeds["seedGroup"];
 
+let users: UserRepository;
+
+beforeAll(async () => {
+  d1 = await createMockD1();
+  const repos = createRepositoryContainer(d1);
+  const seeds = createDataSeeds(repos);
+  seedUser = seeds.seedUser;
+  seedGroup = seeds.seedGroup;
+  users = repos.users;
+});
+
+afterEach(async () => {
+  await clearD1(d1);
+});
 describe("UserDrizzleRepository.bySubject", () => {
   it("returns the user with that subject", async () => {
     const created = await seedUser();
@@ -50,7 +66,7 @@ describe("UserDrizzleRepository.byGroup", () => {
 
 describe("UserDrizzleRepository.create", () => {
   it("persists the new user", async () => {
-    const group = await groups.create();
+    const group = await seedGroup();
     const created = unwrap(
       await users.create({
         email: "jane@example.com",
@@ -67,7 +83,7 @@ describe("UserDrizzleRepository.create", () => {
   });
 
   it("returns err when the email is already taken", async () => {
-    const group = await groups.create();
+    const group = await seedGroup();
     unwrap(
       await users.create({
         email: "jane@example.com",
@@ -92,7 +108,7 @@ describe("UserDrizzleRepository.create", () => {
   });
 
   it("returns err when the subject is already taken", async () => {
-    const group = await groups.create();
+    const group = await seedGroup();
     unwrap(
       await users.create({
         email: "jane@example.com",
@@ -119,8 +135,8 @@ describe("UserDrizzleRepository.create", () => {
 
 describe("UserDrizzleRepository.update", () => {
   it("updates and returns the user", async () => {
-    const source = await groups.create();
-    const target = await groups.create();
+    const source = await seedGroup();
+    const target = await seedGroup();
     const created = unwrap(
       await users.create({
         email: "jane@example.com",
