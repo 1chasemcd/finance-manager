@@ -13,7 +13,7 @@ import type {
   WriteCategoryRuleRequest,
   WriteFileFormatRequest,
 } from "@finapp/schema";
-import type { Budget, WriteBudgetInput } from "@/budgets/budget.types";
+import type { Budget } from "@/budgets/budget.types";
 import type { Batch, CreateBatchInput } from "@/batches/batch.types";
 
 export type Seeds = ReturnType<typeof createDataSeeds>;
@@ -122,17 +122,20 @@ export function createDataSeeds(repos: RepositoryContainer) {
     seedBudget: async (
       data: {
         group?: Group;
-      } & Partial<WriteBudgetInput> = {},
+        name?: string;
+        startDate?: Temporal.PlainDateLike;
+        endDate?: Temporal.PlainDateLike;
+      } = {},
     ) => {
       data.group ??= await seeds.seedGroup();
-      data.startDate ??= Temporal.PlainDate.from("2026-01-01");
-      data.endDate ??= data.startDate.add({ years: 1 });
+      const startDate = Temporal.PlainDate.from(data.startDate ?? "2026-01-01");
+      const endDate = Temporal.PlainDate.from(data.endDate ?? startDate.add({ years: 1 }));
 
       return unwrap(
         await repos.budgets.create(data.group.id, {
           name: data.name ?? `budget-${(counter++).toString()}`,
-          startDate: data.startDate,
-          endDate: data.endDate,
+          startDate,
+          endDate,
         }),
       );
     },

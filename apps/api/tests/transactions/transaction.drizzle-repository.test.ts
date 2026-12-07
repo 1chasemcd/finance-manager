@@ -329,4 +329,28 @@ describe("TransactionDrizzleRepository.create", () => {
 
     expect(result.isErr).toBe(true);
   });
+
+  it("returns err when date is not within budget", async () => {
+    const group = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group });
+    const category = await seeds.seedCategory({ group });
+    const budget = await seeds.seedBudget({
+      group,
+      startDate: "2026-01-01",
+      endDate: "2026-02-01",
+    });
+    await seeds.seedBudgetCategory({ group, budget, category });
+    const batch = await seeds.seedBatch({ group });
+
+    const result = await transactions.create(group.id, {
+      date: toDate("2026-02-05"),
+      amount: 4200,
+      categoryId: category.id,
+      sourceId: source.id,
+      budgetId: budget.id,
+      batchId: batch.id,
+    });
+
+    expect(result.isErr).toBe(true);
+  });
 });
