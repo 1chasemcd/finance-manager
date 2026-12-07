@@ -9,13 +9,13 @@ import { CategoryDrizzleRepository } from "@/categories/category.drizzle-reposit
 import { TransactionDrizzleRepository } from "@/transactions/transaction.drizzle-repository";
 import type { CreateTransactionInput } from "@/transactions/transaction.types";
 import { SourceDrizzleRepository } from "@/sources/source.drizzle-repository";
-import type { CreateCategoryRequest, CreateSourceRequest } from "@finapp/schema";
+import type { CreateSourceRequest, WriteCategoryRequest } from "@finapp/schema";
 import { invariant, type Result } from "@finapp/result";
 
 interface SeedData {
   groups: { id: number }[];
   users: (CreateUserInput & { id: number; groupId: number })[];
-  categories: (CreateCategoryRequest & { id: number; groupId: number })[];
+  categories: (WriteCategoryRequest & { id: number; groupId: number })[];
   sources: (CreateSourceRequest & { id: number; groupId: number })[];
   transactions: (CreateTransactionInput & { id: number; groupId: number })[];
 }
@@ -54,7 +54,7 @@ async function main() {
   });
 
   try {
-    const db = createDb(proxy.env.DB);
+    const db = createDb(proxy.env.D1);
     const groupRepository = new GroupDrizzleRepository(db);
     const userRepository = new UserDrizzleRepository(db);
     const categoryRepository = new CategoryDrizzleRepository(db);

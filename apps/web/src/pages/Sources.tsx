@@ -54,7 +54,6 @@ function SourceEdit({ controls }: { controls: EditFormDialogControls }) {
       useDeleteEntity={useDeleteSource}
     >
       <TextField {...register("name")} fullWidth disabled={isArchived} />
-      <TextField {...register("description")} fullWidth disabled={isArchived} multiline rows={3} />
       <Alert
         severity="info"
         action={

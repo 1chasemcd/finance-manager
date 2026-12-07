@@ -1,15 +1,11 @@
 import type { Services } from "@/container";
 import { Hono } from "hono";
 
-// interface AppVariables {
-//   services: Services;
-// }
-
 export interface AppEnv {
   Bindings: WorkerBindings;
   Variables: Services;
 }
 
-export default function router(): Hono<AppEnv> {
+export default function router() {
   return new Hono<AppEnv>();
 }
