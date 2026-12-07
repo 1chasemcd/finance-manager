@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createFakeRepositoryContainer } from "../test-utils/repository-container";
+import { createMockRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
 import { TransactionService } from "@/transactions/transaction.service";
-import { CurrentUser } from "@/identity/current-user";
 import type { SearchTransactionsRequest } from "@finapp/schema";
 
-const repos = createFakeRepositoryContainer();
-const { seedGroup, seedUser, seedCategory, seedTransaction } = createDataSeeds(repos);
+const repos = createMockRepositoryContainer();
+const { seedGroup, seedUser, seedTransaction } = createDataSeeds(repos);
 
 function search(overrides: Partial<SearchTransactionsRequest> = {}): SearchTransactionsRequest {
   return { page: 0, limit: 50, ...overrides };
@@ -15,7 +14,7 @@ function search(overrides: Partial<SearchTransactionsRequest> = {}): SearchTrans
 async function setup() {
   const group = await seedGroup();
   const user = await seedUser({ group });
-  const currentUser = new CurrentUser(() => ({ user }));
+  const currentUser = user;
   return {
     group,
     user,
@@ -35,11 +34,13 @@ describe("TransactionService.get", () => {
 
     expect(await service.get(transaction.id)).toEqual({
       id: transaction.id,
-      date: "2026-02-14",
+      date: Temporal.PlainDate.from("2026-02-14"),
       amount: 1250,
       summary: "Groceries",
       categoryId: transaction.categoryId,
       sourceId: transaction.sourceId,
+      batchId: transaction.batchId,
+      budgetId: transaction.budgetId,
     });
   });
 
@@ -70,15 +71,16 @@ describe("TransactionService.search", () => {
     });
   });
 
-  it("returns total count even when search results are filtered", async () => {
+  it("applies filters to search", async () => {
     const { group, service } = await setup();
-    const category = await seedCategory({ group });
-    const matching = await seedTransaction({ group, category });
-    await seedTransaction({ group });
+    await seedTransaction({ group, date: "2026-01-01" });
+    const latest = await seedTransaction({ group, date: "2026-02-01" });
 
-    expect(await service.search(search({ categoryId: category.id }))).toEqual({
-      count: 2,
-      transactions: [matching],
+    expect(
+      await service.search(search({ minDate: Temporal.PlainDate.from("2026-01-05") })),
+    ).toEqual({
+      count: 1,
+      transactions: [latest],
     });
   });
 

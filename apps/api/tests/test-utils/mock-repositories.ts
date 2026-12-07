@@ -287,8 +287,14 @@ export function createMockTransactionRepository(): MockTransactionRepository {
 
       const filtered = records
         .filter((transaction) => transaction.groupId === groupId)
-        .filter((transaction) => minDate === undefined || transaction.date >= minDate)
-        .filter((transaction) => maxDate === undefined || transaction.date <= maxDate)
+        .filter(
+          (transaction) =>
+            minDate === undefined || Temporal.PlainDate.compare(transaction.date, minDate) >= 0,
+        )
+        .filter(
+          (transaction) =>
+            maxDate === undefined || Temporal.PlainDate.compare(transaction.date, maxDate) <= 0,
+        )
         .filter((transaction) => minAmount === undefined || transaction.amount >= minAmount)
         .filter((transaction) => maxAmount === undefined || transaction.amount <= maxAmount)
         .filter((transaction) => categoryId === undefined || transaction.categoryId === categoryId)
