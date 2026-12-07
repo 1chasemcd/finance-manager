@@ -1,16 +1,35 @@
-import { describe, expect, it } from "vitest";
-import { createRepositoryContainer } from "../test-utils/repository-container";
-import { createDataSeeds } from "../test-utils/seeds";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  createRepositoryContainer,
+  type RepositoryContainer,
+} from "../test-utils/repository-container";
+import { createDataSeeds, type Seeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
+import type { FileFormatRepository } from "@/file-formats/file-format.repository";
+import { clearD1, createMockD1 } from "../test-utils/mock-d1";
 
-const repos = await createRepositoryContainer();
-const { fileFormats } = repos;
-const { seedGroup, seedFileFormat } = createDataSeeds(repos);
+let d1: D1Database;
+let repos: RepositoryContainer;
+let seeds: Seeds;
+
+let fileFormats: FileFormatRepository;
+
+beforeAll(async () => {
+  d1 = await createMockD1();
+  repos = createRepositoryContainer(d1);
+  seeds = createDataSeeds(repos);
+
+  fileFormats = repos.fileFormats;
+});
+
+afterEach(async () => {
+  await clearD1(d1);
+});
 
 describe("FileFormatDrizzleRepository.byId", () => {
   it("returns file format with specified id", async () => {
-    const group = await seedGroup();
-    const fileFormat = await seedFileFormat({ group });
+    const group = await seeds.seedGroup();
+    const fileFormat = await seeds.seedFileFormat({ group });
 
     expect(await fileFormats.byId(group.id, fileFormat.id)).toEqual({
       id: fileFormat.id,
@@ -28,8 +47,8 @@ describe("FileFormatDrizzleRepository.byId", () => {
 
 describe("FileFormatDrizzleRepository.all", () => {
   it("returns all file formats", async () => {
-    const group = await seedGroup();
-    const fileFormat = await seedFileFormat({ group });
+    const group = await seeds.seedGroup();
+    const fileFormat = await seeds.seedFileFormat({ group });
 
     expect(await fileFormats.all(group.id)).toEqual([
       {
@@ -59,7 +78,7 @@ describe("FileFormatDrizzleRepository.create", () => {
       dateFormat: "mmddyyyy",
       positiveIsSpending: true,
     };
-    const group = await seedGroup();
+    const group = await seeds.seedGroup();
 
     const returned = await unwrap(fileFormats.create(group.id, fileFormatData));
     const created = await fileFormats.byId(group.id, returned.id);
@@ -81,8 +100,8 @@ describe("FileFormatDrizzleRepository.update", () => {
       dateFormat: "mmddyyyy",
       positiveIsSpending: true,
     };
-    const group = await seedGroup();
-    const fileFormat = await seedFileFormat({ group });
+    const group = await seeds.seedGroup();
+    const fileFormat = await seeds.seedFileFormat({ group });
 
     await unwrap(fileFormats.update(group.id, fileFormat.id, fileFormatData));
     const updated = await fileFormats.byId(group.id, fileFormat.id);
@@ -93,8 +112,8 @@ describe("FileFormatDrizzleRepository.update", () => {
 
 describe("FileFormatDrizzleRepository.delete", () => {
   it("deletes file format", async () => {
-    const group = await seedGroup();
-    const fileFormat = await seedFileFormat({ group });
+    const group = await seeds.seedGroup();
+    const fileFormat = await seeds.seedFileFormat({ group });
 
     await unwrap(fileFormats.delete(group.id, fileFormat.id));
     const result = await fileFormats.all(group.id);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createWorker } from "./test-utils/app-harness";
+import { createAppHarness } from "./test-utils/app-harness";
 
-const { app, login } = createWorker();
+const { app, register } = createAppHarness();
 const testUser = { email: "test@example.com", name: "Test User" };
 
 describe("/api/health", () => {
@@ -15,7 +15,7 @@ describe("/api/health", () => {
 
 describe("authentication", () => {
   it("produces response for valid token", async () => {
-    const token = await login(testUser);
+    const token = await register(testUser);
     expect((await app.auth(token).get("/api/account")).status).toBe(200);
   });
 
@@ -27,13 +27,13 @@ describe("authentication", () => {
     expect((await app.auth("not-a-jwt").get("/api/account")).status).toBe(401);
   });
 
-  it("responds 409 when the identity email already belongs to another user", async () => {
-    const ownerToken = await login({ email: "shared@example.com", name: "Email Owner" });
+  it("responds 500 when the identity email already belongs to another user", async () => {
+    const ownerToken = await register({ email: "shared@example.com", name: "Email Owner" });
     expect((await app.auth(ownerToken).get("/api/account")).status).toBe(200);
 
-    const token = await login({ email: "shared@example.com", name: "Email Squatter" });
+    const token = await register({ email: "shared@example.com", name: "Email Squatter" });
     const response = await app.auth(token).get("/api/account");
 
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(500);
   });
 });

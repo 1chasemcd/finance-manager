@@ -1,15 +1,15 @@
 import { err, ok, type Result } from "@finapp/result";
-import type { Budget, WriteBudgetInput } from "./budget.types";
+import type { Budget, BudgetDetail, WriteBudgetInput } from "./budget.types";
 import type { Db } from "@/db/client";
-import { budgetDates, budgets } from "@/db/schema";
-import { and, eq, gt, lt, max, min, sql } from "drizzle-orm";
+import { budgetCategories, budgetDates, budgets } from "@/db/schema";
+import { and, eq, gt, lt, max, min, notInArray, sql } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
 import type { BudgetRepository } from "./budget.repository";
 
 export class BudgetDrizzleRepository implements BudgetRepository {
   constructor(private readonly db: Db) {}
 
-  private select() {
+  private selectBudgets() {
     return this.db
       .select({
         id: budgets.id,
@@ -25,20 +25,36 @@ export class BudgetDrizzleRepository implements BudgetRepository {
       .groupBy(budgets.id, budgets.name);
   }
 
-  async byId(groupId: number, id: number): Promise<Budget | undefined> {
-    const [result] = await this.select().where(
-      and(eq(budgets.groupId, groupId), eq(budgets.id, id)),
-    );
+  private selectBudgetCategories() {
+    return this.db.select({ categoryId: budgetCategories.categoryId }).from(budgetCategories);
+  }
 
-    return result as Budget | undefined;
+  async byId(groupId: number, id: number): Promise<BudgetDetail | undefined> {
+    const [[budget], categories] = await this.db.batch([
+      this.selectBudgets().where(and(eq(budgets.groupId, groupId), eq(budgets.id, id))),
+
+      this.selectBudgetCategories().where(
+        and(eq(budgetCategories.groupId, groupId), eq(budgetCategories.budgetId, id)),
+      ),
+    ]);
+
+    if (!budget) return undefined;
+    return {
+      ...budget,
+      categoryIds: categories.map(({ categoryId }) => categoryId),
+    } as BudgetDetail;
   }
 
   all(groupId: number): Promise<Budget[]> {
-    return this.select().where(eq(budgets.groupId, groupId)) as Promise<Budget[]>;
+    return this.selectBudgets().where(eq(budgets.groupId, groupId)) as Promise<Budget[]>;
   }
 
   async create(groupId: number, input: WriteBudgetInput): Promise<Result<Budget>> {
     const { name, startDate, endDate } = input;
+    const categoryValues = sql.join(
+      input.categoryIds.map((id) => sql`(${id})`),
+      sql`,`,
+    );
 
     if (!datesAreValid(startDate, endDate)) return err();
 
@@ -47,6 +63,13 @@ export class BudgetDrizzleRepository implements BudgetRepository {
     const result = await handleSqliteConstraintError(() =>
       this.db.batch([
         this.db.insert(budgets).values({ groupId, reference, name }).returning({ id: budgets.id }),
+        this.db.run(sql`
+          INSERT INTO ${budgetCategories} (${budgetCategories.groupId}, ${budgetCategories.budgetId}, ${budgetCategories.categoryId})
+          SELECT ${groupId}, ${budgets.id}, categories.categoryId
+          FROM budgets
+          CROSS JOIN (VALUES ${categoryValues}) AS categories(categoryId)
+          WHERE budgets.reference = ${reference}
+        `),
         this.db.run(sql`
           WITH RECURSIVE dates(date) AS (
             SELECT date(${startDate.toString()})
@@ -77,7 +100,7 @@ export class BudgetDrizzleRepository implements BudgetRepository {
   }
 
   async update(groupId: number, id: number, input: WriteBudgetInput): Promise<Result> {
-    const { name, startDate, endDate } = input;
+    const { name, startDate, endDate, categoryIds } = input;
 
     if (!datesAreValid(startDate, endDate)) return err();
 
@@ -87,6 +110,19 @@ export class BudgetDrizzleRepository implements BudgetRepository {
           .update(budgets)
           .set({ name })
           .where(and(eq(budgets.groupId, groupId), eq(budgets.id, id))),
+        this.db
+          .delete(budgetCategories)
+          .where(
+            and(
+              eq(budgetCategories.groupId, groupId),
+              eq(budgetCategories.budgetId, id),
+              notInArray(budgetCategories.categoryId, categoryIds),
+            ),
+          ),
+        this.db
+          .insert(budgetCategories)
+          .values(categoryIds.map((categoryId) => ({ groupId, budgetId: id, categoryId })))
+          .onConflictDoNothing(),
         this.db.run(sql`
           WITH RECURSIVE dates(date) AS (
             SELECT date(${startDate.toString()})

@@ -1,21 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { createFakeRepositoryContainer } from "../test-utils/repository-container";
+import { createMockRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
 import { SourceService } from "@/sources/source.service";
-import { CurrentUser } from "@/identity/current-user";
 
-const repos = createFakeRepositoryContainer();
-const { seedGroup, seedUser, seedSource, seedFileFormat, seedTransaction } = createDataSeeds(repos);
+const repos = createMockRepositoryContainer();
+const { seedGroup, seedUser, seedSource, seedFileFormat } = createDataSeeds(repos);
 
 async function setup() {
   const group = await seedGroup();
   const user = await seedUser({ group });
-  const currentUser = new CurrentUser(() => ({ user }));
+  const currentUser = user;
   return {
     group,
     user,
-    service: new SourceService(repos.sources, repos.transactions, currentUser),
+    service: new SourceService(repos.sources, currentUser),
   };
 }
 
@@ -26,9 +25,7 @@ describe("SourceService.get", () => {
     const source = await seedSource({ user, fileFormat });
 
     expect(await service.get(source.id)).toEqual({
-      canDelete: true,
       fileFormatId: fileFormat.id,
-      description: null,
       id: source.id,
       name: source.name,
       ownerId: user.id,
@@ -47,14 +44,6 @@ describe("SourceService.get", () => {
   it("returns undefined for an unknown groupId and id", async () => {
     const { service } = await setup();
     expect(await service.get(-1)).toBeUndefined();
-  });
-
-  it("returns canDelete false when there are transactions with a source", async () => {
-    const { group, user, service } = await setup();
-    const source = await seedSource({ user });
-    await seedTransaction({ group, source });
-
-    expect((await service.get(source.id))?.canDelete).toBe(false);
   });
 });
 
@@ -89,7 +78,6 @@ describe("SourceService.all", () => {
 describe("SourceService.create", () => {
   it("adds source to db and returns same source", async () => {
     const name = "Bob WF Checking";
-    const description = "Bob's Wells Fargo Checking Account";
 
     const { group, service } = await setup();
     const owner = await seedUser({ group });
@@ -98,7 +86,6 @@ describe("SourceService.create", () => {
     const returned = await unwrap(
       service.create({
         name,
-        description,
         ownerId: owner.id,
         fileFormatId: fileFormat.id,
       }),
@@ -108,7 +95,6 @@ describe("SourceService.create", () => {
     expect(returned).toEqual({
       id: returned.id,
       name,
-      description,
       archived: false,
       fileFormatId: fileFormat.id,
       ownerId: owner.id,
@@ -124,7 +110,6 @@ describe("SourceService.create", () => {
 
     const returned = await unwrap(service.create({ name: "Checking", ownerId: owner.id }));
 
-    expect(returned.description).toBeNull();
     expect(returned.fileFormatId).toBeNull();
   });
 });
@@ -140,7 +125,6 @@ describe("SourceService.update", () => {
     const result = await unwrap(
       service.update(source.id, {
         name: "Alice WF Checking",
-        description: "Alice's Wells Fargo Checking Account",
         ownerId: otherUser.id,
         fileFormatId: fileFormat.id,
         archived: true,
@@ -150,7 +134,6 @@ describe("SourceService.update", () => {
     expect(result).toEqual({
       id: source.id,
       name: "Alice WF Checking",
-      description: "Alice's Wells Fargo Checking Account",
       ownerId: otherUser.id,
       fileFormatId: fileFormat.id,
       archived: true,
@@ -161,7 +144,6 @@ describe("SourceService.update", () => {
     expect(updated).toEqual({
       id: source.id,
       name: "Alice WF Checking",
-      description: "Alice's Wells Fargo Checking Account",
       ownerId: otherUser.id,
       fileFormatId: fileFormat.id,
       archived: true,

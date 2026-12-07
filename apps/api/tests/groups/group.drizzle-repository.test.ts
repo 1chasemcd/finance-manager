@@ -1,9 +1,20 @@
-import { describe, expect, it } from "vitest";
-import { createRepositoryContainer } from "../test-utils/repository-container";
-import { createMockD1 } from "../test-utils/mock-d1";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { clearD1, createMockD1 } from "../test-utils/mock-d1";
+import type { GroupRepository } from "@/groups/group.repository";
+import { GroupDrizzleRepository } from "@/groups/group.drizzle-repository";
+import { createDb } from "@/db/client";
 
-const d1 = await createMockD1();
-const { groups } = await createRepositoryContainer(d1);
+let d1: D1Database;
+let groups: GroupRepository;
+
+beforeAll(async () => {
+  d1 = await createMockD1();
+  groups = new GroupDrizzleRepository(createDb(d1));
+});
+
+afterEach(async () => {
+  await clearD1(d1);
+});
 
 describe("GroupDrizzleRepository.create", () => {
   it("inserts a group and returns it", async () => {

@@ -1,17 +1,26 @@
-import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { createErrorHandler } from "@/middleware/error-handler";
 import { createMockLogger } from "../test-utils/mock-logger";
+import router from "@/core/router";
+
+function setup() {
+  const logger = createMockLogger();
+  const app = router()
+    .use((c, next) => {
+      c.set("logger", () => logger);
+      return next();
+    })
+    .onError(createErrorHandler());
+
+  return { logger, app };
+}
 
 describe("createErrorHandler", () => {
   it("logs the unhandled exception and responds with a 500", async () => {
-    const logger = createMockLogger();
-    const app = new Hono<{ Bindings: Cloudflare.Env }>()
-      .onError(createErrorHandler({ logger }))
-      .get("/boom", () => {
-        throw new Error("kaboom");
-      });
-
+    const { logger, app } = setup();
+    app.get("/boom", () => {
+      throw new Error("kaboom");
+    });
     const response = await app.request("/boom");
 
     expect(response.status).toBe(500);
@@ -26,12 +35,10 @@ describe("createErrorHandler", () => {
   });
 
   it("logs errors thrown from middleware", async () => {
-    const logger = createMockLogger();
-    const app = new Hono<{ Bindings: Cloudflare.Env }>()
-      .onError(createErrorHandler({ logger }))
-      .use("*", () => {
-        throw new Error("middleware exploded");
-      });
+    const { logger, app } = setup();
+    app.use("*", () => {
+      throw new Error("middleware exploded");
+    });
 
     const response = await app.request("/any");
 

@@ -1,51 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { createFakeRepositoryContainer } from "../test-utils/repository-container";
+import { createMockRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
 import { CategoryRuleService } from "@/category-rules/category-rule.service";
-import { CurrentUser } from "@/identity/current-user";
 
-const repos = createFakeRepositoryContainer();
+const repos = createMockRepositoryContainer();
 const { seedGroup, seedUser, seedCategory, seedCategoryRule } = createDataSeeds(repos);
 
 async function setup() {
   const group = await seedGroup();
   const user = await seedUser({ group });
-  const currentUser = new CurrentUser(() => ({ user }));
+  const currentUser = user;
   return {
     group,
     user,
     service: new CategoryRuleService(repos.categoryRules, currentUser),
   };
 }
-
-describe("CategoryRuleService.get", () => {
-  it("returns category rule with specified id", async () => {
-    const { group, service } = await setup();
-    const category = await seedCategory({ group });
-    const rule = await seedCategoryRule({ group, category });
-
-    expect(await service.get(rule.id)).toEqual({
-      id: rule.id,
-      pattern: rule.pattern,
-      categoryId: category.id,
-    });
-  });
-
-  it("returns undefined when category rule is not within request group", async () => {
-    const { service } = await setup();
-    const foreignGroup = await seedGroup();
-    const created = await seedCategoryRule({ group: foreignGroup });
-
-    expect(await service.get(created.id)).toBeUndefined();
-  });
-
-  it("returns undefined for an unknown id", async () => {
-    const { service } = await setup();
-
-    expect(await service.get(-1)).toBeUndefined();
-  });
-});
 
 describe("CategoryRuleService.all", () => {
   it("returns all category rules for given groupId", async () => {
@@ -91,53 +62,8 @@ describe("CategoryRuleService.create", () => {
       categoryId: category.id,
     });
 
-    const created = await repos.categoryRules.byId(group.id, returned.id);
+    const [created] = await repos.categoryRules.all(group.id);
     expect(created).toEqual(returned);
-  });
-
-  it("defaults categoryId to null when omitted", async () => {
-    const { service } = await setup();
-
-    const returned = await unwrap(service.create({ pattern: "Unknown" }));
-
-    expect(returned.categoryId).toBeNull();
-  });
-});
-
-describe("CategoryRuleService.update", () => {
-  it("updates category rule", async () => {
-    const { group, service } = await setup();
-    const category = await seedCategory({ group });
-    const rule = await seedCategoryRule({ group });
-
-    const result = await unwrap(
-      service.update(rule.id, {
-        pattern: "Coffee Shop",
-        categoryId: category.id,
-      }),
-    );
-
-    expect(result).toEqual({
-      id: rule.id,
-      pattern: "Coffee Shop",
-      categoryId: category.id,
-    });
-
-    const updated = await repos.categoryRules.byId(group.id, rule.id);
-
-    expect(updated).toEqual({
-      id: rule.id,
-      pattern: "Coffee Shop",
-      categoryId: category.id,
-    });
-  });
-
-  it("returns NotFound when category rule does not exist", async () => {
-    const { service } = await setup();
-
-    const result = await service.update(-1, { pattern: "Missing" });
-
-    expect(result.isErr && result.error).toBe("NotFound");
   });
 });
 

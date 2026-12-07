@@ -9,10 +9,10 @@ const { seedGroup, seedUser, seedCategory } = createDataSeeds(repos);
 
 async function setup() {
   const group = await seedGroup();
-  let currentUser = await seedUser({ group });
+  const currentUser = await seedUser({ group });
   return {
     group,
-    setCurrentUser: (user: User) => (currentUser = user),
+    setCurrentUser: (user: User) => Object.assign(currentUser, user),
     service: new CategoryService(repos.categories, currentUser),
   };
 }

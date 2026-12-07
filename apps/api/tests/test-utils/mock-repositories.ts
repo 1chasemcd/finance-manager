@@ -28,7 +28,7 @@ import type {
 } from "@finapp/schema";
 import type { BatchRepository } from "@/batches/batch.repository";
 import type { Batch, CreateBatchInput } from "@/batches/batch.types";
-import type { Budget, WriteBudgetInput } from "@/budgets/budget.types";
+import type { Budget, BudgetDetail, WriteBudgetInput } from "@/budgets/budget.types";
 import type { BudgetRepository } from "@/budgets/budget.repository";
 
 // ----------------------------------------------------------------------------
@@ -350,7 +350,7 @@ export function createMockBatchRepository(
 type MockBudgetRepository = BudgetRepository & MockRepository<WithGroup<Budget>>;
 
 export function createMockBudgetRepository(): MockBudgetRepository {
-  const records: WithGroup<Budget>[] = [];
+  const records: WithGroup<BudgetDetail>[] = [];
 
   const mapper = (input: WriteBudgetInput) => input;
 
@@ -358,7 +358,12 @@ export function createMockBudgetRepository(): MockBudgetRepository {
     records,
     byId: byIdCapability(records),
     all: allCapability(records),
-    create: createCapability(records, mapper),
+    create: (groupId, input) =>
+      createCapability(records, mapper)(groupId, input).then((x) => {
+        if (x.isErr) return x;
+        const { categoryIds, ...rest } = x.data;
+        return ok(rest);
+      }),
     update: updateCapability(records, mapper),
     delete: deleteCapability(records),
   };

@@ -37,7 +37,7 @@ const stranger = {
 };
 
 function setup() {
-  let currentUser: User = me;
+  const currentUser: User = me;
 
   const clock = createMockClock(NOW);
   const users = createMockUserRepository();
@@ -54,7 +54,7 @@ function setup() {
     me,
     teammate,
     stranger,
-    setCurrentUser: (user: User) => (currentUser = user),
+    setCurrentUser: (user: User) => Object.assign(currentUser, user),
   };
 }
 

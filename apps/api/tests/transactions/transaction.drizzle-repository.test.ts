@@ -1,25 +1,43 @@
-import { describe, expect, it } from "vitest";
-import { createRepositoryContainer } from "../test-utils/repository-container";
-import { createDataSeeds } from "../test-utils/seeds";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  createRepositoryContainer,
+  type RepositoryContainer,
+} from "../test-utils/repository-container";
+import { createDataSeeds, type Seeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
+import type { TransactionRepository } from "@/transactions/transaction.repository";
+import { clearD1, createMockD1 } from "../test-utils/mock-d1";
 
-const repos = await createRepositoryContainer();
-const { transactions } = repos;
-const { seedGroup, seedCategory, seedSource, seedTransaction } = createDataSeeds(repos);
+let d1: D1Database;
+let repos: RepositoryContainer;
+let seeds: Seeds;
 
+let transactions: TransactionRepository;
+
+beforeAll(async () => {
+  d1 = await createMockD1();
+  repos = createRepositoryContainer(d1);
+  seeds = createDataSeeds(repos);
+
+  transactions = repos.transactions;
+});
+
+afterEach(async () => {
+  await clearD1(d1);
+});
 describe("TransactionDrizzleRepository.byId", () => {
   it("returns transaction with specified id", async () => {
-    const group = await seedGroup();
-    const transaction = await seedTransaction({
+    const group = await seeds.seedGroup();
+    const transaction = await seeds.seedTransaction({
       group,
-      date: "2026-02-14",
+      date: Temporal.PlainDate.from("2026-02-14"),
       amount: 1250,
       summary: "Groceries",
     });
 
     expect(await transactions.byId(group.id, transaction.id)).toEqual({
       id: transaction.id,
-      date: "2026-02-14",
+      date: Temporal.PlainDate.from("2026-02-14"),
       amount: 1250,
       summary: "Groceries",
       categoryId: transaction.categoryId,
@@ -28,9 +46,9 @@ describe("TransactionDrizzleRepository.byId", () => {
   });
 
   it("returns undefined when transaction is not within request group", async () => {
-    const group = await seedGroup();
-    const transaction = await seedTransaction({ group });
-    const otherGroup = await seedGroup();
+    const group = await seeds.seedGroup();
+    const transaction = await seeds.seedTransaction({ group });
+    const otherGroup = await seeds.seedGroup();
 
     expect(await transactions.byId(otherGroup.id, transaction.id)).toBeUndefined();
   });
@@ -40,68 +58,82 @@ describe("TransactionDrizzleRepository.byId", () => {
   });
 });
 
-describe("TransactionDrizzleRepository.count", () => {
-  it("returns zero when there are no transactions", async () => {
-    const group = await seedGroup();
-
-    expect(await transactions.count(group.id)).toBe(0);
-  });
-
-  it("counts only transactions in the request group", async () => {
-    const group = await seedGroup();
-    await seedTransaction({ group });
-    await seedTransaction({ group });
-    const otherGroup = await seedGroup();
-    await seedTransaction({ group: otherGroup });
-
-    expect(await transactions.count(group.id)).toBe(2);
-  });
-});
-
 describe("TransactionDrizzleRepository.search", () => {
   it("returns empty array when there are no transactions", async () => {
-    const group = await seedGroup();
+    const group = await seeds.seedGroup();
+    const res = await transactions.search(group.id, {});
 
-    expect(await transactions.search(group.id, {})).toEqual([]);
+    expect(res.transactions).toEqual([]);
+    expect(res.count).toBe(0);
   });
 
   it("does not include transactions from other group", async () => {
-    const group = await seedGroup();
-    await seedTransaction({ group });
-    const otherGroup = await seedGroup();
-    await seedTransaction({ group: otherGroup });
+    const group = await seeds.seedGroup();
+    await seeds.seedTransaction({ group });
+    const otherGroup = await seeds.seedGroup();
+    await seeds.seedTransaction({ group: otherGroup });
+    const res = await transactions.search(otherGroup.id, {});
 
-    expect(await transactions.search(otherGroup.id, {})).toHaveLength(1);
+    expect(res.transactions).toHaveLength(1);
+    expect(res.count).toBe(0);
   });
 
   it("orders transactions by date descending", async () => {
-    const group = await seedGroup();
-    const earliest = await seedTransaction({ group, date: "2026-01-01" });
-    const latest = await seedTransaction({ group, date: "2026-03-01" });
-    const middle = await seedTransaction({ group, date: "2026-02-01" });
+    const group = await seeds.seedGroup();
+    const earliest = await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-01-01"),
+    });
+    const latest = await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-03-01"),
+    });
+    const middle = await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-02-01"),
+    });
 
-    expect(await transactions.search(group.id, {})).toEqual([latest, middle, earliest]);
+    expect((await transactions.search(group.id, {})).transactions).toEqual([
+      latest,
+      middle,
+      earliest,
+    ]);
   });
 
   it("filters by date range", async () => {
-    const group = await seedGroup();
-    await seedTransaction({ group, date: "2026-01-01" });
-    const middle = await seedTransaction({ group, date: "2026-02-01" });
-    await seedTransaction({ group, date: "2026-03-01" });
+    const group = await seeds.seedGroup();
+    await seeds.seedTransaction({ group, date: Temporal.PlainDate.from("2026-01-01") });
+    const middle = await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-02-01"),
+    });
+    await seeds.seedTransaction({ group, date: Temporal.PlainDate.from("2026-03-01") });
 
     const result = await transactions.search(group.id, {
-      minDate: "2026-01-15",
-      maxDate: "2026-02-15",
+      minDate: Temporal.PlainDate.from("2026-01-15"),
+      maxDate: Temporal.PlainDate.from("2026-02-15"),
     });
 
     expect(result).toEqual([middle]);
   });
 
   it("filters by amount range", async () => {
-    const group = await seedGroup();
-    await seedTransaction({ group, date: "2026-01-01", amount: 100 });
-    const middle = await seedTransaction({ group, date: "2026-01-02", amount: 500 });
-    await seedTransaction({ group, date: "2026-01-03", amount: 900 });
+    const group = await seeds.seedGroup();
+    await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-01-01"),
+      amount: 100,
+    });
+    const middle = await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-01-02"),
+      amount: 500,
+    });
+    await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-01-03"),
+      amount: 900,
+    });
 
     const result = await transactions.search(group.id, { minAmount: 200, maxAmount: 800 });
 
@@ -109,28 +141,37 @@ describe("TransactionDrizzleRepository.search", () => {
   });
 
   it("filters by category", async () => {
-    const group = await seedGroup();
-    const category = await seedCategory({ group });
-    const matching = await seedTransaction({ group, category });
-    await seedTransaction({ group });
+    const group = await seeds.seedGroup();
+    const category = await seeds.seedCategory({ group });
+    const matching = await seeds.seedTransaction({ group, category });
+    await seeds.seedTransaction({ group });
 
     expect(await transactions.search(group.id, { categoryId: category.id })).toEqual([matching]);
   });
 
   it("filters by source", async () => {
-    const group = await seedGroup();
-    const source = await seedSource({ group });
-    const matching = await seedTransaction({ group, source });
-    await seedTransaction({ group });
+    const group = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group });
+    const matching = await seeds.seedTransaction({ group, source });
+    await seeds.seedTransaction({ group });
 
     expect(await transactions.search(group.id, { sourceId: source.id })).toEqual([matching]);
   });
 
   it("paginates results", async () => {
-    const group = await seedGroup();
-    const earliest = await seedTransaction({ group, date: "2026-01-01" });
-    const middle = await seedTransaction({ group, date: "2026-02-01" });
-    const latest = await seedTransaction({ group, date: "2026-03-01" });
+    const group = await seeds.seedGroup();
+    const earliest = await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-01-01"),
+    });
+    const middle = await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-02-01"),
+    });
+    const latest = await seeds.seedTransaction({
+      group,
+      date: Temporal.PlainDate.from("2026-03-01"),
+    });
 
     expect(await transactions.search(group.id, { page: 0, limit: 2 })).toEqual([latest, middle]);
     expect(await transactions.search(group.id, { page: 1, limit: 2 })).toEqual([earliest]);
@@ -139,44 +180,54 @@ describe("TransactionDrizzleRepository.search", () => {
 
 describe("TransactionDrizzleRepository.create", () => {
   it("adds transaction to db and returns same transaction", async () => {
-    const group = await seedGroup();
-    const source = await seedSource({ group });
-    const category = await seedCategory({ group });
+    const group = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group });
+    const category = await seeds.seedCategory({ group });
+    const budget = await seeds.seedBudget({ group });
+    const batch = await seeds.seedBatch({ group });
 
     const returned = await unwrap(
       transactions.create(group.id, {
-        date: "2026-01-05",
+        date: Temporal.PlainDate.from("2026-01-05"),
         amount: 4200,
         summary: "Paycheck",
         categoryId: category.id,
         sourceId: source.id,
+        budgetId: budget.id,
+        batchId: batch.id,
       }),
     );
 
     expect(returned.id).greaterThan(0);
     expect(returned).toEqual({
       id: returned.id,
-      date: "2026-01-05",
+      date: Temporal.PlainDate.from("2026-01-05"),
       amount: 4200,
       summary: "Paycheck",
       categoryId: category.id,
       sourceId: source.id,
+      budgetId: budget.id,
+      batchId: batch.id,
     });
 
     expect(await transactions.byId(group.id, returned.id)).toEqual(returned);
   });
 
   it("defaults summary to null when omitted", async () => {
-    const group = await seedGroup();
-    const source = await seedSource({ group });
-    const category = await seedCategory({ group });
+    const group = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group });
+    const category = await seeds.seedCategory({ group });
+    const budget = await seeds.seedBudget({ group });
+    const batch = await seeds.seedBatch({ group });
 
     const returned = await unwrap(
       transactions.create(group.id, {
-        date: "2026-01-05",
+        date: Temporal.PlainDate.from("2026-01-05"),
         amount: 4200,
         categoryId: category.id,
         sourceId: source.id,
+        budgetId: budget.id,
+        batchId: batch.id,
       }),
     );
 
@@ -184,32 +235,99 @@ describe("TransactionDrizzleRepository.create", () => {
   });
 
   it("returns err when source is not within request group", async () => {
-    const group = await seedGroup();
-    const otherGroup = await seedGroup();
-    const source = await seedSource({ group: otherGroup });
-    const category = await seedCategory({ group });
+    const group = await seeds.seedGroup();
+    const otherGroup = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group: otherGroup });
+    const category = await seeds.seedCategory({ group });
+    const budget = await seeds.seedBudget({ group });
+    const batch = await seeds.seedBatch({ group });
 
     const result = await transactions.create(group.id, {
-      date: "2026-01-05",
+      date: Temporal.PlainDate.from("2026-01-05"),
       amount: 4200,
       categoryId: category.id,
       sourceId: source.id,
+      budgetId: budget.id,
+      batchId: batch.id,
     });
 
     expect(result.isErr).toBe(true);
   });
 
   it("returns err when category is not within request group", async () => {
-    const group = await seedGroup();
-    const source = await seedSource({ group });
-    const otherGroup = await seedGroup();
-    const category = await seedCategory({ group: otherGroup });
+    const group = await seeds.seedGroup();
+    const otherGroup = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group });
+    const category = await seeds.seedCategory({ group: otherGroup });
+    const budget = await seeds.seedBudget({ group });
+    const batch = await seeds.seedBatch({ group });
 
     const result = await transactions.create(group.id, {
-      date: "2026-01-05",
+      date: Temporal.PlainDate.from("2026-01-05"),
       amount: 4200,
       categoryId: category.id,
       sourceId: source.id,
+      budgetId: budget.id,
+      batchId: batch.id,
+    });
+
+    expect(result.isErr).toBe(true);
+  });
+
+  it("returns err when budget is not within request group", async () => {
+    const group = await seeds.seedGroup();
+    const otherGroup = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group });
+    const category = await seeds.seedCategory({ group });
+    const budget = await seeds.seedBudget({ group: otherGroup });
+    const batch = await seeds.seedBatch({ group });
+
+    const result = await transactions.create(group.id, {
+      date: Temporal.PlainDate.from("2026-01-05"),
+      amount: 4200,
+      categoryId: category.id,
+      sourceId: source.id,
+      budgetId: budget.id,
+      batchId: batch.id,
+    });
+
+    expect(result.isErr).toBe(true);
+  });
+
+  it("returns err when batch is not within request group", async () => {
+    const group = await seeds.seedGroup();
+    const otherGroup = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group });
+    const category = await seeds.seedCategory({ group });
+    const budget = await seeds.seedBudget({ group });
+    const batch = await seeds.seedBatch({ group: otherGroup });
+
+    const result = await transactions.create(group.id, {
+      date: Temporal.PlainDate.from("2026-01-05"),
+      amount: 4200,
+      categoryId: category.id,
+      sourceId: source.id,
+      budgetId: budget.id,
+      batchId: batch.id,
+    });
+
+    expect(result.isErr).toBe(true);
+  });
+
+  it("returns err when category is not within budget", async () => {
+    const group = await seeds.seedGroup();
+    const source = await seeds.seedSource({ group });
+    const category = await seeds.seedCategory({ group });
+    const budget = await seeds.seedBudget({ group });
+    const batch = await seeds.seedBatch({ group });
+
+    const result = await transactions.create(group.id, {
+      date: Temporal.PlainDate.from("2026-01-05"),
+      amount: 4200,
+      categoryId: category.id,
+      sourceId: source.id,
+      budgetId: budget.id,
+      batchId: batch.id,
     });
 
     expect(result.isErr).toBe(true);

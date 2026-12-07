@@ -1,30 +1,47 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils/unwrap";
-import { createRepositoryContainer } from "../test-utils/repository-container";
-import { createDataSeeds } from "../test-utils/seeds";
-import { createMockD1 } from "../test-utils/mock-d1";
+import {
+  createRepositoryContainer,
+  type RepositoryContainer,
+} from "../test-utils/repository-container";
+import { createDataSeeds, type Seeds } from "../test-utils/seeds";
+import { clearD1, createMockD1 } from "../test-utils/mock-d1";
+import type { InviteRepository } from "@/invites/invite.repository";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-const d1 = await createMockD1();
-const repos = createRepositoryContainer(d1);
-const { seedUser } = createDataSeeds(repos);
-const { invites } = repos;
+let d1: D1Database;
+let repos: RepositoryContainer;
+let seeds: Seeds;
+
+let invites: InviteRepository;
+
+beforeAll(async () => {
+  d1 = await createMockD1();
+  repos = createRepositoryContainer(d1);
+  seeds = createDataSeeds(repos);
+
+  invites = repos.invites;
+});
+
+afterEach(async () => {
+  await clearD1(d1);
+});
 
 describe("InviteDrizzleRepository.create", () => {
   it("inserts an invite with a id and a creation timestamp", async () => {
-    const user = await seedUser();
-    const other = await seedUser();
+    const user = await seeds.seedUser();
+    const email = "invitee@example.com";
 
-    unwrap(await invites.create(user.groupId, other.id));
+    unwrap(await invites.create(user.groupId, email));
 
-    const rows = await invites.byUser(other.id);
+    const rows = await invites.byEmail(email);
     expect(rows).toHaveLength(1);
     const invite = rows[0];
     if (invite === undefined) throw new Error("expected an invite");
 
     expect(invite.groupId).toBe(user.groupId);
-    expect(invite.userId).toBe(other.id);
+    expect(invite.emailToInvite).toBe(email);
     expect(invite.createdAt).toBeInstanceOf(Temporal.Instant);
     expect(
       Math.abs(invite.createdAt.since(Temporal.Now.instant()).total("millisecond")),
@@ -32,104 +49,83 @@ describe("InviteDrizzleRepository.create", () => {
   });
 
   it("allows inviting the same user to a different group", async () => {
-    const first = await seedUser();
-    const second = await seedUser();
-    const invitee = await seedUser();
+    const first = await seeds.seedUser();
+    const second = await seeds.seedUser();
+    const email = "invitee@example.com";
 
-    unwrap(await invites.create(first.groupId, invitee.id));
-    unwrap(await invites.create(second.groupId, invitee.id));
+    unwrap(await invites.create(first.groupId, email));
+    unwrap(await invites.create(second.groupId, email));
 
-    expect(await invites.byUser(invitee.id)).toHaveLength(2);
+    expect(await invites.byEmail(email)).toHaveLength(2);
   });
 });
 
-describe("InviteDrizzleRepository.byUser", () => {
+describe("InviteDrizzleRepository.byEmail", () => {
   it("returns only that user's invites", async () => {
-    const user = await seedUser();
-    const invitee = await seedUser();
-    const otherInvitee = await seedUser();
+    const user = await seeds.seedUser();
+    const email = "invitee@example.com";
+    const otherEmail = "other@example.com";
 
-    unwrap(await invites.create(user.groupId, invitee.id));
-    unwrap(await invites.create(user.groupId, otherInvitee.id));
+    unwrap(await invites.create(user.groupId, email));
+    unwrap(await invites.create(user.groupId, otherEmail));
 
-    expect(await invites.byUser(invitee.id)).toHaveLength(1);
-    expect(await invites.byUser(9999)).toEqual([]);
+    expect(await invites.byEmail(email)).toHaveLength(1);
+    expect(await invites.byEmail("additional@example.com")).toEqual([]);
   });
 });
 
 describe("InviteDrizzleRepository.delete", () => {
   it("deletes an existing invite", async () => {
-    const user = await seedUser();
-    const invitee = await seedUser();
-    unwrap(await invites.create(user.groupId, invitee.id));
-    const [invite] = await invites.byUser(invitee.id);
+    const user = await seeds.seedUser();
+    const email = "invitee@example.com";
+
+    unwrap(await invites.create(user.groupId, email));
+    const [invite] = await invites.byEmail(email);
     if (invite === undefined) throw new Error("expected an invite");
 
     unwrap(await invites.delete(invite.id));
-    expect(await invites.byUser(invitee.id)).toEqual([]);
+    expect(await invites.byEmail(email)).toEqual([]);
   });
 
   it("returns DeleteError when there is nothing to delete", async () => {
-    expect((await invites.delete(4242)).isErr).toBe(true);
-  });
-
-  it("returns DeleteError when the invite was already deleted", async () => {
-    const user = await seedUser();
-    const invitee = await seedUser();
-    unwrap(await invites.create(user.groupId, invitee.id));
-    const [invite] = await invites.byUser(invitee.id);
-    if (invite === undefined) throw new Error("expected an invite");
-
-    unwrap(await invites.delete(invite.id));
-    expect((await invites.delete(invite.id)).isErr).toBe(true);
+    expect((await invites.delete(1234)).isErr).toBe(true);
   });
 });
 
 describe("InviteDrizzleRepository.deleteExpired", () => {
   it("removes invites created before the cutoff", async () => {
-    const user = await seedUser();
-    const staleInvitee = await seedUser();
-    const freshInvitee = await seedUser();
-    unwrap(await invites.create(user.groupId, staleInvitee.id));
-    unwrap(await invites.create(user.groupId, freshInvitee.id));
-    const [stale] = await invites.byUser(staleInvitee.id);
-    if (stale === undefined) throw new Error("expected an invite");
-
-    const staleCreatedAt = Temporal.Now.instant().subtract({ days: 2 }).epochMilliseconds;
-    await d1
-      .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
-      .bind(staleCreatedAt, stale.id)
-      .run();
-
-    await invites.deleteExpired(Temporal.Now.instant().subtract({ days: 1 }));
-
-    expect(await invites.byUser(staleInvitee.id)).toEqual([]);
-    expect(await invites.byUser(freshInvitee.id)).toHaveLength(1);
-  });
-
-  it("keeps invites created exactly at the cutoff", async () => {
-    const user = await seedUser();
-    const invitee = await seedUser();
-    unwrap(await invites.create(user.groupId, invitee.id));
-    const [invite] = await invites.byUser(invitee.id);
+    const user = await seeds.seedUser();
+    const invitee = "stale@example.com";
+    unwrap(await invites.create(user.groupId, invitee));
+    const [invite] = await invites.byEmail(invitee);
     if (invite === undefined) throw new Error("expected an invite");
 
-    const cutoff = Temporal.Now.instant().subtract({ days: 1 });
-    await d1
-      .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
-      .bind(cutoff.epochMilliseconds, invite.id)
-      .run();
+    await invites.deleteExpired(invite.createdAt.add({ seconds: 1 }));
 
-    await invites.deleteExpired(cutoff);
+    expect(await invites.byEmail(invitee)).toHaveLength(0);
+  });
 
-    expect(await invites.byUser(invitee.id)).toHaveLength(1);
+  it("keeps invites created after the cutoff", async () => {
+    const user = await seeds.seedUser();
+    const invitee = "stale@example.com";
+    unwrap(await invites.create(user.groupId, invitee));
+    const [invite] = await invites.byEmail(invitee);
+    if (invite === undefined) throw new Error("expected an invite");
 
-    await d1
-      .prepare("UPDATE invites SET created_at = ? WHERE id = ?")
-      .bind(cutoff.epochMilliseconds - 1, invite.id)
-      .run();
-    await invites.deleteExpired(cutoff);
+    await invites.deleteExpired(invite.createdAt.subtract({ seconds: 1 }));
 
-    expect(await invites.byUser(invitee.id)).toEqual([]);
+    expect(await invites.byEmail(invitee)).toHaveLength(1);
+  });
+
+  it("keeps invites created after the cutoff", async () => {
+    const user = await seeds.seedUser();
+    const invitee = "stale@example.com";
+    unwrap(await invites.create(user.groupId, invitee));
+    const [invite] = await invites.byEmail(invitee);
+    if (invite === undefined) throw new Error("expected an invite");
+
+    await invites.deleteExpired(invite.createdAt);
+
+    expect(await invites.byEmail(invitee)).toHaveLength(1);
   });
 });

@@ -1,64 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { createFakeRepositoryContainer } from "../test-utils/repository-container";
+import { createMockRepositoryContainer } from "../test-utils/repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
-import { CurrentUser } from "@/identity/current-user";
 import { FileFormatService } from "@/file-formats/file-format.service";
 import type { WriteFileFormatRequest } from "@finapp/schema";
 
-const repos = createFakeRepositoryContainer();
-const { seedGroup, seedUser, seedFileFormat, seedSource } = createDataSeeds(repos);
+const repos = createMockRepositoryContainer();
+const { seedGroup, seedUser, seedFileFormat } = createDataSeeds(repos);
 
 async function setup() {
   const group = await seedGroup();
   const user = await seedUser({ group });
-  const currentUser = new CurrentUser(() => ({ user }));
+  const currentUser = user;
   return {
     group,
     user,
-    service: new FileFormatService(repos.fileFormats, repos.sources, currentUser),
+    service: new FileFormatService(repos.fileFormats, currentUser),
   };
 }
-
-describe("FileFormatService.get", () => {
-  it("returns fileFormat with specified id", async () => {
-    const data = {
-      name: "Test File Format",
-      positiveIsSpending: true,
-      rowPattern: "123",
-      skipRows: 2,
-      summaryIndex: 1,
-      dateIndex: 2,
-      amountIndex: 3,
-      dateFormat: "yyyymmdd",
-    };
-
-    const { group, service } = await setup();
-    const fileFormat = await seedFileFormat({ group, ...data });
-
-    expect(await service.get(fileFormat.id)).toEqual({
-      id: fileFormat.id,
-      canDelete: true,
-      ...data,
-    });
-  });
-
-  it("sets canDelete to false when source uses active file format", async () => {
-    const { group, user, service } = await setup();
-    const fileFormat = await seedFileFormat({ group });
-    await seedSource({ user, fileFormat });
-
-    expect((await service.get(fileFormat.id))?.canDelete).toBe(false);
-  });
-
-  it("sets canDelete to false when source uses active file format", async () => {
-    const { group, user, service } = await setup();
-    const fileFormat = await seedFileFormat({ group });
-    await seedSource({ user, fileFormat, archived: true });
-
-    expect((await service.get(fileFormat.id))?.canDelete).toBe(true);
-  });
-});
 
 describe("FileFormatService.all", () => {
   it("returns all file formats for given groupId", async () => {

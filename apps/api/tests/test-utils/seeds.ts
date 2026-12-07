@@ -40,7 +40,7 @@ export function createDataSeeds(repos: RepositoryContainer) {
     seedInvite: async (data: { group?: Group; user?: User } = {}) => {
       data.group ??= await seeds.seedGroup();
       data.user ??= await seeds.seedUser();
-      unwrap(await repos.invites.create(data.group.id, data.user.id));
+      unwrap(await repos.invites.create(data.group.id, data.user.email));
     },
     seedFileFormat: async (data: { group?: Group } & Partial<WriteFileFormatRequest> = {}) => {
       data.group ??= await seeds.seedGroup();
@@ -127,12 +127,14 @@ export function createDataSeeds(repos: RepositoryContainer) {
       data.group ??= await seeds.seedGroup();
       data.startDate ??= Temporal.PlainDate.from("2026-01-01");
       data.endDate ??= data.startDate.add({ years: 1 });
+      data.categoryIds ??= [];
 
       return unwrap(
         await repos.budgets.create(data.group.id, {
           name: data.name ?? `budget-${(counter++).toString()}`,
           startDate: data.startDate,
           endDate: data.endDate,
+          categoryIds: data.categoryIds,
         }),
       );
     },
@@ -149,8 +151,11 @@ export function createDataSeeds(repos: RepositoryContainer) {
     ) => {
       data.group ??= await seeds.seedGroup();
       data.batch ??= await seeds.seedBatch(data);
-      data.budget ??= await seeds.seedBudget(data);
       data.category ??= await seeds.seedCategory(data);
+      data.budget ??= await seeds.seedBudget({
+        group: data.group,
+        categoryIds: [data.category.id],
+      });
       data.source ??= await seeds.seedSource(data);
 
       return unwrap(

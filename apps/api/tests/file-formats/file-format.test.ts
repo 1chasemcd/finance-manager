@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createWorker } from "../test-utils/app-harness";
+import { createAppHarness } from "../test-utils/app-harness";
 import { unwrapResponse } from "../test-utils/unwrap";
 import type { Source } from "@/sources/source.types";
-import type { FileFormatDetail, FileFormat } from "@/file-formats/file-format.types";
+import type { FileFormat } from "@/file-formats/file-format.types";
 
-const { app, login } = createWorker();
+const { app, register } = createAppHarness();
 
 const user = { email: "test.user@example.com", name: "Test User" };
 
 describe("/api/fileformat", () => {
   it("enables crud operations on file format", async () => {
-    const token = await login(user);
+    const token = await register(user);
     const authedApp = app.auth(token);
 
     expect(await unwrapResponse<FileFormat[]>(authedApp.get("/api/fileformat"))).toEqual([]);
@@ -66,9 +66,7 @@ describe("/api/fileformat", () => {
       dateFormat: "mmddyyyy",
     });
 
-    const updated = await unwrapResponse<FileFormatDetail>(
-      authedApp.get(`/api/fileformat/${added.id.toString()}`),
-    );
+    const [updated] = await unwrapResponse<FileFormat[]>(authedApp.get(`/api/fileformat`));
     expect(updated).toEqual({
       id: added.id,
       name: "Name Updated",
@@ -79,7 +77,6 @@ describe("/api/fileformat", () => {
       dateIndex: 1,
       amountIndex: 2,
       dateFormat: "mmddyyyy",
-      canDelete: true,
     });
 
     expect((await authedApp.delete(`/api/fileformat/${added.id.toString()}`)).status).toBe(204);

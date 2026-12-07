@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { createWorker } from "../test-utils/app-harness";
+import { createAppHarness } from "../test-utils/app-harness";
 import { unwrapResponse } from "../test-utils/unwrap";
 import type { Source } from "@/sources/source.types";
 import type { User } from "@/users/user.types";
 
-const { app, login } = createWorker();
+const { app, register } = createAppHarness();
 
 const alice = { email: "alice@example.com", name: "Alice Smith" };
 
 describe("/api/source", () => {
   it("enables crud operations on source", async () => {
-    const aliceToken = await login(alice);
+    const aliceToken = await register(alice);
     const aliceApp = app.auth(aliceToken);
 
     const ownerId = (await unwrapResponse<User[]>(aliceApp.get("/api/user")))[0]?.id;
@@ -20,7 +20,6 @@ describe("/api/source", () => {
     const added = await unwrapResponse<Source>(
       aliceApp.post("/api/source", {
         name: "Test",
-        description: "Test Description",
         ownerId,
       }),
     );
@@ -28,7 +27,6 @@ describe("/api/source", () => {
     expect(added).toEqual({
       id: added.id,
       name: "Test",
-      description: "Test Description",
       archived: false,
       ownerId,
       fileFormatId: null,
@@ -38,7 +36,6 @@ describe("/api/source", () => {
 
     const updateResponse = await aliceApp.put(`/api/source/${added.id.toString()}`, {
       name: "Name Updated",
-      description: "Description Updated",
       archived: true,
       ownerId,
       fileFormatId: null,
@@ -48,7 +45,6 @@ describe("/api/source", () => {
     expect(await updateResponse.json<Source>()).toEqual({
       id: added.id,
       name: "Name Updated",
-      description: "Description Updated",
       archived: true,
       ownerId,
       fileFormatId: null,
@@ -58,9 +54,7 @@ describe("/api/source", () => {
     expect(updated).toEqual({
       id: added.id,
       name: "Name Updated",
-      description: "Description Updated",
       archived: true,
-      canDelete: true,
       ownerId,
       fileFormatId: null,
     });
