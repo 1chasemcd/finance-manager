@@ -78,16 +78,16 @@ class AppContainer<
     key: K,
     value: Reservation<S> | ((context: ServiceContext<Bindings, Services<Added>>) => S),
   ) {
+    if (key in this.#services && !this.#reservedKeys.has(key))
+      throw Error(`Key '${key}' is already registered`);
+    this.#reservedKeys.delete(key);
+
     if (isReservation(value)) {
       this.#reservedKeys.add(key);
       this.#services[key] = () => undefined;
       return this as Container<Bindings, Added & Record<K, S>, Omit<Reserved, K>>;
     }
     const service = value;
-
-    if (key in this.#services && !this.#reservedKeys.has(key))
-      throw Error(`Key '${key}' is already registered`);
-    this.#reservedKeys.delete(key);
 
     this.#services[key] = () => {
       const contextStore = this.#getContextStore();

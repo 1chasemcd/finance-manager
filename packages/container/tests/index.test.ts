@@ -84,6 +84,12 @@ describe("createContainer", () => {
     expect(() => container.add("a", () => "b")).toThrow("Key 'a' is already registered");
   });
 
+  it("throws on reserve after add", () => {
+    const container = createContainer();
+    container.add("a", () => "a");
+    expect(() => container.add("a", reserve<string>())).toThrow("Key 'a' is already registered");
+  });
+
   it("throws when circular dependency is detected", () => {
     const container = createContainer()
       .add("a", ({ s }) => "a" + (s as { c: () => string }).c())
