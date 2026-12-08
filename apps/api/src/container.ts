@@ -1,4 +1,4 @@
-import { createContainer, type ServicesType } from "@finapp/container";
+import { createContainer, reserve, type ServicesType } from "@finapp/container";
 import { createLogger } from "./core/logger";
 import { createDb } from "./db/client";
 import { createCurrentUserStore } from "./identity/current-user";
@@ -25,11 +25,11 @@ import { BudgetCategoryDrizzleRepository } from "./budgets/budget-category.repos
 
 export type Services = ServicesType<typeof container>;
 export const container = createContainer<WorkerBindings>()
-  .reserve<"identityService", IdentityService>("identityService")
+  .add("identityService", reserve<IdentityService>())
 
   .add("time", () => Temporal.Now.instant)
-  .add("logger", ({ c }) => createLogger(c.LOG_LEVEL))
-  .add("db", ({ c }) => createDb(c.D1))
+  .add("logger", ({ b }) => createLogger(b.LOG_LEVEL))
+  .add("db", ({ b }) => createDb(b.D1))
   .add("currentUserStore", () => createCurrentUserStore())
   .add("user", ({ s }) => s.currentUserStore().require())
 
