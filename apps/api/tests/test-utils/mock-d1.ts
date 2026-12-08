@@ -8,7 +8,7 @@ interface D1Migration {
 }
 
 let migrations: D1Migration[] | undefined;
-let tables: string[] | undefined;
+const tablesByDatabase = new WeakMap<D1Database, string[]>();
 
 export async function createMockD1(): Promise<D1Database> {
   const miniflare = new Miniflare({
@@ -53,10 +53,12 @@ async function applyMigrations(d1: D1Database, migrations: D1Migration[]) {
 }
 
 export async function clearD1(d1: D1Database) {
-  tables ??= (
-    await d1
-      .prepare(
-        `
+  let tables = tablesByDatabase.get(d1);
+  if (tables === undefined) {
+    tables = (
+      await d1
+        .prepare(
+          `
       SELECT name
       FROM sqlite_master
       WHERE type = 'table'
@@ -64,9 +66,11 @@ export async function clearD1(d1: D1Database) {
         AND name NOT LIKE '_cf_%'
 
     `,
-      )
-      .all<{ name: string }>()
-  ).results.map((r) => r.name);
+        )
+        .all<{ name: string }>()
+    ).results.map((r) => r.name);
+    tablesByDatabase.set(d1, tables);
+  }
 
   const foreignKeyStmt = d1.prepare("PRAGMA defer_foreign_keys = ON;");
   const stmts = [];
