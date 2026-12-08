@@ -1,6 +1,11 @@
+import { readdir, readFile } from "node:fs/promises";
 import path from "path";
-import { readD1Migrations, type D1Migration } from "@cloudflare/vitest-plugin";
 import { Miniflare } from "miniflare";
+
+interface D1Migration {
+  name: string;
+  queries: string[];
+}
 
 let migrations: D1Migration[] | undefined;
 let tables: string[] | undefined;
@@ -20,10 +25,24 @@ export async function createMockD1(): Promise<D1Database> {
   return d1;
 }
 
-function loadMigrations() {
+async function loadMigrations(): Promise<D1Migration[]> {
   const migrationsDir = path.join(__PACKAGE_ROOT__, "drizzle");
-  const migrationsPattern = `${migrationsDir}/*/migration.sql`;
-  return readD1Migrations({ migrationsDir, migrationsPattern });
+  const directories = (await readdir(migrationsDir, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+
+  return Promise.all(
+    directories.map(async (name) => {
+      const sql = await readFile(path.join(migrationsDir, name, "migration.sql"), "utf8");
+      const queries = sql
+        .split("--> statement-breakpoint")
+        .map((query) => query.trim())
+        .filter((query) => query.length > 0);
+
+      return { name, queries };
+    }),
+  );
 }
 
 async function applyMigrations(d1: D1Database, migrations: D1Migration[]) {

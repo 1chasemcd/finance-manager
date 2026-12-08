@@ -1,19 +1,13 @@
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
+import path from "path";
 import { createMockCloudflareAccess, type MockCloudflareAccess } from "./mock-cloudflare-access";
 import { createMockFetch } from "./mock-fetch";
-import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-import { createTestHarness } from "wrangler";
-import path from "path";
 import { clearD1, createMockD1 } from "./mock-d1";
 import { createMockJwtIssuer, type MockJwtIssuer } from "./mock-jwt-issuer";
-import index from "@/index";
 
 const TEAM_DOMAIN = "https://mcdnld.cloudflareaccess.com";
 const POLICY_AUD = "policy-aud-123";
 const BASE_URL = "http://finap.mcdnld.cc";
-
-interface Server {
-  fetch: typeof fetch;
-}
 
 interface Fetcher {
   get: (path: string) => Promise<Response>;
@@ -24,7 +18,7 @@ interface Fetcher {
 
 class AppFetcher implements Fetcher {
   constructor(
-    private readonly server: Server,
+    private readonly fetchHandler: typeof fetch,
     private readonly token?: string,
   ) {}
 
@@ -32,14 +26,14 @@ class AppFetcher implements Fetcher {
   post = (path: string, body: unknown) => this.fetch(path, "POST", body);
   put = (path: string, body: unknown) => this.fetch(path, "PUT", body);
   delete = (path: string) => this.fetch(path, "DELETE");
-  auth = (token: string): Fetcher => new AppFetcher(this.server, token);
+  auth = (token: string): Fetcher => new AppFetcher(this.fetchHandler, token);
 
   private fetch(path: string, method: string, body?: unknown): Promise<Response> {
     const headers: [string, string][] = [];
     if (this.token !== undefined) headers.push(["Cf-Access-Jwt-Assertion", this.token]);
     if (body !== undefined) headers.push(["Content-Type", "application/json"]);
 
-    return this.server.fetch(`${BASE_URL}${path}`, {
+    return this.fetchHandler(`${BASE_URL}${path}`, {
       method,
       headers,
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -89,26 +83,34 @@ function createIdentityRegistry() {
 }
 
 function createWorkerHarness(): AppHarness {
-  const server = createTestHarness({
-    workers: [
-      {
-        configPath: path.join(__PACKAGE_ROOT__, "wrangler.jsonc"),
-        env: "prod",
-        vars: {
-          TEAM_DOMAIN,
-          POLICY_AUD,
-        },
-      },
-    ],
-  });
-
-  const app = new AppFetcher(server as unknown as Server);
-  const { register } = createIdentityRegistry();
+  let server: {
+    fetch: typeof fetch;
+    close: () => Promise<void>;
+  };
   let env: WorkerBindings;
 
+  const app = new AppFetcher((...data) => server.fetch(...data));
+  const { register } = createIdentityRegistry();
+
   beforeAll(async () => {
-    await server.listen();
-    const worker = server.getWorker<WorkerBindings>();
+    const { createTestHarness } = await import("wrangler");
+    const testHarness = createTestHarness({
+      workers: [
+        {
+          configPath: path.join(__PACKAGE_ROOT__, "wrangler.jsonc"),
+          env: "prod",
+          vars: {
+            TEAM_DOMAIN,
+            POLICY_AUD,
+          },
+        },
+      ],
+    });
+
+    server = testHarness as unknown as typeof server;
+
+    await testHarness.listen();
+    const worker = testHarness.getWorker<WorkerBindings>();
     await worker.applyD1Migrations("D1");
     env = await worker.getEnv();
   });
@@ -129,23 +131,21 @@ function createWorkerHarness(): AppHarness {
 
 function createNodeHarness(): AppHarness {
   let D1: D1Database;
+  let fetchHandler: typeof fetch;
 
-  const server: Server = {
-    fetch: async (input, init) => {
-      return index.fetch(new Request(input, init), {
+  const app = new AppFetcher((...data) => fetchHandler(...data));
+  const { register } = createIdentityRegistry();
+
+  beforeAll(async () => {
+    D1 = await createMockD1();
+    const nodeApp = (await import("@/index")).default;
+    fetchHandler = async (...data) =>
+      nodeApp.fetch(new Request(...data), {
         D1,
         LOG_LEVEL: "debug",
         POLICY_AUD,
         TEAM_DOMAIN,
       });
-    },
-  };
-
-  const app = new AppFetcher(server);
-  const { register } = createIdentityRegistry();
-
-  beforeAll(async () => {
-    D1 = await createMockD1();
   });
 
   afterEach(async () => {

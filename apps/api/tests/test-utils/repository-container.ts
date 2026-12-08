@@ -6,24 +6,10 @@ import { FileFormatDrizzleRepository } from "@/file-formats/file-format.drizzle-
 import { TransactionDrizzleRepository } from "@/transactions/transaction.drizzle-repository";
 import { UserDrizzleRepository } from "@/users/user.drizzle-repository";
 import { GroupDrizzleRepository } from "@/groups/group.drizzle-repository";
-import { beforeEach } from "vitest";
 import type { UserRepository } from "@/users/user.repository";
 import type { GroupRepository } from "@/groups/group.repository";
 import type { InviteRepository } from "@/invites/invite.repository";
 import { InviteDrizzleRepository } from "@/invites/invite.drizzle-repository";
-import {
-  createMockCategoryRepository,
-  createMockCategoryRuleRepository,
-  createMockFileFormatRepository,
-  createMockSourceRepository,
-  createMockInviteRepository,
-  createMockGroupRepository,
-  createMockTransactionRepository,
-  createMockUserRepository,
-  createMockBatchRepository,
-  createMockBudgetRepository,
-  createMockBudgetCategoryRepository,
-} from "./mock-repositories";
 import type { FileFormatRepository } from "@/file-formats/file-format.repository";
 import type { SourceRepository } from "@/sources/source.repository";
 import type { CategoryRepository } from "@/categories/category.repository";
@@ -68,26 +54,4 @@ export function createRepositoryContainer(d1: D1Database): RepositoryContainer {
     transactions: new TransactionDrizzleRepository(db),
     users: new UserDrizzleRepository(db),
   };
-}
-
-export function createMockRepositoryContainer(): RepositoryContainer {
-  const repositories: RepositoryContainer & Record<string, { records: unknown[] }> = {
-    batches: createMockBatchRepository(),
-    budgets: createMockBudgetRepository(),
-    budgetCategories: createMockBudgetCategoryRepository(),
-    categories: createMockCategoryRepository(),
-    categoryRules: createMockCategoryRuleRepository(),
-    groups: createMockGroupRepository(),
-    invites: createMockInviteRepository(),
-    fileFormats: createMockFileFormatRepository(),
-    sources: createMockSourceRepository(),
-    transactions: createMockTransactionRepository(),
-    users: createMockUserRepository(),
-  };
-
-  beforeEach(() => {
-    Object.values(repositories).forEach((x) => (x.records.length = 0));
-  });
-
-  return repositories;
 }

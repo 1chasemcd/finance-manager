@@ -26,7 +26,6 @@
     "jose": "^6.3.0"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "^1.10.3",
     "@types/node": "^26.6.11",
     "drizzle-kit": "1.0.0-rc.4",
     "miniflare": "^4.20260730.0",
