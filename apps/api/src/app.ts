@@ -1,12 +1,12 @@
 import router from "@/core/router";
-import { createAccountRoutes } from "@/accounts/account.routes";
+import { accountRoutes } from "@/accounts/account.routes";
 import { errorHandler } from "./middleware/error-handler";
-import { createSourceRoutes } from "./sources/source.routes";
-import { createUserRoutes } from "./users/user.routes";
-import { createFileFormatRoutes } from "./file-formats/file-format.routes";
-import { createCategoryRoutes } from "./categories/category.routes";
-import { createCategoryRuleRoutes } from "./category-rules/category-rule.routes";
-import { createTransactionRoutes } from "./transactions/transaction.routes";
+import { sourceRoutes } from "./sources/source.routes";
+import { userRoutes } from "./users/user.routes";
+import { fileFormatRoutes } from "./file-formats/file-format.routes";
+import { categoryRoutes } from "./categories/category.routes";
+import { categoryRuleRoutes } from "./category-rules/category-rule.routes";
+import { transactionRoutes } from "./transactions/transaction.routes";
 import { authMiddleware } from "./middleware/auth";
 import { containerMiddleware } from "./middleware/container";
 
@@ -17,11 +17,11 @@ export function createApp() {
     .basePath("/api")
     .get("/health", (c) => c.json({ status: "ok" }, 200))
     .use(authMiddleware)
-    .route("/account", createAccountRoutes())
-    .route("/category", createCategoryRoutes())
-    .route("/categoryrule", createCategoryRuleRoutes())
-    .route("/fileformat", createFileFormatRoutes())
-    .route("/source", createSourceRoutes())
-    .route("/transaction", createTransactionRoutes())
-    .route("/user", createUserRoutes());
+    .route("/account", accountRoutes)
+    .route("/category", categoryRoutes)
+    .route("/categoryrule", categoryRuleRoutes)
+    .route("/fileformat", fileFormatRoutes)
+    .route("/source", sourceRoutes)
+    .route("/transaction", transactionRoutes)
+    .route("/user", userRoutes);
 }

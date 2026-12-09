@@ -1,12 +1,10 @@
 import router from "@/core/router";
 import type { User } from "./user.types";
 
-export function createUserRoutes() {
-  return router().get("/", async (c) => {
-    const info = await c.var.userService().all();
-    return c.json(info.map(mapUser), 200);
-  });
-}
+export const userRoutes = router().get("/", async (c) => {
+  const info = await c.var.userService().all();
+  return c.json(info.map(mapUser), 200);
+});
 
 function mapUser(user: User) {
   const { groupId, subject, ...rest } = user;
