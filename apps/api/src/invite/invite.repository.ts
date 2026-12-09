@@ -3,7 +3,7 @@ import type { Invite } from "./invite.types";
 import type { Db } from "@/db/client";
 import { invites } from "@/db/schema";
 import { and, eq, lt } from "drizzle-orm";
-import type { User } from "@/users/user.types";
+import type { User } from "@/user/user.types";
 
 export interface InviteRepository {
   byCurrentUser(): Promise<Invite[]>;

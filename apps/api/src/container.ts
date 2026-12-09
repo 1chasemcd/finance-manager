@@ -3,27 +3,27 @@ import { createLogger } from "./core/logger";
 import { createDb } from "./db/client";
 import { createCurrentUserService } from "./identity/current-user.service";
 import type { IdentityService } from "./identity/identity.service";
-import { UserService } from "./users/user.service";
+import { UserService } from "./user/user.service";
 import { AccountService } from "./account/account.service";
-import { InviteService } from "./invites/invite.service";
-import { CategoryService } from "./categories/category.service";
-import { CategoryRuleService } from "./category-rules/category-rule.service";
-import { FileFormatService } from "./file-formats/file-format.service";
-import { SourceService } from "./sources/source.service";
-import { TransactionService } from "./transactions/transaction.service";
-import { BudgetCategoryDrizzleRepository } from "./budgets/budget-category.repository";
-import { BatchDrizzleRepository } from "./batches/batch.repository";
-import { BudgetDrizzleRepository } from "./budgets/budget.repository";
-import { CategoryDrizzleRepository } from "./categories/category.repository";
-import { CategoryRuleDrizzleRepository } from "./category-rules/category-rule.repository";
-import { FileFormatDrizzleRepository } from "./file-formats/file-format.repository";
-import { InviteDrizzleRepository } from "./invites/invite.repository";
-import { SourceDrizzleRepository } from "./sources/source.repository";
-import { TransactionDrizzleRepository } from "./transactions/transaction.repository";
-import { UserDrizzleRepository } from "./users/user.repository";
+import { InviteService } from "./invite/invite.service";
+import { CategoryService } from "./category/category.service";
+import { CategoryPatternService } from "./categorization/category-pattern.service";
+import { FileFormatService } from "./file-format/file-format.service";
+import { SourceService } from "./source/source.service";
+import { TransactionService } from "./transaction/transaction.service";
+import { BudgetCategoryDrizzleRepository } from "./budget/budget-category.repository";
+import { BatchDrizzleRepository } from "./batch/batch.repository";
+import { BudgetDrizzleRepository } from "./budget/budget.repository";
+import { CategoryDrizzleRepository } from "./category/category.repository";
+import { CategoryPatternDrizzleRepository } from "./categorization/category-pattern.repository";
+import { FileFormatDrizzleRepository } from "./file-format/file-format.repository";
+import { InviteDrizzleRepository } from "./invite/invite.repository";
+import { SourceDrizzleRepository } from "./source/source.repository";
+import { TransactionDrizzleRepository } from "./transaction/transaction.repository";
+import { UserDrizzleRepository } from "./user/user.repository";
 import type { GroupId } from "./core/group-id";
-import { GlobalUserDrizzleRepository } from "./users/global-user.repository";
-import { GlobalUserService } from "./users/global-user.service";
+import { GlobalUserDrizzleRepository } from "./user/global-user.repository";
+import { GlobalUserService } from "./user/global-user.service";
 
 export type Services = ServicesType<typeof container>;
 export const container = createContainer<WorkerBindings>()
@@ -40,7 +40,7 @@ export const container = createContainer<WorkerBindings>()
   .add("budgetRepo", ({ s }) => new BudgetDrizzleRepository(s.db(), s.groupId()))
   .add("budgetCategoryRepo", ({ s }) => new BudgetCategoryDrizzleRepository(s.db(), s.groupId()))
   .add("categoryRepo", ({ s }) => new CategoryDrizzleRepository(s.db(), s.groupId()))
-  .add("categoryRuleRepo", ({ s }) => new CategoryRuleDrizzleRepository(s.db(), s.groupId()))
+  .add("categoryPatternRepo", ({ s }) => new CategoryPatternDrizzleRepository(s.db(), s.groupId()))
   .add("fileFormatRepo", ({ s }) => new FileFormatDrizzleRepository(s.db(), s.groupId()))
   .add("globalUserRepo", ({ s }) => new GlobalUserDrizzleRepository(s.db()))
 
@@ -56,7 +56,7 @@ export const container = createContainer<WorkerBindings>()
       new AccountService(s.globalUserRepo(), s.userRepo(), s.inviteService(), s.currentUser()),
   )
   .add("categoryService", ({ s }) => new CategoryService(s.categoryRepo()))
-  .add("categoryRuleService", ({ s }) => new CategoryRuleService(s.categoryRuleRepo()))
+  .add("categoryPatternService", ({ s }) => new CategoryPatternService(s.categoryPatternRepo()))
   .add("fileFormatService", ({ s }) => new FileFormatService(s.fileFormatRepo()))
   .add("globalUserService", ({ s }) => new GlobalUserService(s.globalUserRepo()))
   .add("sourceService", ({ s }) => new SourceService(s.sourceRepo()))

@@ -1,16 +1,16 @@
 import router from "@/core/router";
 import { zValidator } from "@hono/zod-validator";
-import { writeCategoryRuleSchema, idSchema } from "@finapp/schema";
+import { writeCategoryPatternSchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 
-export const categoryRuleRoutes = router()
+export const categoryPatternRoutes = router()
   .get("/", async (c) => {
-    const all = await c.var.categoryRuleService().all();
+    const all = await c.var.categoryPatternService().all();
     return c.json(all, 200);
   })
-  .post("/", zValidator("json", writeCategoryRuleSchema), async (c) => {
-    const writeCategoryRuleRequest = c.req.valid("json");
-    const result = await c.var.categoryRuleService().create(writeCategoryRuleRequest);
+  .post("/", zValidator("json", writeCategoryPatternSchema), async (c) => {
+    const writeCategoryPatternRequest = c.req.valid("json");
+    const result = await c.var.categoryPatternService().create(writeCategoryPatternRequest);
     return match(result, {
       Ok: (x) => c.json(x, 201),
       Err: c.body(null, 409),
@@ -18,7 +18,7 @@ export const categoryRuleRoutes = router()
   })
   .delete("/:id", zValidator("param", idSchema), async (c) => {
     const { id } = c.req.valid("param");
-    const result = await c.var.categoryRuleService().delete(id);
+    const result = await c.var.categoryPatternService().delete(id);
     return match(result, {
       Ok: c.body(null, 204),
       NotFound: c.body(null, 404),

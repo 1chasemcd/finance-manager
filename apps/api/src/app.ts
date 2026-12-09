@@ -1,12 +1,12 @@
 import router from "@/core/router";
-import { accountRoutes } from "@/account/account.routes";
+import { accountRoutes } from "@/account/account.route";
 import { errorHandler } from "./middleware/error-handler";
-import { sourceRoutes } from "./sources/source.routes";
-import { userRoutes } from "./users/user.routes";
-import { fileFormatRoutes } from "./file-formats/file-format.routes";
-import { categoryRoutes } from "./categories/category.routes";
-import { categoryRuleRoutes } from "./category-rules/category-rule.routes";
-import { transactionRoutes } from "./transactions/transaction.routes";
+import { sourceRoutes } from "./source/source.routes";
+import { userRoutes } from "./user/user.routes";
+import { fileFormatRoutes } from "./file-format/file-format.routes";
+import { categoryRoutes } from "./category/category.routes";
+import { categoryPatternRoutes } from "./categorization/category-pattern.routes";
+import { transactionRoutes } from "./transaction/transaction.routes";
 import { authMiddleware } from "./middleware/auth";
 import { containerMiddleware } from "./middleware/container";
 
@@ -19,7 +19,7 @@ export function createApp() {
     .use(authMiddleware)
     .route("/account", accountRoutes)
     .route("/category", categoryRoutes)
-    .route("/categoryrule", categoryRuleRoutes)
+    .route("/categorypattern", categoryPatternRoutes)
     .route("/fileformat", fileFormatRoutes)
     .route("/source", sourceRoutes)
     .route("/transaction", transactionRoutes)

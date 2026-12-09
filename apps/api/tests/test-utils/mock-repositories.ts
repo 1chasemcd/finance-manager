@@ -11,8 +11,8 @@ import type { FileFormatRepository } from "@/file-formats/file-format.repository
 import type { FileFormat } from "@/file-formats/file-format.types";
 import type { CategoryRepository } from "@/categories/category.repository";
 import type { Category } from "@/categories/category.types";
-import type { CategoryRuleRepository } from "@/category-rules/category-rule.repository";
-import type { CategoryRule } from "@/category-rules/category-rule.types";
+import type { CategoryPatternRepository } from "@/category-rules/category-rule.repository";
+import type { CategoryPattern } from "@/category-rules/category-rule.types";
 import type { TransactionRepository } from "@/transactions/transaction.repository";
 import type {
   CreateTransactionInput,
@@ -23,7 +23,7 @@ import type {
   WriteCategoryRequest,
   CreateSourceRequest,
   UpdateSourceRequest,
-  WriteCategoryRuleRequest,
+  WriteCategoryPatternRequest,
   WriteFileFormatRequest,
 } from "@finapp/schema";
 import type { BatchRepository } from "@/batches/batch.repository";
@@ -245,12 +245,13 @@ export function createMockCategoryRepository(): MockCategoryRepository {
   };
 }
 
-type MockCategoryRuleRepository = CategoryRuleRepository & MockRepository<WithGroup<CategoryRule>>;
+type MockCategoryPatternRepository = CategoryPatternRepository &
+  MockRepository<WithGroup<CategoryPattern>>;
 
-export function createMockCategoryRuleRepository(): MockCategoryRuleRepository {
-  const records: WithGroup<CategoryRule>[] = [];
+export function createMockCategoryPatternRepository(): MockCategoryPatternRepository {
+  const records: WithGroup<CategoryPattern>[] = [];
 
-  const mapper = (input: WriteCategoryRuleRequest) => input;
+  const mapper = (input: WriteCategoryPatternRequest) => input;
 
   return {
     records,

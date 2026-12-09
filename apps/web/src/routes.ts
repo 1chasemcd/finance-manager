@@ -18,7 +18,7 @@ import Dashboard from "@/pages/Dashboard";
 import Transactions from "@/pages/Transactions";
 import ImportBatch from "@/pages/ImportBatch";
 import Categories from "@/pages/Categories";
-import CategoryRules from "@/pages/CategoryRules";
+import CategoryPatterns from "@/pages/CategoryPatterns";
 import Account from "@/pages/Account";
 import NotFound from "@/pages/NotFound";
 
@@ -29,7 +29,7 @@ export const paths = {
   categories: "/categories",
   sources: "/sources",
   fileFormats: "/fileformats",
-  categoryRules: "/categoryrules",
+  categoryPatterns: "/categoryrules",
   account: "/account",
   debugConsole: "/debug",
   notFound: "*",
@@ -85,10 +85,10 @@ export const navEntries: RouteEntry[] = [
     Component: FileFormats,
   }),
   route({
-    path: paths.categoryRules,
+    path: paths.categoryPatterns,
     label: "Category Rules",
     Icon: Rule,
-    Component: CategoryRules,
+    Component: CategoryPatterns,
   }),
   route({
     path: paths.account,

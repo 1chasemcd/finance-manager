@@ -1,5 +1,5 @@
 import { err, ok, type Result } from "@finapp/result";
-import type { UserRepository } from "@/users/user.repository";
+import type { UserRepository } from "@/user/user.repository";
 import type { InviteRepository } from "./invite.repository";
 import type { Invite } from "./invite.types";
 

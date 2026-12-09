@@ -2,7 +2,7 @@ import { beforeEach } from "vitest";
 import type { RepositoryContainer } from "./repository-container";
 import {
   createMockCategoryRepository,
-  createMockCategoryRuleRepository,
+  createMockCategoryPatternRepository,
   createMockFileFormatRepository,
   createMockSourceRepository,
   createMockInviteRepository,
@@ -20,7 +20,7 @@ export function createMockRepositoryContainer(): RepositoryContainer {
     budgets: createMockBudgetRepository(),
     budgetCategories: createMockBudgetCategoryRepository(),
     categories: createMockCategoryRepository(),
-    categoryRules: createMockCategoryRuleRepository(),
+    categoryPatterns: createMockCategoryPatternRepository(),
     groups: createMockGroupRepository(),
     invites: createMockInviteRepository(),
     fileFormats: createMockFileFormatRepository(),

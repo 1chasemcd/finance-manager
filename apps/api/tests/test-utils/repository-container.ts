@@ -1,7 +1,7 @@
 import { createDb } from "@/db/client";
 import { SourceDrizzleRepository } from "@/sources/source.drizzle-repository";
 import { CategoryDrizzleRepository } from "@/categories/category.drizzle-repository";
-import { CategoryRuleDrizzleRepository } from "@/category-rules/category-rule.drizzle-repository";
+import { CategoryPatternDrizzleRepository } from "@/category-rules/category-rule.drizzle-repository";
 import { FileFormatDrizzleRepository } from "@/file-formats/file-format.drizzle-repository";
 import { TransactionDrizzleRepository } from "@/transactions/transaction.drizzle-repository";
 import { UserDrizzleRepository } from "@/users/user.drizzle-repository";
@@ -13,7 +13,7 @@ import { InviteDrizzleRepository } from "@/invites/invite.drizzle-repository";
 import type { FileFormatRepository } from "@/file-formats/file-format.repository";
 import type { SourceRepository } from "@/sources/source.repository";
 import type { CategoryRepository } from "@/categories/category.repository";
-import type { CategoryRuleRepository } from "@/category-rules/category-rule.repository";
+import type { CategoryPatternRepository } from "@/category-rules/category-rule.repository";
 import type { TransactionRepository } from "@/transactions/transaction.repository";
 import { BatchDrizzleRepository } from "@/batches/batch.drizzle-repository";
 import { BudgetDrizzleRepository } from "@/budgets/budget.drizzle-repository";
@@ -29,7 +29,7 @@ export interface RepositoryContainer {
   budgets: BudgetRepository;
   budgetCategories: BudgetCategoryRepository;
   categories: CategoryRepository;
-  categoryRules: CategoryRuleRepository;
+  categoryPatterns: CategoryPatternRepository;
   fileFormats: FileFormatRepository;
   groups: GroupRepository;
   invites: InviteRepository;
@@ -46,7 +46,7 @@ export function createRepositoryContainer(d1: D1Database): RepositoryContainer {
     budgets: new BudgetDrizzleRepository(db),
     budgetCategories: new BudgetCategoryDrizzleRepository(db),
     categories: new CategoryDrizzleRepository(db),
-    categoryRules: new CategoryRuleDrizzleRepository(db),
+    categoryPatterns: new CategoryPatternDrizzleRepository(db),
     fileFormats: new FileFormatDrizzleRepository(db),
     groups: new GroupDrizzleRepository(db),
     invites: new InviteDrizzleRepository(db),

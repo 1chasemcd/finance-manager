@@ -6,7 +6,7 @@ import { createMockD1 } from "../test-utils/mock-d1";
 
 const d1 = createMockD1();
 const repos = createRepositoryContainer(d1);
-const { seedGroup, seedCategory, seedCategoryRule } = createDataSeeds(repos);
+const { seedGroup, seedCategory, seedCategoryPattern } = createDataSeeds(repos);
 
 const { categories } = repos;
 
@@ -161,13 +161,13 @@ describe("CategoryDrizzleRepository.delete", () => {
   it("removes assigned category rules", async () => {
     const group = await seedGroup();
     const category = await seedCategory({ group });
-    await seedCategoryRule({ group, category });
-    await seedCategoryRule({ group, category });
+    await seedCategoryPattern({ group, category });
+    await seedCategoryPattern({ group, category });
 
-    expect((await repos.categoryRules.all(group.id)).length).toBe(2);
+    expect((await repos.categoryPatterns.all(group.id)).length).toBe(2);
     const result = await categories.delete(group.id, category.id);
 
     expect(result.isOk).toBe(true);
-    expect((await repos.categoryRules.all(group.id)).length).toBe(0);
+    expect((await repos.categoryPatterns.all(group.id)).length).toBe(0);
   });
 });

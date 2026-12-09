@@ -1,8 +1,8 @@
 import z from "zod";
 
-export const writeCategoryRuleSchema = z.object({
+export const writeCategoryPatternSchema = z.object({
   pattern: z.string().nonempty().max(100),
   categoryId: z.int(),
 });
 
-export type WriteCategoryRuleRequest = z.infer<typeof writeCategoryRuleSchema>;
+export type WriteCategoryPatternRequest = z.infer<typeof writeCategoryPatternSchema>;

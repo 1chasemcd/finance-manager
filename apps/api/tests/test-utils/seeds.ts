@@ -10,7 +10,7 @@ import type { CreateTransactionInput } from "@/transactions/transaction.types";
 import type {
   CreateSourceRequest,
   WriteCategoryRequest,
-  WriteCategoryRuleRequest,
+  WriteCategoryPatternRequest,
   WriteFileFormatRequest,
 } from "@finapp/schema";
 import type { Budget } from "@/budgets/budget.types";
@@ -89,15 +89,15 @@ export function createDataSeeds(repos: RepositoryContainer) {
 
       return result;
     },
-    seedCategoryRule: async (
+    seedCategoryPattern: async (
       data: { group?: Group; category?: Category } & Partial<
-        Omit<WriteCategoryRuleRequest, "categoryId">
+        Omit<WriteCategoryPatternRequest, "categoryId">
       > = {},
     ) => {
       const group = data.group ?? (await seeds.seedGroup());
       data.category ??= await seeds.seedCategory(data);
       return unwrap(
-        await repos.categoryRules.create(group.id, {
+        await repos.categoryPatterns.create(group.id, {
           pattern: data.pattern ?? `pattern-${(counter++).toString()}`,
           categoryId: data.category.id,
         }),

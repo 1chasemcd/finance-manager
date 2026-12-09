@@ -1,5 +1,5 @@
 import { invariant } from "@finapp/result";
-import type { User } from "@/users/user.types";
+import type { User } from "@/user/user.types";
 
 export interface CurrentUserService {
   require(): Readonly<User>;

@@ -225,8 +225,8 @@ export const transactions = table(
   ],
 );
 
-export const categoryRules = table(
-  "categoryrules",
+export const categoryPatterns = table(
+  "categorypatterns",
   {
     ...id(),
     ...groupId(),
@@ -234,9 +234,9 @@ export const categoryRules = table(
     categoryId: integer().notNull(),
   },
   (table) => [
-    unique("categoryrules_group_pattern_uq").on(table.groupId, table.pattern),
+    unique("categorypatterns_group_pattern_uq").on(table.groupId, table.pattern),
     foreignKey({
-      name: "categoryrules_group_category_fk",
+      name: "categorypatterns_group_category_fk",
       columns: [table.groupId, table.categoryId],
       foreignColumns: [categories.groupId, categories.id],
     }).onDelete("cascade"),

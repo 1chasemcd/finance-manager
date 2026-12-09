@@ -1,5 +1,5 @@
-import type { GlobalUserRepository } from "@/users/global-user.repository";
-import type { User } from "@/users/user.types";
+import type { GlobalUserRepository } from "@/user/global-user.repository";
+import type { User } from "@/user/user.types";
 import type { Result } from "@finapp/result";
 
 interface OnboardUserInput {

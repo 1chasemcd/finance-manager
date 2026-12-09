@@ -1,37 +1,37 @@
 import { err, ok, type Result } from "@finapp/result";
-import type { CategoryRule } from "./category-rule.types";
-import type { WriteCategoryRuleRequest } from "@finapp/schema";
+import type { CategoryPattern } from "./category-pattern.types";
+import type { WriteCategoryPatternRequest } from "@finapp/schema";
 import type { Db } from "@/db/client";
 import { handleSqliteConstraintError } from "@/db/errors";
-import { categoryRules } from "@/db/schema";
+import { categoryPatterns } from "@/db/schema";
 import { getColumns, and, eq } from "drizzle-orm";
 import type { GroupId } from "@/core/group-id";
 
-export interface CategoryRuleRepository {
-  all(): Promise<CategoryRule[]>;
-  create(input: WriteCategoryRuleRequest): Promise<Result<CategoryRule>>;
+export interface CategoryPatternRepository {
+  all(): Promise<CategoryPattern[]>;
+  create(input: WriteCategoryPatternRequest): Promise<Result<CategoryPattern>>;
   delete(id: number): Promise<Result>;
 }
 
-export class CategoryRuleDrizzleRepository implements CategoryRuleRepository {
+export class CategoryPatternDrizzleRepository implements CategoryPatternRepository {
   constructor(
     private readonly db: Db,
     private readonly groupId: GroupId,
   ) {}
 
-  all(): Promise<CategoryRule[]> {
-    return this.db.query.categoryRules.findMany({
+  all(): Promise<CategoryPattern[]> {
+    return this.db.query.categoryPatterns.findMany({
       columns: { groupId: false },
       where: { groupId: this.groupId },
     });
   }
 
-  async create(input: WriteCategoryRuleRequest): Promise<Result<CategoryRule>> {
-    const { groupId: _, ...returningColumns } = getColumns(categoryRules);
+  async create(input: WriteCategoryPatternRequest): Promise<Result<CategoryPattern>> {
+    const { groupId: _, ...returningColumns } = getColumns(categoryPatterns);
 
     const result = await handleSqliteConstraintError(() =>
       this.db
-        .insert(categoryRules)
+        .insert(categoryPatterns)
         .values({ groupId: this.groupId, ...input })
         .returning(returningColumns),
     );
@@ -43,8 +43,8 @@ export class CategoryRuleDrizzleRepository implements CategoryRuleRepository {
   async delete(id: number): Promise<Result> {
     const result = await handleSqliteConstraintError(() =>
       this.db
-        .delete(categoryRules)
-        .where(and(eq(categoryRules.groupId, this.groupId), eq(categoryRules.id, id))),
+        .delete(categoryPatterns)
+        .where(and(eq(categoryPatterns.groupId, this.groupId), eq(categoryPatterns.id, id))),
     );
     if (result.isErr || result.data.meta.changes === 0) return err();
     return ok();

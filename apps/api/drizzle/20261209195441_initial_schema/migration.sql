@@ -53,14 +53,14 @@ CREATE TABLE `categories` (
 	CONSTRAINT `categories_group_name_uq` UNIQUE(`group_id`,`name`)
 );
 --> statement-breakpoint
-CREATE TABLE `categoryrules` (
+CREATE TABLE `categorypatterns` (
 	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
 	`pattern` text NOT NULL,
 	`category_id` integer NOT NULL,
-	CONSTRAINT `fk_categoryrules_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
-	CONSTRAINT `categoryrules_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`) ON DELETE CASCADE,
-	CONSTRAINT `categoryrules_group_pattern_uq` UNIQUE(`group_id`,`pattern`)
+	CONSTRAINT `fk_categorypatterns_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `categorypatterns_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`) ON DELETE CASCADE,
+	CONSTRAINT `categorypatterns_group_pattern_uq` UNIQUE(`group_id`,`pattern`)
 );
 --> statement-breakpoint
 CREATE TABLE `fileformats` (

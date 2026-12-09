@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "1a6a9707-af6d-4ef9-8573-6a54efb113b1",
+  "id": "d37c9d0c-aa2e-4fa1-bb74-252ccff055dd",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -27,7 +27,7 @@
       "entityType": "tables"
     },
     {
-      "name": "categoryrules",
+      "name": "categorypatterns",
       "entityType": "tables"
     },
     {
@@ -252,7 +252,7 @@
       "generated": null,
       "name": "id",
       "entityType": "columns",
-      "table": "categoryrules"
+      "table": "categorypatterns"
     },
     {
       "type": "integer",
@@ -262,7 +262,7 @@
       "generated": null,
       "name": "group_id",
       "entityType": "columns",
-      "table": "categoryrules"
+      "table": "categorypatterns"
     },
     {
       "type": "text",
@@ -272,7 +272,7 @@
       "generated": null,
       "name": "pattern",
       "entityType": "columns",
-      "table": "categoryrules"
+      "table": "categorypatterns"
     },
     {
       "type": "integer",
@@ -282,7 +282,7 @@
       "generated": null,
       "name": "category_id",
       "entityType": "columns",
-      "table": "categoryrules"
+      "table": "categorypatterns"
     },
     {
       "type": "integer",
@@ -798,9 +798,9 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
-      "name": "fk_categoryrules_group_id_groups_id_fk",
+      "name": "fk_categorypatterns_group_id_groups_id_fk",
       "entityType": "fks",
-      "table": "categoryrules"
+      "table": "categorypatterns"
     },
     {
       "columns": [
@@ -815,9 +815,9 @@
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": true,
-      "name": "categoryrules_group_category_fk",
+      "name": "categorypatterns_group_category_fk",
       "entityType": "fks",
-      "table": "categoryrules"
+      "table": "categorypatterns"
     },
     {
       "columns": [
@@ -1041,8 +1041,8 @@
         "id"
       ],
       "nameExplicit": false,
-      "name": "categoryrules_pk",
-      "table": "categoryrules",
+      "name": "categorypatterns_pk",
+      "table": "categorypatterns",
       "entityType": "pks"
     },
     {
@@ -1210,9 +1210,9 @@
         "pattern"
       ],
       "nameExplicit": true,
-      "name": "categoryrules_group_pattern_uq",
+      "name": "categorypatterns_group_pattern_uq",
       "entityType": "uniques",
-      "table": "categoryrules"
+      "table": "categorypatterns"
     },
     {
       "columns": [

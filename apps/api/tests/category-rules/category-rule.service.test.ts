@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { createMockRepositoryContainer } from "../test-utils/mock-repository-container";
 import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
-import { CategoryRuleService } from "@/category-rules/category-rule.service";
+import { CategoryPatternService } from "@/category-rules/category-rule.service";
 
 const repos = createMockRepositoryContainer();
-const { seedGroup, seedUser, seedCategory, seedCategoryRule } = createDataSeeds(repos);
+const { seedGroup, seedUser, seedCategory, seedCategoryPattern } = createDataSeeds(repos);
 
 async function setup() {
   const group = await seedGroup();
@@ -14,15 +14,15 @@ async function setup() {
   return {
     group,
     user,
-    service: new CategoryRuleService(repos.categoryRules, currentUser),
+    service: new CategoryPatternService(repos.categoryPatterns, currentUser),
   };
 }
 
-describe("CategoryRuleService.all", () => {
+describe("CategoryPatternService.all", () => {
   it("returns all category rules for given groupId", async () => {
     const { group, service } = await setup();
-    const r1 = await seedCategoryRule({ group });
-    const r2 = await seedCategoryRule({ group });
+    const r1 = await seedCategoryPattern({ group });
+    const r2 = await seedCategoryPattern({ group });
 
     const result = await service.all();
 
@@ -40,13 +40,13 @@ describe("CategoryRuleService.all", () => {
   it("does not include category rules from other group", async () => {
     const { service } = await setup();
     const otherGroup = await seedGroup();
-    await seedCategoryRule({ group: otherGroup });
+    await seedCategoryPattern({ group: otherGroup });
 
     expect(await service.all()).toEqual([]);
   });
 });
 
-describe("CategoryRuleService.create", () => {
+describe("CategoryPatternService.create", () => {
   it("adds category rule to db and returns same category rule", async () => {
     const pattern = "Coffee Shop";
 
@@ -62,20 +62,20 @@ describe("CategoryRuleService.create", () => {
       categoryId: category.id,
     });
 
-    const [created] = await repos.categoryRules.all(group.id);
+    const [created] = await repos.categoryPatterns.all(group.id);
     expect(created).toEqual(returned);
   });
 });
 
-describe("CategoryRuleService.delete", () => {
+describe("CategoryPatternService.delete", () => {
   it("removes category rule", async () => {
     const { group, service } = await setup();
-    const rule = await seedCategoryRule({ group });
+    const rule = await seedCategoryPattern({ group });
 
     const result = await service.delete(rule.id);
     expect(result.isOk).toBe(true);
 
-    expect(await repos.categoryRules.all(group.id)).toEqual([]);
+    expect(await repos.categoryPatterns.all(group.id)).toEqual([]);
   });
 
   it("returns NotFound when category rule does not exist", async () => {

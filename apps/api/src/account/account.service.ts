@@ -1,8 +1,8 @@
-import type { UserRepository } from "@/users/user.repository";
+import type { UserRepository } from "@/user/user.repository";
 import type { AccountInfo } from "./account.types";
-import type { User } from "@/users/user.types";
-import type { InviteService } from "@/invites/invite.service";
-import type { GlobalUserRepository } from "@/users/global-user.repository";
+import type { User } from "@/user/user.types";
+import type { InviteService } from "@/invite/invite.service";
+import type { GlobalUserRepository } from "@/user/global-user.repository";
 
 export class AccountService {
   constructor(
