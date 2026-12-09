@@ -3,32 +3,24 @@ import { err, ok, type Result } from "@finapp/result";
 import type { SourceRepository } from "./source.repository";
 import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
 import { normalizeProp } from "@/core/helpers";
-import type { User } from "@/users/user.types";
 
 type NotFound = "NotFound";
 type Conflict = "Conflict";
 
 export class SourceService {
-  constructor(
-    private readonly sources: SourceRepository,
-    private readonly currentUser: Readonly<User>,
-  ) {}
+  constructor(private readonly sources: SourceRepository) {}
 
   all(): Promise<Source[]> {
-    const { groupId } = this.currentUser;
-    return this.sources.all(groupId);
+    return this.sources.all();
   }
 
   get(id: number): Promise<Source | undefined> {
-    const { groupId } = this.currentUser;
-    return this.sources.byId(groupId, id);
+    return this.sources.byId(id);
   }
 
   create(request: CreateSourceRequest): Promise<Result<Source>> {
     normalizeProp(request, "fileFormatId");
-
-    const { groupId } = this.currentUser;
-    return this.sources.create(groupId, request);
+    return this.sources.create(request);
   }
 
   async update(
@@ -37,24 +29,20 @@ export class SourceService {
   ): Promise<Result<Source, NotFound | Conflict>> {
     normalizeProp(request, "fileFormatId");
 
-    const { groupId } = this.currentUser;
-
-    const existing = await this.sources.byId(groupId, id);
+    const existing = await this.sources.byId(id);
     if (!existing) return err("NotFound");
 
-    const result = await this.sources.update(groupId, id, request);
+    const result = await this.sources.update(id, request);
     if (result.isErr) return err("Conflict");
 
     return ok({ id, ...request });
   }
 
   async delete(id: number): Promise<Result<void, NotFound | Conflict>> {
-    const { groupId } = this.currentUser;
-
-    const existing = await this.sources.byId(groupId, id);
+    const existing = await this.sources.byId(id);
     if (!existing) return err("NotFound");
 
-    const result = await this.sources.delete(groupId, id);
+    const result = await this.sources.delete(id);
     if (result.isErr) return err("Conflict");
 
     return ok();

@@ -7,6 +7,6 @@ interface UserIdentity {
 }
 
 export interface IdentityService {
-  extractSubjectFromContext(c: Context): Promise<Result<string>>;
+  getSubject(c: Context): Promise<Result<string>>;
   retrieveIdentity(c: Context): Promise<Result<UserIdentity>>;
 }

@@ -3,8 +3,7 @@ import type { User } from "./user.types";
 
 export function createUserRoutes() {
   return router().get("/", async (c) => {
-    const { groupId } = c.var.user();
-    const info = await c.var.userService().byGroup(groupId);
+    const info = await c.var.userService().all();
     return c.json(info.map(mapUser), 200);
   });
 }

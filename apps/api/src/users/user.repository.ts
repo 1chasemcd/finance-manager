@@ -1,11 +1,30 @@
-import type { Result } from "@finapp/result";
-import type { CreateUserInput, UpdateUserInput, User } from "./user.types";
+import { err, ok, type Result } from "@finapp/result";
+import type { User } from "./user.types";
+import type { Db } from "@/db/client";
+import { users } from "@/db/schema";
+import { handleSqliteConstraintError } from "@/db/errors";
+import { eq } from "drizzle-orm";
 
 export interface UserRepository {
-  bySubject(subject: string): Promise<User | undefined>;
-  byEmail(email: string): Promise<User | undefined>;
-  byGroupAndEmail(groupId: number, email: string): Promise<User | undefined>;
-  byGroup(groupId: number): Promise<User[]>;
-  create(input: CreateUserInput): Promise<Result<User>>;
-  update(id: number, input: UpdateUserInput): Promise<Result>;
+  all(): Promise<User[]>;
+  changeCurrentUserGroup(groupId: number): Promise<Result>;
+}
+
+export class UserDrizzleRepository implements UserRepository {
+  constructor(
+    private readonly db: Db,
+    private readonly currentUser: Readonly<User>,
+  ) {}
+
+  all(): Promise<User[]> {
+    return this.db.select().from(users).where(eq(users.groupId, this.currentUser.groupId));
+  }
+
+  async changeCurrentUserGroup(groupId: number): Promise<Result> {
+    const result = await handleSqliteConstraintError(() =>
+      this.db.update(users).set({ groupId }).where(eq(users.id, this.currentUser.id)),
+    );
+    if (result.isErr || result.data.meta.changes === 0) return err();
+    return ok();
+  }
 }

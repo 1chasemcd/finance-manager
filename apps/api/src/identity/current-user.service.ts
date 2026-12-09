@@ -1,12 +1,12 @@
 import { invariant } from "@finapp/result";
 import type { User } from "@/users/user.types";
 
-export interface CurrentUserStore {
-  require(): User;
+export interface CurrentUserService {
+  require(): Readonly<User>;
   assign(assignedUser: User): void;
 }
 
-export function createCurrentUserStore(): CurrentUserStore {
+export function createCurrentUserService(): CurrentUserService {
   let user: User | undefined = undefined;
   return {
     require() {
@@ -14,8 +14,8 @@ export function createCurrentUserStore(): CurrentUserStore {
       return user;
     },
     assign(assignedUser: User) {
-      invariant(!user, "User cannot be reassigned in current request.");
-      user = assignedUser;
+      invariant(!user, "User cannot be reassigned.");
+      user = Object.freeze(assignedUser);
     },
   };
 }

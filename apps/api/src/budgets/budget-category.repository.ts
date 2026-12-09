@@ -4,35 +4,41 @@ import { err, ok, type Result } from "@finapp/result";
 import { budgetCategories } from "@/db/schema";
 import { and, eq, notInArray } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
+import type { GroupId } from "@/core/group-id";
 
 export interface BudgetCategoryRepository {
-  byBudget(groupId: number, budgetId: number): Promise<BudgetCategory[]>;
-  setCategoriesForBudget(
-    groupId: number,
-    budgetId: number,
-    categories: BudgetCategory[],
-  ): Promise<Result>;
+  byBudget(budgetId: number): Promise<BudgetCategory[]>;
+  setCategoriesForBudget(budgetId: number, categories: BudgetCategory[]): Promise<Result>;
 }
 
 export class BudgetCategoryDrizzleRepository implements BudgetCategoryRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly groupId: GroupId,
+  ) {}
 
-  byBudget(groupId: number, budgetId: number) {
+  byBudget(budgetId: number) {
     return this.db
       .select({ categoryId: budgetCategories.categoryId })
       .from(budgetCategories)
-      .where(and(eq(budgetCategories.groupId, groupId), eq(budgetCategories.budgetId, budgetId)));
+      .where(
+        and(eq(budgetCategories.groupId, this.groupId), eq(budgetCategories.budgetId, budgetId)),
+      );
   }
-  async setCategoriesForBudget(groupId: number, budgetId: number, categories: BudgetCategory[]) {
+  async setCategoriesForBudget(budgetId: number, categories: BudgetCategory[]) {
     const categoryIds = categories.map(({ categoryId }) => categoryId);
-    const toInsert = categories.map((category) => ({ groupId, budgetId, ...category }));
+    const toInsert = categories.map((category) => ({
+      groupId: this.groupId,
+      budgetId,
+      ...category,
+    }));
     const result = await handleSqliteConstraintError(() =>
       this.db.batch([
         this.db
           .delete(budgetCategories)
           .where(
             and(
-              eq(budgetCategories.groupId, groupId),
+              eq(budgetCategories.groupId, this.groupId),
               eq(budgetCategories.budgetId, budgetId),
               notInArray(budgetCategories.categoryId, categoryIds),
             ),

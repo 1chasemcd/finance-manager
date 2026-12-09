@@ -3,7 +3,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { createDb } from "@/db/client";
 import { GroupDrizzleRepository } from "@/groups/group.drizzle-repository";
-import { UserDrizzleRepository } from "@/users/user.drizzle-repository";
+import { UserDrizzleRepository } from "@/users/global-user.repository";
 import type { CreateUserInput } from "@/users/user.types";
 import { CategoryDrizzleRepository } from "@/categories/category.drizzle-repository";
 import { TransactionDrizzleRepository } from "@/transactions/transaction.drizzle-repository";

@@ -1,6 +1,6 @@
 import { err, ok } from "@finapp/result";
 import type { Context } from "hono";
-import type { IdentityService } from "./identity-service";
+import type { IdentityService } from "./identity.service";
 
 interface DevIdentityBindings {
   DEV_USER?: string;
@@ -11,7 +11,7 @@ type UserEntries = Record<string, { email: string; name: string }>;
 export class DevIdentityService implements IdentityService {
   constructor(private readonly users: UserEntries) {}
 
-  extractSubjectFromContext(c: Context<{ Bindings: DevIdentityBindings }>) {
+  getSubject(c: Context<{ Bindings: DevIdentityBindings }>) {
     return Promise.resolve(c.env.DEV_USER ? ok(c.env.DEV_USER) : err());
   }
 

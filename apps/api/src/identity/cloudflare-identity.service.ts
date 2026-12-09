@@ -2,7 +2,7 @@ import type { Logger } from "@/core/logger";
 import { err, ok } from "@finapp/result";
 import type { Context } from "hono";
 import { createRemoteJWKSet, jwtVerify, type RemoteJWKSet } from "jose";
-import type { IdentityService } from "./identity-service";
+import type { IdentityService } from "./identity.service";
 
 const CF_ACCESS_JWT_ASSERTION = "Cf-Access-Jwt-Assertion";
 
@@ -15,7 +15,7 @@ export class CloudflareIdentityService implements IdentityService {
   private jwks: RemoteJWKSet | undefined;
   constructor(private readonly logger: Logger) {}
 
-  async extractSubjectFromContext(c: Context<{ Bindings: CfIdentityBindings }>) {
+  async getSubject(c: Context<{ Bindings: CfIdentityBindings }>) {
     try {
       const jwt = c.req.header(CF_ACCESS_JWT_ASSERTION);
       if (!jwt) return err();

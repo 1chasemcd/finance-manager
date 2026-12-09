@@ -2,30 +2,22 @@ import type { CategoryRule } from "./category-rule.types";
 import { err, type Result } from "@finapp/result";
 import type { CategoryRuleRepository } from "./category-rule.repository";
 import type { WriteCategoryRuleRequest } from "@finapp/schema";
-import type { User } from "@/users/user.types";
 
 type NotFound = "NotFound";
 
 export class CategoryRuleService {
-  constructor(
-    private readonly categoryRules: CategoryRuleRepository,
-    private readonly currentUser: User,
-  ) {}
+  constructor(private readonly categoryRules: CategoryRuleRepository) {}
 
   all(): Promise<CategoryRule[]> {
-    const { groupId } = this.currentUser;
-    return this.categoryRules.all(groupId);
+    return this.categoryRules.all();
   }
 
   create(request: WriteCategoryRuleRequest): Promise<Result<CategoryRule>> {
-    const { groupId } = this.currentUser;
-    return this.categoryRules.create(groupId, request);
+    return this.categoryRules.create(request);
   }
 
   async delete(id: number): Promise<Result<void, NotFound>> {
-    const { groupId } = this.currentUser;
-
-    const result = await this.categoryRules.delete(groupId, id);
+    const result = await this.categoryRules.delete(id);
     if (result.isErr) return err("NotFound");
     return result;
   }
