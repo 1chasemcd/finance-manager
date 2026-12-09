@@ -1,28 +1,14 @@
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils/unwrap";
 import { createRepositoryContainer } from "../test-utils/repository-container";
-import { createDataSeeds, type Seeds } from "../test-utils/seeds";
-import type { UserRepository } from "@/users/user.repository";
-import { clearD1, createMockD1 } from "../test-utils/mock-d1";
+import { createDataSeeds } from "../test-utils/seeds";
+import { createMockD1 } from "../test-utils/mock-d1";
 
-let d1: D1Database;
-let seedUser: Seeds["seedUser"];
-let seedGroup: Seeds["seedGroup"];
+const d1 = createMockD1();
+const repos = createRepositoryContainer(d1);
+const { seedUser, seedGroup } = createDataSeeds(repos);
+const { users } = repos;
 
-let users: UserRepository;
-
-beforeAll(async () => {
-  d1 = await createMockD1();
-  const repos = createRepositoryContainer(d1);
-  const seeds = createDataSeeds(repos);
-  seedUser = seeds.seedUser;
-  seedGroup = seeds.seedGroup;
-  users = repos.users;
-});
-
-afterEach(async () => {
-  await clearD1(d1);
-});
 describe("UserDrizzleRepository.bySubject", () => {
   it("returns the user with that subject", async () => {
     const created = await seedUser();

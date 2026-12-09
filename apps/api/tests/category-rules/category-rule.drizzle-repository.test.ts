@@ -4,7 +4,7 @@ import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
 import { createMockD1 } from "../test-utils/mock-d1";
 
-const d1 = await createMockD1();
+const d1 = createMockD1();
 const repos = createRepositoryContainer(d1);
 const { categoryRules } = repos;
 const { seedGroup, seedCategory, seedCategoryRule } = createDataSeeds(repos);

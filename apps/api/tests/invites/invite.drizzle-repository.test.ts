@@ -1,36 +1,21 @@
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils/unwrap";
-import {
-  createRepositoryContainer,
-  type RepositoryContainer,
-} from "../test-utils/repository-container";
-import { createDataSeeds, type Seeds } from "../test-utils/seeds";
-import { clearD1, createMockD1 } from "../test-utils/mock-d1";
+import { createRepositoryContainer } from "../test-utils/repository-container";
+import { createDataSeeds } from "../test-utils/seeds";
+import { createMockD1 } from "../test-utils/mock-d1";
 import type { InviteRepository } from "@/invites/invite.repository";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-let d1: D1Database;
-let repos: RepositoryContainer;
-let seeds: Seeds;
+const d1 = createMockD1();
+const repos = createRepositoryContainer(d1);
+const { seedUser } = createDataSeeds(repos);
 
-let invites: InviteRepository;
-
-beforeAll(async () => {
-  d1 = await createMockD1();
-  repos = createRepositoryContainer(d1);
-  seeds = createDataSeeds(repos);
-
-  invites = repos.invites;
-});
-
-afterEach(async () => {
-  await clearD1(d1);
-});
+const invites: InviteRepository = repos.invites;
 
 describe("InviteDrizzleRepository.create", () => {
   it("inserts an invite with a id and a creation timestamp", async () => {
-    const user = await seeds.seedUser();
+    const user = await seedUser();
     const email = "invitee@example.com";
 
     unwrap(await invites.create(user.groupId, email));
@@ -49,8 +34,8 @@ describe("InviteDrizzleRepository.create", () => {
   });
 
   it("allows inviting the same user to a different group", async () => {
-    const first = await seeds.seedUser();
-    const second = await seeds.seedUser();
+    const first = await seedUser();
+    const second = await seedUser();
     const email = "invitee@example.com";
 
     unwrap(await invites.create(first.groupId, email));
@@ -62,7 +47,7 @@ describe("InviteDrizzleRepository.create", () => {
 
 describe("InviteDrizzleRepository.byEmail", () => {
   it("returns only that user's invites", async () => {
-    const user = await seeds.seedUser();
+    const user = await seedUser();
     const email = "invitee@example.com";
     const otherEmail = "other@example.com";
 
@@ -76,7 +61,7 @@ describe("InviteDrizzleRepository.byEmail", () => {
 
 describe("InviteDrizzleRepository.delete", () => {
   it("deletes an existing invite", async () => {
-    const user = await seeds.seedUser();
+    const user = await seedUser();
     const email = "invitee@example.com";
 
     unwrap(await invites.create(user.groupId, email));
@@ -94,7 +79,7 @@ describe("InviteDrizzleRepository.delete", () => {
 
 describe("InviteDrizzleRepository.deleteExpired", () => {
   it("removes invites created before the cutoff", async () => {
-    const user = await seeds.seedUser();
+    const user = await seedUser();
     const invitee = "stale@example.com";
     unwrap(await invites.create(user.groupId, invitee));
     const [invite] = await invites.byEmail(invitee);
@@ -106,7 +91,7 @@ describe("InviteDrizzleRepository.deleteExpired", () => {
   });
 
   it("keeps invites created after the cutoff", async () => {
-    const user = await seeds.seedUser();
+    const user = await seedUser();
     const invitee = "stale@example.com";
     unwrap(await invites.create(user.groupId, invitee));
     const [invite] = await invites.byEmail(invitee);
@@ -118,7 +103,7 @@ describe("InviteDrizzleRepository.deleteExpired", () => {
   });
 
   it("keeps invites created after the cutoff", async () => {
-    const user = await seeds.seedUser();
+    const user = await seedUser();
     const invitee = "stale@example.com";
     unwrap(await invites.create(user.groupId, invitee));
     const [invite] = await invites.byEmail(invitee);

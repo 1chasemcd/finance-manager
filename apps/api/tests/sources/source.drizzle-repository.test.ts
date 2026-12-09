@@ -1,37 +1,22 @@
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import {
-  createRepositoryContainer,
-  type RepositoryContainer,
-} from "../test-utils/repository-container";
-import { createDataSeeds, type Seeds } from "../test-utils/seeds";
+import { describe, expect, it } from "vitest";
+import { createRepositoryContainer } from "../test-utils/repository-container";
+import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
 import type { SourceRepository } from "@/sources/source.repository";
-import { clearD1, createMockD1 } from "../test-utils/mock-d1";
+import { createMockD1 } from "../test-utils/mock-d1";
 
-let d1: D1Database;
-let repos: RepositoryContainer;
-let seeds: Seeds;
+const d1 = createMockD1();
+const repos = createRepositoryContainer(d1);
+const { seedGroup, seedFileFormat, seedUser, seedSource } = createDataSeeds(repos);
 
-let sources: SourceRepository;
-
-beforeAll(async () => {
-  d1 = await createMockD1();
-  repos = createRepositoryContainer(d1);
-  seeds = createDataSeeds(repos);
-
-  sources = repos.sources;
-});
-
-afterEach(async () => {
-  await clearD1(d1);
-});
+const sources: SourceRepository = repos.sources;
 
 describe("SourceDrizzleRepository.byId", () => {
   it("returns source with specified id", async () => {
-    const group = await seeds.seedGroup();
-    const fileFormat = await seeds.seedFileFormat({ group });
-    const user = await seeds.seedUser({ group });
-    const source = await seeds.seedSource({ user, fileFormat });
+    const group = await seedGroup();
+    const fileFormat = await seedFileFormat({ group });
+    const user = await seedUser({ group });
+    const source = await seedSource({ user, fileFormat });
 
     expect(await sources.byId(group.id, source.id)).toEqual({
       id: source.id,
@@ -43,9 +28,9 @@ describe("SourceDrizzleRepository.byId", () => {
   });
 
   it("returns undefined when source is not within request group", async () => {
-    const group = await seeds.seedGroup();
-    const created = await seeds.seedSource({ group });
-    const otherGroup = await seeds.seedGroup();
+    const group = await seedGroup();
+    const created = await seedSource({ group });
+    const otherGroup = await seedGroup();
 
     expect(await sources.byId(otherGroup.id, created.id)).toBeUndefined();
   });
@@ -57,23 +42,23 @@ describe("SourceDrizzleRepository.byId", () => {
 
 describe("SourceDrizzleRepository.all", () => {
   it("returns empty array when there are no sources", async () => {
-    const group = await seeds.seedGroup();
+    const group = await seedGroup();
 
     expect(await sources.all(group.id)).toEqual([]);
   });
 
   it("does not include sources from other group", async () => {
-    const group = await seeds.seedGroup();
-    await seeds.seedSource({ group });
-    const otherGroup = await seeds.seedGroup();
+    const group = await seedGroup();
+    await seedSource({ group });
+    const otherGroup = await seedGroup();
 
     expect(await sources.all(otherGroup.id)).toEqual([]);
   });
 
   it("returns all sources for given groupId", async () => {
-    const group = await seeds.seedGroup();
-    const s1 = await seeds.seedSource({ group });
-    const s2 = await seeds.seedSource({ group });
+    const group = await seedGroup();
+    const s1 = await seedSource({ group });
+    const s2 = await seedSource({ group });
 
     expect((await sources.all(group.id)).sort()).toEqual([s1, s2].sort());
   });
@@ -83,9 +68,9 @@ describe("SourceDrizzleRepository.create", () => {
   it("adds source to db and returns same source", async () => {
     const name = "Bob WF Checking";
 
-    const group = await seeds.seedGroup();
-    const owner = await seeds.seedUser({ group });
-    const fileFormat = await seeds.seedFileFormat({ group });
+    const group = await seedGroup();
+    const owner = await seedUser({ group });
+    const fileFormat = await seedFileFormat({ group });
 
     const returned = await unwrap(
       sources.create(group.id, {
@@ -111,20 +96,20 @@ describe("SourceDrizzleRepository.create", () => {
   });
 
   it("returns err when group and owner group do not match", async () => {
-    const group = await seeds.seedGroup();
-    const otherGroup = await seeds.seedGroup();
-    const owner = await seeds.seedUser({ group });
+    const group = await seedGroup();
+    const otherGroup = await seedGroup();
+    const owner = await seedUser({ group });
     const result = await sources.create(otherGroup.id, { name: "Test", ownerId: owner.id });
 
     expect(result.isErr).toBe(true);
   });
 
   it("returns err when group and file format group do not match", async () => {
-    const group = await seeds.seedGroup();
-    const owner = await seeds.seedUser({ group });
+    const group = await seedGroup();
+    const owner = await seedUser({ group });
 
-    const otherGroup = await seeds.seedGroup();
-    const fileFormat = await seeds.seedFileFormat({ group: otherGroup });
+    const otherGroup = await seedGroup();
+    const fileFormat = await seedFileFormat({ group: otherGroup });
     const result = await sources.create(group.id, {
       name: "Test",
       ownerId: owner.id,
@@ -135,8 +120,8 @@ describe("SourceDrizzleRepository.create", () => {
   });
 
   it("returns err when name is duplicate", async () => {
-    const group = await seeds.seedGroup();
-    const existing = await seeds.seedSource({ group });
+    const group = await seedGroup();
+    const existing = await seedSource({ group });
 
     const result = await sources.create(group.id, {
       name: existing.name,
@@ -151,10 +136,10 @@ describe("SourceDrizzleRepository.update", () => {
   it("updates source", async () => {
     const name = "Alice WF Checking";
 
-    const group = await seeds.seedGroup();
-    const owner = await seeds.seedUser({ group });
-    const fileFormat = await seeds.seedFileFormat({ group });
-    const source = await seeds.seedSource({ group });
+    const group = await seedGroup();
+    const owner = await seedUser({ group });
+    const fileFormat = await seedFileFormat({ group });
+    const source = await seedSource({ group });
 
     const result = await sources.update(group.id, source.id, {
       name,
@@ -177,9 +162,9 @@ describe("SourceDrizzleRepository.update", () => {
   });
 
   it("returns err when name is duplicate", async () => {
-    const group = await seeds.seedGroup();
-    const existing = await seeds.seedSource({ group });
-    const toUpdate = await seeds.seedSource({ group });
+    const group = await seedGroup();
+    const existing = await seedSource({ group });
+    const toUpdate = await seedSource({ group });
 
     const result = await sources.update(group.id, toUpdate.id, {
       name: existing.name,
@@ -194,8 +179,8 @@ describe("SourceDrizzleRepository.update", () => {
 
 describe("SourceDrizzleRepository.delete", () => {
   it("removes source", async () => {
-    const group = await seeds.seedGroup();
-    const source = await seeds.seedSource({ group });
+    const group = await seedGroup();
+    const source = await seedSource({ group });
 
     const result = await sources.delete(group.id, source.id);
 
