@@ -1,5 +1,5 @@
 import router from "@/core/router";
-import { accountRoutes } from "@/accounts/account.routes";
+import { accountRoutes } from "@/account/account.routes";
 import { errorHandler } from "./middleware/error-handler";
 import { sourceRoutes } from "./sources/source.routes";
 import { userRoutes } from "./users/user.routes";

@@ -7,6 +7,7 @@ import { handleSqliteConstraintError } from "@/db/errors";
 
 export interface GlobalUserRepository {
   bySubject(subject: string): Promise<User | undefined>;
+  byGroup(groupId: number): Promise<User[]>;
   create(input: CreateUserInput): Promise<Result<User>>;
 }
 
@@ -15,6 +16,10 @@ export class GlobalUserDrizzleRepository implements GlobalUserRepository {
   async bySubject(subject: string): Promise<User | undefined> {
     const [row] = await this.db.select().from(users).where(eq(users.subject, subject)).limit(1);
     return row;
+  }
+
+  byGroup(groupId: number) {
+    return this.db.select().from(users).where(eq(users.groupId, groupId));
   }
 
   async create(input: CreateUserInput): Promise<Result<User>> {

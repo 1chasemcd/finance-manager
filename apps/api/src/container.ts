@@ -4,7 +4,7 @@ import { createDb } from "./db/client";
 import { createCurrentUserService } from "./identity/current-user.service";
 import type { IdentityService } from "./identity/identity.service";
 import { UserService } from "./users/user.service";
-import { AccountService } from "./accounts/account.service";
+import { AccountService } from "./account/account.service";
 import { InviteService } from "./invites/invite.service";
 import { CategoryService } from "./categories/category.service";
 import { CategoryRuleService } from "./category-rules/category-rule.service";
@@ -52,7 +52,8 @@ export const container = createContainer<WorkerBindings>()
   .add("inviteService", ({ s }) => new InviteService(s.userRepo(), s.inviteRepo()))
   .add(
     "accountService",
-    ({ s }) => new AccountService(s.userRepo(), s.inviteService(), s.currentUser()),
+    ({ s }) =>
+      new AccountService(s.globalUserRepo(), s.userRepo(), s.inviteService(), s.currentUser()),
   )
   .add("categoryService", ({ s }) => new CategoryService(s.categoryRepo()))
   .add("categoryRuleService", ({ s }) => new CategoryRuleService(s.categoryRuleRepo()))
