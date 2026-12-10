@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createErrorHandler } from "@/middleware/error-handler";
+import { errorHandler } from "@/middleware/error-handler";
 import { createMockLogger } from "../test-utils/mock-logger";
 import router from "@/core/router";
 
@@ -10,7 +10,7 @@ function setup() {
       c.set("logger", () => logger);
       return next();
     })
-    .onError(createErrorHandler());
+    .onError(errorHandler);
 
   return { logger, app };
 }

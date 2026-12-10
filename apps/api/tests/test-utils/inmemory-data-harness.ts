@@ -1,3 +1,4 @@
+import type { GroupId } from "@/core/group-id";
 import {
   createMockCategoryRepository,
   createMockCategoryPatternRepository,
@@ -11,6 +12,8 @@ import {
   createMockGlobalUserRepository,
 } from "./mock-repositories";
 import { createDataSeeds } from "./seeds";
+
+let nextId = 0 as GroupId;
 
 export function createInMemoryDataHarness() {
   const repos = {
@@ -27,7 +30,8 @@ export function createInMemoryDataHarness() {
     transactions: createMockTransactionRepository(),
   };
 
-  const seeds = createDataSeeds(repos);
+  nextId++;
+  const seeds = createDataSeeds({ groupId: nextId, ...repos });
 
   return { repos, seeds };
 }

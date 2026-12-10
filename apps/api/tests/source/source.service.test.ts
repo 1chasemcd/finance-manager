@@ -1,30 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { createMockRepositoryContainer } from "../test-utils/d1-data-harness";
-import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
-import { SourceService } from "@/sources/source.service";
+import { createInMemoryDataHarness } from "../test-utils/inmemory-data-harness";
+import { SourceService } from "@/source/source.service";
 
-const repos = createMockRepositoryContainer();
-const { seedGroup, seedUser, seedSource, seedFileFormat } = createDataSeeds(repos);
+function setup() {
+  const {
+    repos: { sources, fileFormats },
+    seeds: { seedSource, seedFileFormat, seedUser },
+  } = createInMemoryDataHarness();
 
-async function setup() {
-  const group = await seedGroup();
-  const user = await seedUser();
-  const currentUser = user;
-  return {
-    group,
-    user,
-    service: new SourceService(repos.sources, currentUser),
-  };
+  return { sut: new SourceService(sources), fileFormats, seedSource, seedFileFormat, seedUser };
 }
 
 describe("SourceService.get", () => {
   it("returns source with specified id", async () => {
-    const { group, user, service } = await setup();
+    const { sut, seedFileFormat, seedSource, seedUser } = setup();
+    const user = await seedUser();
     const fileFormat = await seedFileFormat();
-    const source = await seedSource({ user, fileFormat });
+    const source = await seedSource({ fileFormat, user });
 
-    expect(await service.get(source.id)).toEqual({
+    expect(await sut.get(source.id)).toEqual({
       fileFormatId: fileFormat.id,
       id: source.id,
       name: source.name,
@@ -33,27 +28,19 @@ describe("SourceService.get", () => {
     });
   });
 
-  it("returns undefined when source is not within request group", async () => {
-    const { service } = await setup();
-    const foreignGroup = await seedGroup();
-    const created = await seedSource({ group: foreignGroup });
-
-    expect(await service.get(created.id)).toBeUndefined();
-  });
-
-  it("returns undefined for an unknown groupId and id", async () => {
-    const { service } = await setup();
-    expect(await service.get(-1)).toBeUndefined();
+  it("returns undefined for an unknown id", async () => {
+    const { sut } = setup();
+    expect(await sut.get(-1)).toBeUndefined();
   });
 });
 
 describe("SourceService.all", () => {
   it("returns all sources for given groupId", async () => {
-    const { group, service } = await setup();
+    const { sut, seedSource } = setup();
     const s1 = await seedSource();
     const s2 = await seedSource();
 
-    const result = await service.all();
+    const result = await sut.all();
 
     expect(result).toHaveLength(2);
     expect(result).toContainEqual(s1);
@@ -61,30 +48,21 @@ describe("SourceService.all", () => {
   });
 
   it("returns empty array when there are no sources", async () => {
-    const { service } = await setup();
-
-    expect(await service.all()).toEqual([]);
-  });
-
-  it("does not include sources from other group", async () => {
-    const { service } = await setup();
-    const otherGroup = await seedGroup();
-    await seedSource({ group: otherGroup });
-
-    expect(await service.all()).toEqual([]);
+    const { sut } = setup();
+    expect(await sut.all()).toEqual([]);
   });
 });
 
 describe("SourceService.create", () => {
   it("adds source to db and returns same source", async () => {
+    const { sut, seedFileFormat, seedUser } = setup();
     const name = "Bob WF Checking";
 
-    const { group, service } = await setup();
     const owner = await seedUser();
     const fileFormat = await seedFileFormat();
 
     const returned = await unwrap(
-      service.create({
+      sut.create({
         name,
         ownerId: owner.id,
         fileFormatId: fileFormat.id,
@@ -100,15 +78,15 @@ describe("SourceService.create", () => {
       ownerId: owner.id,
     });
 
-    const created = await repos.sources.byId(returned.id);
+    const created = await sut.get(returned.id);
     expect(created).toEqual(returned);
   });
 
   it("defaults description and fileFormatId to null when omitted", async () => {
-    const { group, service } = await setup();
+    const { sut, seedUser } = setup();
     const owner = await seedUser();
 
-    const returned = await unwrap(service.create({ name: "Checking", ownerId: owner.id }));
+    const returned = await unwrap(sut.create({ name: "Checking", ownerId: owner.id }));
 
     expect(returned.fileFormatId).toBeNull();
   });
@@ -116,14 +94,14 @@ describe("SourceService.create", () => {
 
 describe("SourceService.update", () => {
   it("updates source", async () => {
-    const { group, user, service } = await setup();
+    const { sut, seedFileFormat, seedSource, seedUser } = setup();
 
     const otherUser = await seedUser();
     const fileFormat = await seedFileFormat();
-    const source = await seedSource({ user });
+    const source = await seedSource();
 
     const result = await unwrap(
-      service.update(source.id, {
+      sut.update(source.id, {
         name: "Alice WF Checking",
         ownerId: otherUser.id,
         fileFormatId: fileFormat.id,
@@ -139,7 +117,7 @@ describe("SourceService.update", () => {
       archived: true,
     });
 
-    const updated = await repos.sources.byId(source.id);
+    const updated = await sut.get(source.id);
 
     expect(updated).toEqual({
       id: source.id,
@@ -151,9 +129,10 @@ describe("SourceService.update", () => {
   });
 
   it("returns NotFound when source does not exist", async () => {
-    const { user, service } = await setup();
+    const { sut, seedUser } = setup();
+    const user = await seedUser();
 
-    const result = await service.update(-1, {
+    const result = await sut.update(-1, {
       name: "Test",
       ownerId: user.id,
       archived: false,
@@ -165,20 +144,20 @@ describe("SourceService.update", () => {
 
 describe("SourceService.delete", () => {
   it("removes source", async () => {
-    const { group, service } = await setup();
+    const { sut, seedSource } = setup();
     const source = await seedSource();
 
-    const result = await service.delete(source.id);
+    const result = await sut.delete(source.id);
     expect(result.isOk).toBe(true);
 
-    const list = await repos.sources.all();
+    const list = await sut.all();
     expect(list).toEqual([]);
   });
 
   it("returns NotFound when source does not exist", async () => {
-    const { service } = await setup();
+    const { sut } = setup();
 
-    const result = await service.delete(-1);
+    const result = await sut.delete(-1);
     expect(result.isErr && result.error).toBe("NotFound");
   });
 });

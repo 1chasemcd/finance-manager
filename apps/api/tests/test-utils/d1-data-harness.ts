@@ -32,7 +32,7 @@ export async function createD1DataHarness() {
     transactions: new TransactionDrizzleRepository(db, groupId),
   };
 
-  const seeds = createDataSeeds(repos);
+  const seeds = createDataSeeds({ groupId, ...repos });
 
   return { repos, seeds };
 }
