@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { CategoryService } from "@/category/category.service";
-import { createMockDataHarness } from "../test-utils/data-harness";
+import { createInMemoryDataHarness } from "../test-utils/inmemory-data-harness";
 
 function setup() {
   const {
     repos: { categories },
     seeds: { seedCategory },
-  } = createMockDataHarness();
+  } = createInMemoryDataHarness();
 
   return {
     sut: new CategoryService(categories),

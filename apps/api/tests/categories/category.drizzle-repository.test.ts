@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils/unwrap";
-import { createD1DataHarness } from "../test-utils/data-harness";
+import { createD1DataHarness } from "../test-utils/d1-data-harness";
 
 async function setup() {
   const harness = await createD1DataHarness();
