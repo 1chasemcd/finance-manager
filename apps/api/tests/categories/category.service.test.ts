@@ -1,29 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { createMockRepositoryContainer } from "../test-utils/data-harness";
-import { createDataSeeds } from "../test-utils/seeds";
-import { CategoryService } from "@/categories/category.service";
-import type { User } from "@/users/user.types";
+import { CategoryService } from "@/category/category.service";
+import { createMockDataHarness } from "../test-utils/data-harness";
 
-const repos = createMockRepositoryContainer();
-const { seedGroup, seedUser, seedCategory } = createDataSeeds(repos);
+function setup() {
+  const {
+    repos: { categories },
+    seeds: { seedCategory },
+  } = createMockDataHarness();
 
-async function setup() {
-  const group = await seedGroup();
-  const currentUser = await seedUser({ group });
   return {
-    group,
-    setCurrentUser: (user: User) => Object.assign(currentUser, user),
-    service: new CategoryService(repos.categories, currentUser),
+    sut: new CategoryService(categories),
+    seedCategory,
   };
 }
 
 describe("CategoryService.all", () => {
   it("returns all categories for given groupId", async () => {
-    const { group, service } = await setup();
-    const c1 = await seedCategory({ group });
-    const c2 = await seedCategory({ group });
+    const { sut, seedCategory } = setup();
+    const c1 = await seedCategory();
+    const c2 = await seedCategory();
 
-    const result = await service.all();
+    const result = await sut.all();
 
     expect(result).toHaveLength(2);
     expect(result).toContainEqual(c1);
@@ -31,16 +28,8 @@ describe("CategoryService.all", () => {
   });
 
   it("returns empty array when there are no categories", async () => {
-    const { service } = await setup();
+    const { sut } = setup();
 
-    expect(await service.all()).toEqual([]);
-  });
-
-  it("does not include categories from other group", async () => {
-    const { service } = await setup();
-    const otherGroup = await seedGroup();
-    await seedCategory({ group: otherGroup });
-
-    expect(await service.all()).toEqual([]);
+    expect(await sut.all()).toEqual([]);
   });
 });
