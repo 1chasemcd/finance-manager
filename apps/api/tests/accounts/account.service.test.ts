@@ -35,12 +35,12 @@ function setup() {
   const userRepo = createMockUserRepository(currentUser, users);
   const invites = createMockInviteRepository(currentUser, clock.currentTime);
   const inviteService = new InviteService(userRepo, invites);
-  const service = new AccountService(globalUserRepo, userRepo, inviteService, currentUser);
+  const sut = new AccountService(globalUserRepo, userRepo, inviteService, currentUser);
 
   return {
+    sut,
     clock,
     invites,
-    service,
     me,
     teammate,
     stranger,
@@ -50,9 +50,9 @@ function setup() {
 
 describe("AccountService.getAccountInfo", () => {
   it("returns the current user and their group members without internal ids", async () => {
-    const { service } = setup();
+    const { sut } = setup();
 
-    const info = await service.getAccountInfo();
+    const info = await sut.getAccountInfo();
 
     expect(info.me).toEqual({
       firstName: "Me",
@@ -66,21 +66,21 @@ describe("AccountService.getAccountInfo", () => {
   });
 
   it("omits pendingInvite when there is nothing pending", async () => {
-    const { service } = setup();
+    const { sut } = setup();
 
-    const info = await service.getAccountInfo();
+    const info = await sut.getAccountInfo();
 
     expect(info).not.toHaveProperty("pendingInvite");
   });
 
   it("describes a pending invite with the inviting group's members", async () => {
-    const { service, invites, me, stranger, setCurrentUser } = setup();
+    const { sut, invites, me, stranger, setCurrentUser } = setup();
 
     setCurrentUser(stranger);
     const invite = await unwrap(invites.create(me.email));
 
     setCurrentUser(me);
-    const info = await service.getAccountInfo();
+    const info = await sut.getAccountInfo();
 
     expect(info.pendingInvite).toEqual({
       inviteId: invite.id,
@@ -90,7 +90,7 @@ describe("AccountService.getAccountInfo", () => {
   });
 
   it("reports the oldest pending invite when several exist", async () => {
-    const { service, invites, me, teammate, stranger, clock, setCurrentUser } = setup();
+    const { sut, invites, me, teammate, stranger, clock, setCurrentUser } = setup();
 
     setCurrentUser(stranger);
     await unwrap(invites.create(me.email));
@@ -100,19 +100,19 @@ describe("AccountService.getAccountInfo", () => {
     const oldest = await unwrap(invites.create(me.email));
 
     setCurrentUser(me);
-    const info = await service.getAccountInfo();
+    const info = await sut.getAccountInfo();
 
     expect(info.pendingInvite?.inviteId).toBe(oldest.id);
   });
 
   it("ignores invites addressed to other users", async () => {
-    const { service, invites, me, teammate, stranger, setCurrentUser } = setup();
+    const { sut, invites, me, teammate, stranger, setCurrentUser } = setup();
 
     setCurrentUser(stranger);
     await unwrap(invites.create(teammate.email));
 
     setCurrentUser(me);
-    const info = await service.getAccountInfo();
+    const info = await sut.getAccountInfo();
 
     expect(info).not.toHaveProperty("pendingInvite");
   });

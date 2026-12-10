@@ -1,8 +1,8 @@
 import { usePageHeader } from "@/lib/pageHeader";
 
 function CategoryPatterns() {
-  usePageHeader({ title: "Category Rules" });
-  return <>Category Rules Works!</>;
+  usePageHeader({ title: "Category Patterns" });
+  return <>Category Patterns Works!</>;
 }
 
 export default CategoryPatterns;

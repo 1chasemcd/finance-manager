@@ -1,71 +1,75 @@
 import { describe, expect, it } from "vitest";
-import { createRepositoryContainer } from "../test-utils/repository-container";
-import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
-import { createMockD1 } from "../test-utils/mock-d1";
+import { createD1DataHarness } from "../test-utils/data-harness";
 
-const d1 = createMockD1();
-const repos = createRepositoryContainer(d1);
-const { seedGroup, seedCategory, seedCategoryPattern } = createDataSeeds(repos);
+async function setup() {
+  const harness = await createD1DataHarness();
+  return {
+    sut: harness.repos.categories,
 
-const { categories } = repos;
+    categoryPatterns: harness.repos.categoryPatterns,
+    seedCategory: harness.seeds.seedCategory,
+    seedCategoryPattern: harness.seeds.seedCategoryPattern,
+  };
+}
 
 describe("CategoryDrizzleRepository.byId", () => {
   it("returns category with specified id", async () => {
-    const group = await seedGroup();
-    const category = await seedCategory({ group });
+    const { sut, seedCategory } = await setup();
+    const category = await seedCategory();
 
-    expect(await categories.byId(group.id, category.id)).toEqual({
+    expect(await sut.byId(category.id)).toEqual({
       id: category.id,
       name: category.name,
     });
   });
 
   it("returns undefined when category is not within request group", async () => {
-    const group = await seedGroup();
-    const created = await seedCategory({ group });
-    const otherGroup = await seedGroup();
+    const { sut } = await setup();
+    const { seedCategory: seedCategoryInOtherGroup } = await setup();
+    const created = await seedCategoryInOtherGroup();
 
-    expect(await categories.byId(otherGroup.id, created.id)).toBeUndefined();
+    expect(await sut.byId(created.id)).toBeUndefined();
   });
 
-  it("returns undefined for an unknown groupId and id", async () => {
-    expect(await categories.byId(0, -1)).toBeUndefined();
+  it("returns undefined for an unknown id", async () => {
+    const { sut } = await setup();
+    expect(await sut.byId(-1)).toBeUndefined();
   });
 });
 
 describe("CategoryDrizzleRepository.all", () => {
   it("returns empty array when there are no categories", async () => {
-    const group = await seedGroup();
+    const { sut } = await setup();
 
-    expect(await categories.all(group.id)).toEqual([]);
+    expect(await sut.all()).toEqual([]);
   });
 
   it("does not include categories from other group", async () => {
-    const group = await seedGroup();
-    await seedCategory({ group });
-    const otherGroup = await seedGroup();
+    const { sut } = await setup();
+    const { seedCategory: seedCategoryInOtherGroup } = await setup();
+    await seedCategoryInOtherGroup();
 
-    expect(await categories.all(otherGroup.id)).toEqual([]);
+    expect(await sut.all()).toEqual([]);
   });
 
-  it("returns all categories for given groupId", async () => {
-    const group = await seedGroup();
-    const c1 = await seedCategory({ group });
-    const c2 = await seedCategory({ group });
+  it("returns all sut for given groupId", async () => {
+    const { sut, seedCategory } = await setup();
+    const c1 = await seedCategory();
+    const c2 = await seedCategory();
 
-    expect((await categories.all(group.id)).sort()).toEqual([c1, c2].sort());
+    expect((await sut.all()).sort()).toEqual([c1, c2].sort());
   });
 });
 
 describe("CategoryDrizzleRepository.create", () => {
   it("adds category to db and returns same category", async () => {
+    const { sut } = await setup();
+
     const name = "Groceries";
 
-    const group = await seedGroup();
-
-    const returned = await unwrap(categories.create(group.id, { name }));
-    const created = await categories.byId(group.id, returned.id);
+    const returned = await unwrap(sut.create({ name }));
+    const created = await sut.byId(returned.id);
 
     expect(returned.id).greaterThan(0);
     expect(returned).toEqual({
@@ -76,39 +80,40 @@ describe("CategoryDrizzleRepository.create", () => {
   });
 
   it("returns err when name is duplicate within the group", async () => {
-    const group = await seedGroup();
-    const existing = await seedCategory({ group });
+    const { sut, seedCategory } = await setup();
+    const existing = await seedCategory();
 
-    const result = await categories.create(group.id, { name: existing.name });
+    const result = await sut.create({ name: existing.name });
 
     expect(result.isErr).toBe(true);
   });
 
   it("allows the same name in a different group", async () => {
-    const group = await seedGroup();
-    const existing = await seedCategory({ group });
-    const otherGroup = await seedGroup();
+    const { sut } = await setup();
+    const { seedCategory: seedCategoryInOtherGroup } = await setup();
 
-    const result = await categories.create(otherGroup.id, { name: existing.name });
+    const existing = await seedCategoryInOtherGroup();
 
+    const result = await sut.create({ name: existing.name });
     expect(result.isOk).toBe(true);
   });
 });
 
 describe("CategoryDrizzleRepository.update", () => {
   it("updates category", async () => {
+    const { sut, seedCategory } = await setup();
+
     const name = "Dining";
 
-    const group = await seedGroup();
-    const category = await seedCategory({ group });
+    const category = await seedCategory();
 
-    const result = await categories.update(group.id, category.id, {
+    const result = await sut.update(category.id, {
       name,
     });
 
     expect(result.isOk).toBe(true);
 
-    const updated = await categories.byId(group.id, category.id);
+    const updated = await sut.byId(category.id);
 
     expect(updated).toEqual({
       id: category.id,
@@ -117,11 +122,11 @@ describe("CategoryDrizzleRepository.update", () => {
   });
 
   it("returns err when name is duplicate", async () => {
-    const group = await seedGroup();
-    const existing = await seedCategory({ group });
-    const toUpdate = await seedCategory({ group });
+    const { sut, seedCategory } = await setup();
+    const existing = await seedCategory();
+    const toUpdate = await seedCategory();
 
-    const result = await categories.update(group.id, toUpdate.id, {
+    const result = await sut.update(toUpdate.id, {
       name: existing.name,
     });
 
@@ -129,10 +134,23 @@ describe("CategoryDrizzleRepository.update", () => {
   });
 
   it("returns err when category does not exist", async () => {
-    const group = await seedGroup();
+    const { sut } = await setup();
 
-    const result = await categories.update(group.id, -1, {
+    const result = await sut.update(-1, {
       name: "Missing",
+    });
+
+    expect(result.isErr).toBe(true);
+  });
+
+  it("returns err when category to update is in other group", async () => {
+    const { sut } = await setup();
+    const { seedCategory: seedCategoryInOtherGroup } = await setup();
+
+    const category = await seedCategoryInOtherGroup();
+
+    const result = await sut.update(category.id, {
+      name: "New Name",
     });
 
     expect(result.isErr).toBe(true);
@@ -141,33 +159,42 @@ describe("CategoryDrizzleRepository.update", () => {
 
 describe("CategoryDrizzleRepository.delete", () => {
   it("removes category", async () => {
-    const group = await seedGroup();
-    const category = await seedCategory({ group });
+    const { sut, seedCategory } = await setup();
+    const category = await seedCategory();
 
-    const result = await categories.delete(group.id, category.id);
+    const result = await sut.delete(category.id);
 
     expect(result.isOk).toBe(true);
-    expect(await categories.all(group.id)).toEqual([]);
+    expect(await sut.all()).toEqual([]);
+  });
+
+  it("removes assigned category patterns", async () => {
+    const { sut, categoryPatterns, seedCategory, seedCategoryPattern } = await setup();
+    const category = await seedCategory();
+    await seedCategoryPattern({ category });
+    await seedCategoryPattern({ category });
+
+    expect((await categoryPatterns.all()).length).toBe(2);
+    const result = await sut.delete(category.id);
+
+    expect(result.isOk).toBe(true);
+    expect((await categoryPatterns.all()).length).toBe(0);
   });
 
   it("returns err when category does not exist", async () => {
-    const group = await seedGroup();
+    const { sut } = await setup();
 
-    const result = await categories.delete(group.id, -1);
-
+    const result = await sut.delete(-1);
     expect(result.isErr).toBe(true);
   });
 
-  it("removes assigned category rules", async () => {
-    const group = await seedGroup();
-    const category = await seedCategory({ group });
-    await seedCategoryPattern({ group, category });
-    await seedCategoryPattern({ group, category });
+  it("returns err when category to delete is in other group", async () => {
+    const { sut } = await setup();
+    const { seedCategory: seedCategoryInOtherGroup } = await setup();
 
-    expect((await repos.categoryPatterns.all(group.id)).length).toBe(2);
-    const result = await categories.delete(group.id, category.id);
+    const category = await seedCategoryInOtherGroup();
 
-    expect(result.isOk).toBe(true);
-    expect((await repos.categoryPatterns.all(group.id)).length).toBe(0);
+    const result = await sut.delete(category.id);
+    expect(result.isErr).toBe(true);
   });
 });

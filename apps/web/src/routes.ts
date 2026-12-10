@@ -29,7 +29,7 @@ export const paths = {
   categories: "/categories",
   sources: "/sources",
   fileFormats: "/fileformats",
-  categoryPatterns: "/categoryrules",
+  categoryPatterns: "/categorypatterns",
   account: "/account",
   debugConsole: "/debug",
   notFound: "*",
@@ -86,7 +86,7 @@ export const navEntries: RouteEntry[] = [
   }),
   route({
     path: paths.categoryPatterns,
-    label: "Category Rules",
+    label: "Category Patterns",
     Icon: Rule,
     Component: CategoryPatterns,
   }),

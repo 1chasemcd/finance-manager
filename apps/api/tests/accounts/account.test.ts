@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createAppHarness } from "../test-utils/app-harness";
-import type { AccountInfo } from "@/accounts/account.types";
+import type { AccountInfo } from "@/account/account.types";
 import { invariant } from "@finapp/result";
 
 const { app, register } = createAppHarness();

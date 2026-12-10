@@ -1,28 +1,40 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "path";
-import { afterAll } from "vitest";
+import { afterAll, onTestFinished } from "vitest";
 
 interface D1Migration {
   name: string;
   queries: string[];
 }
 
-let d1: D1Database | undefined = undefined;
+let d1: Promise<D1Database> | undefined = undefined;
+let disposalNeeded = true;
 
-export async function createMockD1(): Promise<D1Database> {
-  if (d1 === undefined) {
-    const { Miniflare } = await import("miniflare");
-    const miniflare = new Miniflare({
-      modules: true,
-      script: "",
-      d1Databases: ["D1"],
+export function createMockD1(): Promise<D1Database> {
+  d1 ??= initializeD1();
+
+  if (disposalNeeded) {
+    disposalNeeded = false;
+    onTestFinished(async () => {
+      if (d1) await clearD1(await d1);
+      disposalNeeded = true;
     });
-    d1 = (await miniflare.getD1Database("D1")) as D1Database;
-    const migrations = await loadMigrations();
-    await applyMigrations(d1, migrations);
+  }
+  return d1;
+}
 
-    afterAll(() => miniflare.dispose());
-  } else await clearD1(d1);
+async function initializeD1(): Promise<D1Database> {
+  const { Miniflare } = await import("miniflare");
+  const miniflare = new Miniflare({
+    modules: true,
+    script: "",
+    d1Databases: ["D1"],
+  });
+  const d1 = (await miniflare.getD1Database("D1")) as D1Database;
+  const migrations = await loadMigrations();
+  await applyMigrations(d1, migrations);
+
+  afterAll(() => miniflare.dispose());
 
   return d1;
 }
