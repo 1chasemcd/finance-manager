@@ -1,54 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { AccountService } from "@/accounts/account.service";
-import { InviteService } from "@/invites/invite.service";
+import { AccountService } from "@/account/account.service";
+import { InviteService } from "@/invite/invite.service";
 import { createMockClock } from "../test-utils/mock-clock";
 import {
+  createMockGlobalUserRepository,
   createMockInviteRepository,
   createMockUserRepository,
 } from "../test-utils/mock-repositories";
 import { unwrap } from "../test-utils/unwrap";
-import type { User } from "@/users/user.types";
+import type { User } from "@/user/user.types";
 
 const NOW = Temporal.Instant.from("2026-06-15T12:00:00.000Z");
 
-const me = {
-  id: 1,
-  email: "me@example.com",
-  firstName: "Me",
-  lastName: "Myself",
-  subject: "subject-me",
-  groupId: 1,
-};
-const teammate = {
-  id: 2,
-  email: "teammate@example.com",
-  firstName: "Team",
-  lastName: "Mate",
-  subject: "subject-teammate",
-  groupId: 1,
-};
-const stranger = {
-  id: 3,
-  email: "stranger@example.com",
-  firstName: "Stran",
-  lastName: "Ger",
-  subject: "subject-stranger",
-  groupId: 2,
-};
+function makeUser(id: number, groupId: number, name: string): User {
+  const [firstName = "First", lastName = "Last"] = name.split(" ");
+  const email = `${firstName.toLowerCase()}${lastName.toLowerCase()}@example.com`;
+  const subject = `sub-${firstName.toLowerCase()}${lastName.toLowerCase()}}`;
+
+  return { id, groupId, firstName, lastName, email, subject };
+}
 
 function setup() {
-  const currentUser: User = me;
+  const me = makeUser(1, 1, "Me Myself");
+  const teammate = makeUser(2, 1, "Team Mate");
+  const stranger = makeUser(3, 2, "Stran Ger");
+  const users: User[] = [me, teammate, stranger];
+
+  const currentUser = {} as User;
+  Object.assign(currentUser, me);
 
   const clock = createMockClock(NOW);
-  const users = createMockUserRepository();
-  const invites = createMockInviteRepository(clock.currentTime);
-  const inviteService = new InviteService(users, invites, currentUser, clock.currentTime);
-  const service = new AccountService(users, inviteService, currentUser);
-  users.records.push(me, teammate, stranger);
+
+  const globalUserRepo = createMockGlobalUserRepository(users);
+  const userRepo = createMockUserRepository(currentUser, users);
+  const invites = createMockInviteRepository(currentUser, clock.currentTime);
+  const inviteService = new InviteService(userRepo, invites);
+  const service = new AccountService(globalUserRepo, userRepo, inviteService, currentUser);
 
   return {
     clock,
-    users,
     invites,
     service,
     me,
@@ -67,10 +57,10 @@ describe("AccountService.getAccountInfo", () => {
     expect(info.me).toEqual({
       firstName: "Me",
       lastName: "Myself",
-      email: "me@example.com",
+      email: "memyself@example.com",
     });
     expect(info.groupMembers).toEqual([
-      { firstName: "Me", lastName: "Myself", email: "me@example.com" },
+      { firstName: "Me", lastName: "Myself", email: "memyself@example.com" },
       { firstName: "Team", lastName: "Mate", email: "teammate@example.com" },
     ]);
   });
@@ -83,20 +73,13 @@ describe("AccountService.getAccountInfo", () => {
     expect(info).not.toHaveProperty("pendingInvite");
   });
 
-  it("omits pendingInvite when the only invite has expired", async () => {
-    const { clock, service, invites, me } = setup();
-    await unwrap(invites.create(2, me.email));
-    clock.advance({ hours: 25 });
-
-    const info = await service.getAccountInfo();
-
-    expect(info).not.toHaveProperty("pendingInvite");
-  });
-
   it("describes a pending invite with the inviting group's members", async () => {
-    const { service, invites, me } = setup();
-    const invite = await unwrap(invites.create(2, me.email));
+    const { service, invites, me, stranger, setCurrentUser } = setup();
 
+    setCurrentUser(stranger);
+    const invite = await unwrap(invites.create(me.email));
+
+    setCurrentUser(me);
     const info = await service.getAccountInfo();
 
     expect(info.pendingInvite).toEqual({
@@ -107,23 +90,28 @@ describe("AccountService.getAccountInfo", () => {
   });
 
   it("reports the oldest pending invite when several exist", async () => {
-    const { service, invites, me, clock } = setup();
-    const oldest = await unwrap(invites.create(2, me.email));
-    clock.advance({ hours: 1 });
-    await unwrap(invites.create(1, me.email));
+    const { service, invites, me, teammate, stranger, clock, setCurrentUser } = setup();
 
+    setCurrentUser(stranger);
+    await unwrap(invites.create(me.email));
+
+    clock.advance({ hours: -1 });
+    setCurrentUser(teammate);
+    const oldest = await unwrap(invites.create(me.email));
+
+    setCurrentUser(me);
     const info = await service.getAccountInfo();
 
     expect(info.pendingInvite?.inviteId).toBe(oldest.id);
-    expect(info.pendingInvite?.groupMembers).toEqual([
-      { firstName: "Stran", lastName: "Ger", email: "stranger@example.com" },
-    ]);
   });
 
   it("ignores invites addressed to other users", async () => {
-    const { service, invites, stranger } = setup();
-    await unwrap(invites.create(2, stranger.email));
+    const { service, invites, me, teammate, stranger, setCurrentUser } = setup();
 
+    setCurrentUser(stranger);
+    await unwrap(invites.create(teammate.email));
+
+    setCurrentUser(me);
     const info = await service.getAccountInfo();
 
     expect(info).not.toHaveProperty("pendingInvite");

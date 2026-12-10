@@ -2,7 +2,7 @@ import { err, ok, type Result } from "@finapp/result";
 import type { Invite } from "./invite.types";
 import type { Db } from "@/db/client";
 import { invites } from "@/db/schema";
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { User } from "@/user/user.types";
 
 export interface InviteRepository {
@@ -29,10 +29,6 @@ export class InviteDrizzleRepository implements InviteRepository {
       .where(and(eq(invites.emailToInvite, this.currentUser.email), eq(invites.id, id)));
     if (res.meta.changes === 0) return err();
     return ok();
-  }
-
-  async deleteExpired(expirationDate: Temporal.Instant): Promise<void> {
-    await this.db.delete(invites).where(lt(invites.createdAt, expirationDate));
   }
 
   async create(emailToInvite: string): Promise<Result<Invite>> {

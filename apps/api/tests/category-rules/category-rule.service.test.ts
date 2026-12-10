@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createMockRepositoryContainer } from "../test-utils/mock-repository-container";
+import { createMockRepositoryContainer } from "../test-utils/data-harness";
 import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
 import { CategoryPatternService } from "@/category-rules/category-rule.service";

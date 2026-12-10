@@ -24,6 +24,7 @@ import { UserDrizzleRepository } from "./user/user.repository";
 import type { GroupId } from "./core/group-id";
 import { GlobalUserDrizzleRepository } from "./user/global-user.repository";
 import { GlobalUserService } from "./user/global-user.service";
+import { GlobalGroupDrizzleRepository } from "./user/global-group.repository";
 
 export type Services = ServicesType<typeof container>;
 export const container = createContainer<WorkerBindings>()
@@ -36,14 +37,15 @@ export const container = createContainer<WorkerBindings>()
   .add("currentUser", ({ s }) => s.currentUserService().require())
   .add("groupId", ({ s }) => s.currentUser().groupId as GroupId)
 
+  .add("globalGroupRepo", ({ s }) => new GlobalGroupDrizzleRepository(s.db()))
+  .add("globalUserRepo", ({ s }) => new GlobalUserDrizzleRepository(s.db()))
+
   .add("batchRepo", ({ s }) => new BatchDrizzleRepository(s.db(), s.groupId()))
   .add("budgetRepo", ({ s }) => new BudgetDrizzleRepository(s.db(), s.groupId()))
   .add("budgetCategoryRepo", ({ s }) => new BudgetCategoryDrizzleRepository(s.db(), s.groupId()))
   .add("categoryRepo", ({ s }) => new CategoryDrizzleRepository(s.db(), s.groupId()))
   .add("categoryPatternRepo", ({ s }) => new CategoryPatternDrizzleRepository(s.db(), s.groupId()))
   .add("fileFormatRepo", ({ s }) => new FileFormatDrizzleRepository(s.db(), s.groupId()))
-  .add("globalUserRepo", ({ s }) => new GlobalUserDrizzleRepository(s.db()))
-
   .add("inviteRepo", ({ s }) => new InviteDrizzleRepository(s.db(), s.currentUser()))
   .add("sourceRepo", ({ s }) => new SourceDrizzleRepository(s.db(), s.groupId()))
   .add("transactionRepo", ({ s }) => new TransactionDrizzleRepository(s.db(), s.groupId()))
@@ -58,7 +60,10 @@ export const container = createContainer<WorkerBindings>()
   .add("categoryService", ({ s }) => new CategoryService(s.categoryRepo()))
   .add("categoryPatternService", ({ s }) => new CategoryPatternService(s.categoryPatternRepo()))
   .add("fileFormatService", ({ s }) => new FileFormatService(s.fileFormatRepo()))
-  .add("globalUserService", ({ s }) => new GlobalUserService(s.globalUserRepo()))
+  .add(
+    "globalUserService",
+    ({ s }) => new GlobalUserService(s.globalGroupRepo(), s.globalUserRepo()),
+  )
   .add("sourceService", ({ s }) => new SourceService(s.sourceRepo()))
   .add("transactionService", ({ s }) => new TransactionService(s.transactionRepo()))
   .add("userService", ({ s }) => new UserService(s.userRepo()));

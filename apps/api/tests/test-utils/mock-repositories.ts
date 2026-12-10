@@ -1,24 +1,22 @@
 import { Err, err, Ok, ok, type Result } from "@finapp/result";
-import type { InviteRepository } from "@/invites/invite.repository";
-import type { Invite } from "@/invites/invite.types";
-import type { GroupRepository } from "@/groups/group.repository";
-import type { Group } from "@/groups/group.types";
-import type { User } from "@/users/user.types";
-import type { UserRepository } from "@/users/user.repository";
-import type { Source } from "@/sources/source.types";
-import type { SourceRepository } from "@/sources/source.repository";
-import type { FileFormatRepository } from "@/file-formats/file-format.repository";
-import type { FileFormat } from "@/file-formats/file-format.types";
-import type { CategoryRepository } from "@/categories/category.repository";
-import type { Category } from "@/categories/category.types";
-import type { CategoryPatternRepository } from "@/category-rules/category-rule.repository";
-import type { CategoryPattern } from "@/category-rules/category-rule.types";
-import type { TransactionRepository } from "@/transactions/transaction.repository";
+import type { InviteRepository } from "@/invite/invite.repository";
+import type { Invite } from "@/invite/invite.types";
+import type { User } from "@/user/user.types";
+import type { UserRepository } from "@/user/user.repository";
+import type { Source } from "@/source/source.types";
+import type { SourceRepository } from "@/source/source.repository";
+import type { FileFormatRepository } from "@/file-format/file-format.repository";
+import type { FileFormat } from "@/file-format/file-format.types";
+import type { CategoryRepository } from "@/category/category.repository";
+import type { Category } from "@/category/category.types";
+import type { CategoryPatternRepository } from "@/categorization/category-pattern.repository";
+import type { CategoryPattern } from "@/categorization/category-pattern.types";
+import type { TransactionRepository } from "@/transaction/transaction.repository";
 import type {
   CreateTransactionInput,
   SearchTransactionsInput,
   Transaction,
-} from "@/transactions/transaction.types";
+} from "@/transaction/transaction.types";
 import type {
   WriteCategoryRequest,
   CreateSourceRequest,
@@ -26,11 +24,14 @@ import type {
   WriteCategoryPatternRequest,
   WriteFileFormatRequest,
 } from "@finapp/schema";
-import type { BatchRepository } from "@/batches/batch.repository";
-import type { Batch, CreateBatchInput } from "@/batches/batch.types";
-import type { Budget, BudgetCategory, WriteBudgetInput } from "@/budgets/budget.types";
-import type { BudgetRepository } from "@/budgets/budget.repository";
-import type { BudgetCategoryRepository } from "@/budgets/budget-category.repository";
+import type { BatchRepository } from "@/batch/batch.repository";
+import type { Batch, CreateBatchInput } from "@/batch/batch.types";
+import type { Budget, BudgetCategory, WriteBudgetInput } from "@/budget/budget.types";
+import type { BudgetRepository } from "@/budget/budget.repository";
+import type { BudgetCategoryRepository } from "@/budget/budget-category.repository";
+import type { GlobalUserRepository } from "@/user/global-user.repository";
+import type { GlobalGroupRepository } from "@/user/global-group.repository";
+import type { GroupId } from "@/core/group-id";
 
 // ----------------------------------------------------------------------------
 // Types
@@ -44,17 +45,11 @@ interface Entity {
   id: number;
 }
 
-type WithGroup<T> = T & { groupId: number };
-type OmitEntity<T> = Omit<T, "id" | "groupId">;
+type OmitId<T> = Omit<T, "id">;
 
 // ----------------------------------------------------------------------------
 // Utils
 // ----------------------------------------------------------------------------
-
-function omitGroup<T>(data: WithGroup<T>): T {
-  const { groupId: _, ...rest } = data;
-  return rest as T;
-}
 
 function errorOn<T>(records: T[], predicate: (x: T) => boolean): Promise<Err<void>> | false {
   return records.find(predicate) === undefined ? false : Promise.resolve(err());
@@ -72,12 +67,6 @@ function remove<T>(records: T[], predicate: (value: T) => boolean): Promise<Resu
   return Promise.resolve(ok());
 }
 
-function removeMany<T>(records: T[], predicate: (value: T) => boolean): Promise<void> {
-  const remaining = records.filter((x) => !predicate(x));
-  records.splice(0, records.length, ...remaining);
-  return Promise.resolve();
-}
-
 function find<T>(records: T[], predicate: (value: T) => boolean) {
   return Promise.resolve(records.find(predicate));
 }
@@ -89,50 +78,43 @@ function filter<T>(records: T[], predicate: (value: T) => boolean) {
 // Repository Capabilities
 // ----------------------------------------------------------------------------
 
-function byIdCapability<T extends Entity>(
-  records: WithGroup<T>[],
-): (groupId: number, id: number) => Promise<T | undefined>;
+function byIdCapability<T extends Entity>(records: T[]): (id: number) => Promise<T | undefined>;
 function byIdCapability<T extends Entity, U>(
-  records: WithGroup<T>[],
+  records: T[],
   mapper?: (record: T) => U,
-): (groupId: number, id: number) => Promise<U | undefined>;
-function byIdCapability<T extends Entity, U>(records: WithGroup<T>[], mapper?: (record: T) => U) {
-  return (groupId: number, id: number) => {
-    const found = records.find((x) => x.groupId === groupId && x.id === id);
-    return mapper
-      ? Promise.resolve(found && mapper(omitGroup(found)))
-      : Promise.resolve(found && omitGroup(found));
+): (id: number) => Promise<U | undefined>;
+function byIdCapability<T extends Entity, U>(records: T[], mapper?: (record: T) => U) {
+  return (id: number) => {
+    const found = records.find((x) => x.id === id);
+    return mapper ? Promise.resolve(found && mapper(found)) : Promise.resolve(found && found);
   };
 }
 
-function allCapability<T extends Entity>(records: WithGroup<T>[]) {
-  return (groupId: number): Promise<T[]> => {
-    return Promise.resolve(records.filter((x) => x.groupId === groupId).map(omitGroup));
-  };
+function allCapability<T extends Entity>(records: T[]) {
+  return () => Promise.resolve(records);
 }
 
 function createCapability<T extends Entity, CreateType>(
-  records: WithGroup<T>[],
-  mapper: (input: CreateType) => OmitEntity<T>,
+  records: T[],
+  mapper: (input: CreateType) => OmitId<T>,
 ) {
   let nextId = 1;
-  return (groupId: number, input: CreateType): Promise<Result<T>> => {
+  return (input: CreateType): Promise<Result<T>> => {
     const toInsert = {
       ...mapper(input),
       id: nextId++,
-      groupId,
-    } as WithGroup<T>;
+    } as T;
     records.push(toInsert);
-    return Promise.resolve(ok(omitGroup(toInsert)));
+    return Promise.resolve(ok(toInsert));
   };
 }
 
 function updateCapability<T extends Entity, UpdateType>(
-  records: WithGroup<T>[],
-  mapper: (input: UpdateType) => OmitEntity<T>,
+  records: T[],
+  mapper: (input: UpdateType) => OmitId<T>,
 ) {
-  return (groupId: number, id: number, input: UpdateType): Promise<Result> => {
-    const toUpdate = records.find((x) => x.groupId === groupId && x.id === id);
+  return (id: number, input: UpdateType): Promise<Result> => {
+    const toUpdate = records.find((x) => x.id === id);
     if (!toUpdate) return Promise.resolve(err());
 
     Object.assign(toUpdate, mapper(input));
@@ -140,9 +122,9 @@ function updateCapability<T extends Entity, UpdateType>(
   };
 }
 
-function deleteCapability<T extends Entity>(records: WithGroup<T>[]) {
-  return (groupId: number, id: number): Promise<Result> => {
-    return remove(records, (x) => x.groupId === groupId && x.id === id);
+function deleteCapability(records: Entity[]) {
+  return (id: number): Promise<Result> => {
+    return remove(records, (x) => x.id === id);
   };
 }
 
@@ -150,46 +132,45 @@ function deleteCapability<T extends Entity>(records: WithGroup<T>[]) {
 // Repositories
 // ----------------------------------------------------------------------------
 
-type MockUserRepository = UserRepository & MockRepository<User>;
-
-export function createMockUserRepository(): MockUserRepository {
-  const records: User[] = [];
-  let nextId = 1;
-
-  return {
-    records,
-    bySubject: (subject) => find(records, (x) => x.subject === subject),
-    byEmail: (email) => find(records, (x) => x.email === email),
-    byGroup: (groupId) => filter(records, (x) => x.groupId === groupId),
-    byGroupAndEmail: (groupId, email) =>
-      find(records, (x) => x.groupId === groupId && x.email === email),
-    create: (input) =>
-      errorOn(records, (x) => x.email === input.email || x.subject === input.subject) ||
-      push(records, { id: nextId++, ...input }),
-    update: (id, input) => {
-      const user = records.find((user) => user.id === id);
-      if (!user) return Promise.resolve(err());
-      user.groupId = input.groupId;
-      return Promise.resolve(ok());
-    },
-  };
-}
-
-type MockGroupRepository = GroupRepository & MockRepository<Group>;
+type MockGroupRepository = GlobalGroupRepository & MockRepository<GroupId>;
 
 export function createMockGroupRepository(): MockGroupRepository {
-  const records: Group[] = [];
+  const records: GroupId[] = [];
   let id = 0;
 
   return {
     records,
-    create: () => push(records, { id: id++ }).then((x) => x.data),
+    create: () => push(records, id++ as GroupId).then((x) => x.data),
+  };
+}
+
+export function createMockGlobalUserRepository(records: User[] = []): GlobalUserRepository {
+  let nextId = 0;
+  return {
+    bySubject: (subject) => find(records, (x) => x.subject === subject),
+    byGroup: (groupId) => filter(records, (x) => x.groupId === groupId),
+    create: (input) =>
+      errorOn(records, (x) => x.email === input.email || x.subject === input.subject) ||
+      push(records, { id: nextId++, ...input }),
+  };
+}
+
+export function createMockUserRepository(currentUser: User, records: User[] = []): UserRepository {
+  return {
+    all: () => filter(records, (x) => x.groupId === currentUser.groupId),
+    changeCurrentUserGroup: (groupId) => {
+      const user = records.find((x) => x.id === currentUser.id);
+      if (!user) return Promise.resolve(err());
+      user.groupId = groupId;
+      return Promise.resolve(ok());
+    },
   };
 }
 
 type MockInviteRepository = InviteRepository & MockRepository<Invite>;
 
 export function createMockInviteRepository(
+  currentUser: User,
   currentTime: () => Temporal.Instant = Temporal.Now.instant,
 ): MockInviteRepository {
   const records: Invite[] = [];
@@ -197,20 +178,26 @@ export function createMockInviteRepository(
 
   return {
     records,
-    create: (groupId, emailToInvite) =>
-      errorOn(records, (x) => x.groupId === groupId && x.emailToInvite === emailToInvite) ||
-      push(records, { id: nextId++, groupId, emailToInvite, createdAt: currentTime() }),
-    byEmail: (email) => filter(records, (x) => x.emailToInvite === email),
+    byCurrentUser: () => filter(records, (x) => x.emailToInvite === currentUser.email),
+    create: (emailToInvite) =>
+      errorOn(
+        records,
+        (x) => x.groupId === currentUser.groupId && x.emailToInvite === emailToInvite,
+      ) ||
+      push(records, {
+        id: nextId++,
+        groupId: currentUser.groupId,
+        emailToInvite,
+        createdAt: currentTime(),
+      }),
     delete: (id) => remove(records, (x) => x.id === id),
-    deleteExpired: (oldestDate: Temporal.Instant) =>
-      removeMany(records, (x) => Temporal.Instant.compare(x.createdAt, oldestDate) < 0),
   };
 }
 
-type MockFileFormatRepository = FileFormatRepository & MockRepository<WithGroup<FileFormat>>;
+type MockFileFormatRepository = FileFormatRepository & MockRepository<FileFormat>;
 
 export function createMockFileFormatRepository(): MockFileFormatRepository {
-  const records: WithGroup<FileFormat>[] = [];
+  const records: FileFormat[] = [];
 
   const mapper = (input: WriteFileFormatRequest) => ({
     ...input,
@@ -228,10 +215,10 @@ export function createMockFileFormatRepository(): MockFileFormatRepository {
   };
 }
 
-type MockCategoryRepository = CategoryRepository & MockRepository<WithGroup<Category>>;
+type MockCategoryRepository = CategoryRepository & MockRepository<Category>;
 
 export function createMockCategoryRepository(): MockCategoryRepository {
-  const records: WithGroup<Category>[] = [];
+  const records: Category[] = [];
 
   const mapper = (input: WriteCategoryRequest) => input;
 
@@ -245,11 +232,10 @@ export function createMockCategoryRepository(): MockCategoryRepository {
   };
 }
 
-type MockCategoryPatternRepository = CategoryPatternRepository &
-  MockRepository<WithGroup<CategoryPattern>>;
+type MockCategoryPatternRepository = CategoryPatternRepository & MockRepository<CategoryPattern>;
 
 export function createMockCategoryPatternRepository(): MockCategoryPatternRepository {
-  const records: WithGroup<CategoryPattern>[] = [];
+  const records: CategoryPattern[] = [];
 
   const mapper = (input: WriteCategoryPatternRequest) => input;
 
@@ -261,10 +247,10 @@ export function createMockCategoryPatternRepository(): MockCategoryPatternReposi
   };
 }
 
-type MockTransactionRepository = TransactionRepository & MockRepository<WithGroup<Transaction>>;
+type MockTransactionRepository = TransactionRepository & MockRepository<Transaction>;
 
 export function createMockTransactionRepository(): MockTransactionRepository {
-  const records: WithGroup<Transaction>[] = [];
+  const records: Transaction[] = [];
 
   const mapper = (input: CreateTransactionInput) => ({
     ...input,
@@ -274,7 +260,7 @@ export function createMockTransactionRepository(): MockTransactionRepository {
   return {
     records,
     byId: byIdCapability(records),
-    search: (groupId, input: SearchTransactionsInput) => {
+    search: (input: SearchTransactionsInput) => {
       const {
         page = 0,
         limit = 50,
@@ -287,7 +273,6 @@ export function createMockTransactionRepository(): MockTransactionRepository {
       } = input;
 
       const filtered = records
-        .filter((transaction) => transaction.groupId === groupId)
         .filter(
           (transaction) =>
             minDate === undefined || Temporal.PlainDate.compare(transaction.date, minDate) >= 0,
@@ -303,9 +288,7 @@ export function createMockTransactionRepository(): MockTransactionRepository {
 
       const transactions = filtered
         .sort((a, b) => a.date.until(b.date).total("milliseconds"))
-        .slice(page * limit, page * limit + limit)
-        .map(omitGroup);
-
+        .slice(page * limit, page * limit + limit);
       const count = filtered.length;
 
       return Promise.resolve({ transactions, count });
@@ -314,10 +297,10 @@ export function createMockTransactionRepository(): MockTransactionRepository {
   };
 }
 
-type MockSourceRepository = SourceRepository & MockRepository<WithGroup<Source>>;
+type MockSourceRepository = SourceRepository & MockRepository<Source>;
 
 export function createMockSourceRepository(): MockSourceRepository {
-  const records: WithGroup<Source>[] = [];
+  const records: Source[] = [];
 
   const mapper = (input: CreateSourceRequest | UpdateSourceRequest) => ({
     ...input,
@@ -335,12 +318,12 @@ export function createMockSourceRepository(): MockSourceRepository {
   };
 }
 
-type MockBatchRepository = BatchRepository & MockRepository<WithGroup<Batch>>;
+type MockBatchRepository = BatchRepository & MockRepository<Batch>;
 
 export function createMockBatchRepository(
   currentTime: () => Temporal.Instant = Temporal.Now.instant,
 ): MockBatchRepository {
-  const records: WithGroup<Batch>[] = [];
+  const records: Batch[] = [];
 
   const createMapper = (input: CreateBatchInput) => ({
     ...input,
@@ -355,10 +338,10 @@ export function createMockBatchRepository(
   };
 }
 
-type MockBudgetRepository = BudgetRepository & MockRepository<WithGroup<Budget>>;
+type MockBudgetRepository = BudgetRepository & MockRepository<Budget>;
 
 export function createMockBudgetRepository(): MockBudgetRepository {
-  const records: WithGroup<Budget>[] = [];
+  const records: Budget[] = [];
 
   const mapper = (input: WriteBudgetInput) => input;
 
@@ -373,20 +356,18 @@ export function createMockBudgetRepository(): MockBudgetRepository {
 }
 
 type MockBudgetCategoryRepository = BudgetCategoryRepository &
-  MockRepository<WithGroup<{ budgetId: number; categories: BudgetCategory[] }>>;
+  MockRepository<{ budgetId: number; categories: BudgetCategory[] }>;
 
 export function createMockBudgetCategoryRepository(): MockBudgetCategoryRepository {
-  const records: WithGroup<{ budgetId: number; categories: BudgetCategory[] }>[] = [];
+  const records: { budgetId: number; categories: BudgetCategory[] }[] = [];
 
   return {
     records,
-    byBudget: (groupId, budgetId) =>
-      find(records, (x) => x.groupId === groupId && x.budgetId === budgetId).then(
-        (x) => x?.categories ?? [],
-      ),
-    setCategoriesForBudget: async (groupId, budgetId, categories) => {
-      await remove(records, (x) => x.groupId === groupId && x.budgetId === budgetId);
-      await push(records, { groupId, budgetId, categories });
+    byBudget: (budgetId) =>
+      find(records, (x) => x.budgetId === budgetId).then((x) => x?.categories ?? []),
+    setCategoriesForBudget: async (budgetId, categories) => {
+      await remove(records, (x) => x.budgetId === budgetId);
+      await push(records, { budgetId, categories });
       return ok();
     },
   };

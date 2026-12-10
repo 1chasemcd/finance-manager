@@ -1,6 +1,7 @@
 import type { GlobalUserRepository } from "@/user/global-user.repository";
 import type { User } from "@/user/user.types";
 import type { Result } from "@finapp/result";
+import type { GlobalGroupRepository } from "./global-group.repository";
 
 interface OnboardUserInput {
   email: string;
@@ -9,7 +10,10 @@ interface OnboardUserInput {
 }
 
 export class GlobalUserService {
-  constructor(private readonly users: GlobalUserRepository) {}
+  constructor(
+    private readonly groups: GlobalGroupRepository,
+    private readonly users: GlobalUserRepository,
+  ) {}
 
   async findUser(sub: string): Promise<User | undefined> {
     return this.users.bySubject(sub);
@@ -18,11 +22,13 @@ export class GlobalUserService {
   async onboardUser(input: OnboardUserInput): Promise<Result<User>> {
     const { firstName, lastName } = splitName(input.name);
 
+    const groupId = await this.groups.create();
     return this.users.create({
       email: input.email,
       firstName,
       lastName,
       subject: input.sub,
+      groupId,
     });
   }
 }

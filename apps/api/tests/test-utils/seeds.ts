@@ -1,20 +1,39 @@
-import type { Group } from "@/groups/group.types";
-import type { RepositoryContainer } from "./repository-container";
 import { beforeEach } from "vitest";
+import type { CreateUserInput, User } from "@/user/user.types";
 import { unwrap } from "./unwrap";
-import type { CreateUserInput, User } from "@/users/user.types";
-import type { FileFormat } from "@/file-formats/file-format.types";
-import type { Category } from "@/categories/category.types";
-import type { Source } from "@/sources/source.types";
-import type { CreateTransactionInput } from "@/transactions/transaction.types";
 import type {
   CreateSourceRequest,
-  WriteCategoryRequest,
   WriteCategoryPatternRequest,
+  WriteCategoryRequest,
   WriteFileFormatRequest,
 } from "@finapp/schema";
-import type { Budget } from "@/budgets/budget.types";
-import type { Batch, CreateBatchInput } from "@/batches/batch.types";
+import type { FileFormat } from "@/file-format/file-format.types";
+import type { Category } from "@/category/category.types";
+import type { Batch, CreateBatchInput } from "@/batch/batch.types";
+import type { Budget } from "@/budget/budget.types";
+import type { CreateTransactionInput } from "@/transaction/transaction.types";
+import type { Source } from "@/source/source.types";
+import type { BatchRepository } from "@/batch/batch.repository";
+import type { BudgetRepository } from "@/budget/budget.repository";
+import type { BudgetCategoryRepository } from "@/budget/budget-category.repository";
+import type { CategoryRepository } from "@/category/category.repository";
+import type { CategoryPatternRepository } from "@/categorization/category-pattern.repository";
+import type { FileFormatRepository } from "@/file-format/file-format.repository";
+import type { GlobalUserRepository } from "@/user/global-user.repository";
+import type { SourceRepository } from "@/source/source.repository";
+import type { TransactionRepository } from "@/transaction/transaction.repository";
+
+export interface RepositoryContainer {
+  batches: BatchRepository;
+  budgets: BudgetRepository;
+  budgetCategories: BudgetCategoryRepository;
+  categories: CategoryRepository;
+  categoryPatterns: CategoryPatternRepository;
+  fileFormats: FileFormatRepository;
+  globalUsers: GlobalUserRepository;
+  sources: SourceRepository;
+  transactions: TransactionRepository;
+}
 
 export type Seeds = ReturnType<typeof createDataSeeds>;
 
@@ -23,29 +42,22 @@ export function createDataSeeds(repos: RepositoryContainer) {
   beforeEach(() => {
     counter = 0;
   });
+
   const seeds = {
-    seedGroup: () => repos.groups.create(),
-    seedUser: async (data: { group?: Group } & Partial<Omit<CreateUserInput, "groupId">> = {}) => {
-      data.group ??= await seeds.seedGroup();
+    seedUser: async (data: Partial<CreateUserInput> = {}) => {
       return unwrap(
-        await repos.users.create({
+        await repos.globalUsers.create({
           email: data.email ?? `user-${(counter++).toString()}@example.com`,
           firstName: data.firstName ?? "First",
           lastName: data.lastName ?? "Last",
           subject: data.subject ?? `subject-${(counter++).toString()}`,
-          groupId: data.group.id,
+          groupId: 0,
         }),
       );
     },
-    seedInvite: async (data: { group?: Group; user?: User } = {}) => {
-      data.group ??= await seeds.seedGroup();
-      data.user ??= await seeds.seedUser();
-      unwrap(await repos.invites.create(data.group.id, data.user.email));
-    },
-    seedFileFormat: async (data: { group?: Group } & Partial<WriteFileFormatRequest> = {}) => {
-      data.group ??= await seeds.seedGroup();
+    seedFileFormat: async (data: Partial<WriteFileFormatRequest> = {}) => {
       return unwrap(
-        await repos.fileFormats.create(data.group.id, {
+        await repos.fileFormats.create({
           name: data.name ?? `format-${(counter++).toString()}`,
           skipRows: data.skipRows ?? 0,
           dateIndex: data.dateIndex ?? 0,
@@ -58,31 +70,30 @@ export function createDataSeeds(repos: RepositoryContainer) {
       );
     },
     seedSource: async (
-      data: ({ group?: Group } | { user?: User; fileFormat?: FileFormat }) &
-        Partial<Omit<CreateSourceRequest, "ownerId" | "fileFormatId">> & {
+      data: { user?: User; fileFormat?: FileFormat } & Partial<
+        Omit<CreateSourceRequest, "ownerId" | "fileFormatId">
+      > & {
           archived?: boolean;
         } = {},
     ) => {
-      const user = "user" in data ? data.user : await seeds.seedUser("group" in data ? data : {});
-      const fileFormat = "fileFormat" in data ? data.fileFormat : undefined;
+      const user = data.user ?? (await seeds.seedUser());
 
       const result = unwrap(
-        await repos.sources.create(user.groupId, {
+        await repos.sources.create({
           name: data.name ?? `source-${(counter++).toString()}`,
           ownerId: user.id,
-          fileFormatId: fileFormat?.id,
+          fileFormatId: data.fileFormat?.id,
         }),
       );
 
       if (data.archived === true)
-        await repos.sources.update(user.groupId, result.id, { ...result, archived: true });
+        await repos.sources.update(result.id, { ...result, archived: true });
 
       return result;
     },
-    seedCategory: async (data: { group?: Group } & Partial<WriteCategoryRequest> = {}) => {
-      data.group ??= await seeds.seedGroup();
+    seedCategory: async (data: Partial<WriteCategoryRequest> = {}) => {
       const result = unwrap(
-        await repos.categories.create(data.group.id, {
+        await repos.categories.create({
           name: data.name ?? `category-${(counter++).toString()}`,
         }),
       );
@@ -90,14 +101,11 @@ export function createDataSeeds(repos: RepositoryContainer) {
       return result;
     },
     seedCategoryPattern: async (
-      data: { group?: Group; category?: Category } & Partial<
-        Omit<WriteCategoryPatternRequest, "categoryId">
-      > = {},
+      data: { category?: Category } & Partial<Omit<WriteCategoryPatternRequest, "categoryId">> = {},
     ) => {
-      const group = data.group ?? (await seeds.seedGroup());
-      data.category ??= await seeds.seedCategory(data);
+      data.category ??= await seeds.seedCategory();
       return unwrap(
-        await repos.categoryPatterns.create(group.id, {
+        await repos.categoryPatterns.create({
           pattern: data.pattern ?? `pattern-${(counter++).toString()}`,
           categoryId: data.category.id,
         }),
@@ -105,15 +113,13 @@ export function createDataSeeds(repos: RepositoryContainer) {
     },
     seedBatch: async (
       data: {
-        group?: Group;
         user?: User;
       } & Partial<Omit<CreateBatchInput, "userId">> = {},
     ) => {
-      const group = data.group ?? (await seeds.seedGroup());
-      data.user ??= await seeds.seedUser({ group });
+      data.user ??= await seeds.seedUser();
 
       return unwrap(
-        await repos.batches.create(group.id, {
+        await repos.batches.create({
           userId: data.user.id,
           type: data.type ?? "upload",
         }),
@@ -121,18 +127,16 @@ export function createDataSeeds(repos: RepositoryContainer) {
     },
     seedBudget: async (
       data: {
-        group?: Group;
         name?: string;
         startDate?: Temporal.PlainDateLike;
         endDate?: Temporal.PlainDateLike;
       } = {},
     ) => {
-      data.group ??= await seeds.seedGroup();
       const startDate = Temporal.PlainDate.from(data.startDate ?? "2026-01-01");
       const endDate = Temporal.PlainDate.from(data.endDate ?? startDate.add({ years: 1 }));
 
       return unwrap(
-        await repos.budgets.create(data.group.id, {
+        await repos.budgets.create({
           name: data.name ?? `budget-${(counter++).toString()}`,
           startDate,
           endDate,
@@ -141,19 +145,16 @@ export function createDataSeeds(repos: RepositoryContainer) {
     },
     seedBudgetCategory: async (
       data: {
-        group?: Group;
         budget?: Budget;
         category?: Category;
       } = {},
     ) => {
-      const group = data.group ?? (await seeds.seedGroup());
-      data.budget ??= await seeds.seedBudget({ group });
-      data.category ??= await seeds.seedCategory({ group });
-
-      const existing = await repos.budgetCategories.byBudget(group.id, data.budget.id);
+      data.budget ??= await seeds.seedBudget();
+      data.category ??= await seeds.seedCategory();
+      const existing = await repos.budgetCategories.byBudget(data.budget.id);
 
       unwrap(
-        await repos.budgetCategories.setCategoriesForBudget(group.id, data.budget.id, [
+        await repos.budgetCategories.setCategoriesForBudget(data.budget.id, [
           ...existing,
           { categoryId: data.category.id },
         ]),
@@ -161,7 +162,6 @@ export function createDataSeeds(repos: RepositoryContainer) {
     },
     seedTransaction: async (
       data: {
-        group?: Group;
         source?: Source;
         budget?: Budget;
         batch?: Batch;
@@ -171,16 +171,14 @@ export function createDataSeeds(repos: RepositoryContainer) {
         Omit<CreateTransactionInput, "sourceId" | "categoryId" | "batchId" | "budgetId" | "date">
       > = {},
     ) => {
-      const group = data.group ?? (await seeds.seedGroup());
-      const batch = data.batch ?? (await seeds.seedBatch({ group }));
-      const category = data.category ?? (await seeds.seedCategory({ group }));
-      const budget = data.budget ?? (await seeds.seedBudget({ group }));
-      const source = data.source ?? (await seeds.seedSource({ group }));
-      if (!data.batch || !data.category)
-        await seeds.seedBudgetCategory({ group, budget, category });
+      const batch = data.batch ?? (await seeds.seedBatch());
+      const category = data.category ?? (await seeds.seedCategory());
+      const budget = data.budget ?? (await seeds.seedBudget());
+      const source = data.source ?? (await seeds.seedSource());
+      if (!data.batch || !data.category) await seeds.seedBudgetCategory({ budget, category });
 
       return unwrap(
-        await repos.transactions.create(group.id, {
+        await repos.transactions.create({
           date: Temporal.PlainDate.from(data.date ?? "2026-01-01"),
           amount: data.amount ?? 0,
           summary: data.summary,
