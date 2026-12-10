@@ -2,22 +2,21 @@ import { getPlatformProxy } from "wrangler";
 import { readFile } from "fs/promises";
 import path from "path";
 import { createDb } from "@/db/client";
-import { GroupDrizzleRepository } from "@/groups/group.drizzle-repository";
-import { UserDrizzleRepository } from "@/user/global-user.repository";
+import { GlobalUserDrizzleRepository } from "@/user/global-user.repository";
 import type { CreateUserInput } from "@/user/user.types";
-import { CategoryDrizzleRepository } from "@/categories/category.drizzle-repository";
-import { TransactionDrizzleRepository } from "@/transactions/transaction.drizzle-repository";
+import { CategoryDrizzleRepository } from "@/category/category.repository";
+import { TransactionDrizzleRepository } from "@/transaction/transaction.repository";
 import type { CreateTransactionInput } from "@/transaction/transaction.types";
-import { SourceDrizzleRepository } from "@/sources/source.drizzle-repository";
+import { SourceDrizzleRepository } from "@/source/source.repository";
 import type { CreateSourceRequest, WriteCategoryRequest } from "@finapp/schema";
 import { invariant, type Result } from "@finapp/result";
+import { GlobalGroupDrizzleRepository } from "@/user/global-group.repository";
 
 interface SeedData {
-  groups: { id: number }[];
-  users: (CreateUserInput & { id: number; groupId: number })[];
-  categories: (WriteCategoryRequest & { id: number; groupId: number })[];
-  sources: (CreateSourceRequest & { id: number; groupId: number })[];
-  transactions: (CreateTransactionInput & { id: number; groupId: number })[];
+  users: (Omit<CreateUserInput, "groupId"> & { id: number })[];
+  categories: (WriteCategoryRequest & { id: number })[];
+  sources: (CreateSourceRequest & { id: number })[];
+  transactions: (CreateTransactionInput & { id: number })[];
 }
 
 type TableIdentifier = "groups" | "users" | "categories" | "sources";
@@ -55,32 +54,27 @@ async function main() {
 
   try {
     const db = createDb(proxy.env.D1);
-    const groupRepository = new GroupDrizzleRepository(db);
-    const userRepository = new UserDrizzleRepository(db);
-    const categoryRepository = new CategoryDrizzleRepository(db);
-    const sourceRepository = new SourceDrizzleRepository(db);
-    const transactionRepository = new TransactionDrizzleRepository(db);
+    const groupRepository = new GlobalGroupDrizzleRepository(db);
+    const groupId = await groupRepository.create();
 
-    for (const { id } of seedData.groups) {
-      const created = await groupRepository.create();
-      idMap.set(key("groups", id), created.id);
-    }
+    const userRepository = new GlobalUserDrizzleRepository(db);
+    const categoryRepository = new CategoryDrizzleRepository(db, groupId);
+    const sourceRepository = new SourceDrizzleRepository(db, groupId);
+    const transactionRepository = new TransactionDrizzleRepository(db, groupId);
 
-    for (const { id, groupId, ...seed } of seedData.users) {
-      const created = await unwrap(
-        userRepository.create({ groupId: getMappedId("groups", groupId), ...seed }),
-      );
+    for (const { id, ...seed } of seedData.users) {
+      const created = await unwrap(userRepository.create({ groupId, ...seed }));
       idMap.set(key("users", id), created.id);
     }
 
-    for (const { id, groupId, ...seed } of seedData.categories) {
-      const created = await unwrap(categoryRepository.create(getMappedId("groups", groupId), seed));
+    for (const { id, ...seed } of seedData.categories) {
+      const created = await unwrap(categoryRepository.create(seed));
       idMap.set(key("categories", id), created.id);
     }
 
-    for (const { id, groupId, ownerId, ...seed } of seedData.sources) {
+    for (const { id, ownerId, ...seed } of seedData.sources) {
       const created = await unwrap(
-        sourceRepository.create(getMappedId("groups", groupId), {
+        sourceRepository.create({
           ownerId: getMappedId("users", ownerId),
           ...seed,
         }),
@@ -88,9 +82,9 @@ async function main() {
       idMap.set(key("sources", id), created.id);
     }
 
-    for (const { id, groupId, sourceId, categoryId, ...seed } of seedData.transactions) {
+    for (const { id, sourceId, categoryId, ...seed } of seedData.transactions) {
       await unwrap(
-        transactionRepository.create(groupId, {
+        transactionRepository.create({
           sourceId: getMappedId("sources", sourceId),
           categoryId: getMappedId("categories", categoryId),
           ...seed,

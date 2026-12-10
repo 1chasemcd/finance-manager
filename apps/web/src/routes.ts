@@ -18,9 +18,9 @@ import Dashboard from "@/pages/Dashboard";
 import Transactions from "@/pages/Transactions";
 import ImportBatch from "@/pages/ImportBatch";
 import Categories from "@/pages/Categories";
-import CategoryPatterns from "@/pages/CategoryPatterns";
 import Account from "@/pages/Account";
 import NotFound from "@/pages/NotFound";
+import CategoryPatterns from "@/pages/CategoryPatterns";
 
 export const paths = {
   dashboard: "/",
