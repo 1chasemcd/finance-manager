@@ -9,7 +9,7 @@ const { seedGroup, seedUser, seedSource, seedFileFormat } = createDataSeeds(repo
 
 async function setup() {
   const group = await seedGroup();
-  const user = await seedUser({ group });
+  const user = await seedUser();
   const currentUser = user;
   return {
     group,
@@ -21,7 +21,7 @@ async function setup() {
 describe("SourceService.get", () => {
   it("returns source with specified id", async () => {
     const { group, user, service } = await setup();
-    const fileFormat = await seedFileFormat({ group });
+    const fileFormat = await seedFileFormat();
     const source = await seedSource({ user, fileFormat });
 
     expect(await service.get(source.id)).toEqual({
@@ -50,8 +50,8 @@ describe("SourceService.get", () => {
 describe("SourceService.all", () => {
   it("returns all sources for given groupId", async () => {
     const { group, service } = await setup();
-    const s1 = await seedSource({ group });
-    const s2 = await seedSource({ group });
+    const s1 = await seedSource();
+    const s2 = await seedSource();
 
     const result = await service.all();
 
@@ -80,8 +80,8 @@ describe("SourceService.create", () => {
     const name = "Bob WF Checking";
 
     const { group, service } = await setup();
-    const owner = await seedUser({ group });
-    const fileFormat = await seedFileFormat({ group });
+    const owner = await seedUser();
+    const fileFormat = await seedFileFormat();
 
     const returned = await unwrap(
       service.create({
@@ -100,13 +100,13 @@ describe("SourceService.create", () => {
       ownerId: owner.id,
     });
 
-    const created = await repos.sources.byId(group.id, returned.id);
+    const created = await repos.sources.byId(returned.id);
     expect(created).toEqual(returned);
   });
 
   it("defaults description and fileFormatId to null when omitted", async () => {
     const { group, service } = await setup();
-    const owner = await seedUser({ group });
+    const owner = await seedUser();
 
     const returned = await unwrap(service.create({ name: "Checking", ownerId: owner.id }));
 
@@ -118,8 +118,8 @@ describe("SourceService.update", () => {
   it("updates source", async () => {
     const { group, user, service } = await setup();
 
-    const otherUser = await seedUser({ group });
-    const fileFormat = await seedFileFormat({ group });
+    const otherUser = await seedUser();
+    const fileFormat = await seedFileFormat();
     const source = await seedSource({ user });
 
     const result = await unwrap(
@@ -139,7 +139,7 @@ describe("SourceService.update", () => {
       archived: true,
     });
 
-    const updated = await repos.sources.byId(group.id, source.id);
+    const updated = await repos.sources.byId(source.id);
 
     expect(updated).toEqual({
       id: source.id,
@@ -166,12 +166,12 @@ describe("SourceService.update", () => {
 describe("SourceService.delete", () => {
   it("removes source", async () => {
     const { group, service } = await setup();
-    const source = await seedSource({ group });
+    const source = await seedSource();
 
     const result = await service.delete(source.id);
     expect(result.isOk).toBe(true);
 
-    const list = await repos.sources.all(group.id);
+    const list = await repos.sources.all();
     expect(list).toEqual([]);
   });
 

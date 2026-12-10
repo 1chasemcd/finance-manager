@@ -3,14 +3,12 @@ import { unwrap } from "../test-utils/unwrap";
 import { createD1DataHarness } from "../test-utils/d1-data-harness";
 
 async function setup() {
-  const harness = await createD1DataHarness();
-  return {
-    sut: harness.repos.categories,
+  const {
+    repos: { categories, categoryPatterns },
+    seeds: { seedCategory, seedCategoryPattern },
+  } = await createD1DataHarness();
 
-    categoryPatterns: harness.repos.categoryPatterns,
-    seedCategory: harness.seeds.seedCategory,
-    seedCategoryPattern: harness.seeds.seedCategoryPattern,
-  };
+  return { sut: categories, categoryPatterns, seedCategory, seedCategoryPattern };
 }
 
 describe("CategoryDrizzleRepository.byId", () => {

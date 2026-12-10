@@ -8,10 +8,7 @@ function setup() {
     seeds: { seedCategory },
   } = createInMemoryDataHarness();
 
-  return {
-    sut: new CategoryService(categories),
-    seedCategory,
-  };
+  return { sut: new CategoryService(categories), seedCategory };
 }
 
 describe("CategoryService.all", () => {

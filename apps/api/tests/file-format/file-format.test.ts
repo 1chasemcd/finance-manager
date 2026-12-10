@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createAppHarness } from "../test-utils/app-harness";
 import { unwrapResponse } from "../test-utils/unwrap";
-import type { Source } from "@/sources/source.types";
-import type { FileFormat } from "@/file-formats/file-format.types";
+import type { Source } from "@/source/source.types";
+import type { FileFormat } from "@/file-format/file-format.types";
 
 const { app, register } = createAppHarness();
 

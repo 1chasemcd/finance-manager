@@ -13,7 +13,7 @@ function search(overrides: Partial<SearchTransactionsRequest> = {}): SearchTrans
 
 async function setup() {
   const group = await seedGroup();
-  const user = await seedUser({ group });
+  const user = await seedUser();
   const currentUser = user;
   return {
     group,

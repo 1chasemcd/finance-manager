@@ -1,31 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { createMockRepositoryContainer } from "../test-utils/d1-data-harness";
-import { createDataSeeds } from "../test-utils/seeds";
 import { unwrap } from "../test-utils/unwrap";
-import { FileFormatService } from "@/file-formats/file-format.service";
+import { createInMemoryDataHarness } from "../test-utils/inmemory-data-harness";
+import { FileFormatService } from "@/file-format/file-format.service";
 import type { WriteFileFormatRequest } from "@finapp/schema";
 
-const repos = createMockRepositoryContainer();
-const { seedGroup, seedUser, seedFileFormat } = createDataSeeds(repos);
+function setup() {
+  const {
+    repos: { fileFormats },
+    seeds: { seedFileFormat },
+  } = createInMemoryDataHarness();
 
-async function setup() {
-  const group = await seedGroup();
-  const user = await seedUser({ group });
-  const currentUser = user;
-  return {
-    group,
-    user,
-    service: new FileFormatService(repos.fileFormats, currentUser),
-  };
+  return { sut: new FileFormatService(fileFormats), seedFileFormat };
 }
 
 describe("FileFormatService.all", () => {
   it("returns all file formats for given groupId", async () => {
-    const { group, service } = await setup();
-    const f1 = await seedFileFormat({ group });
-    const f2 = await seedFileFormat({ group });
+    const { sut, seedFileFormat } = setup();
+    const f1 = await seedFileFormat();
+    const f2 = await seedFileFormat();
 
-    const result = await service.all();
+    const result = await sut.all();
 
     expect(result).toHaveLength(2);
     expect(result).toContainEqual(f1);
@@ -46,9 +40,9 @@ describe("FileFormatService.create", () => {
       dateFormat: "yyyymmdd",
     };
 
-    const { group, service } = await setup();
+    const { sut } = setup();
 
-    const returned = await unwrap(service.create(data));
+    const returned = await unwrap(sut.create(data));
 
     expect(returned.id).greaterThan(0);
     expect(returned).toEqual({
@@ -56,15 +50,15 @@ describe("FileFormatService.create", () => {
       ...data,
     });
 
-    const created = await repos.fileFormats.byId(group.id, returned.id);
+    const [created] = await sut.all();
     expect(created).toEqual(returned);
   });
 
   it("defaults rowPattern and dateFormat to null when omitted", async () => {
-    const { service } = await setup();
+    const { sut } = setup();
 
     const returned = await unwrap(
-      service.create({
+      sut.create({
         name: "Test File Format",
         positiveIsSpending: true,
         skipRows: 0,
@@ -92,16 +86,16 @@ describe("FileFormatService.update", () => {
       dateFormat: "yyyymmdd",
     };
 
-    const { group, service } = await setup();
-    const fileFormat = await seedFileFormat({ group });
+    const { sut, seedFileFormat } = setup();
+    const fileFormat = await seedFileFormat();
 
-    const result = await unwrap(service.update(fileFormat.id, data));
+    const result = await unwrap(sut.update(fileFormat.id, data));
     expect(result).toEqual({
       id: fileFormat.id,
       ...data,
     });
 
-    const updated = await repos.fileFormats.byId(group.id, fileFormat.id);
+    const [updated] = await sut.all();
     expect(updated).toEqual({
       id: fileFormat.id,
       ...data,
@@ -109,9 +103,9 @@ describe("FileFormatService.update", () => {
   });
 
   it("returns NotFound when file format does not exist", async () => {
-    const { service } = await setup();
+    const { sut } = setup();
 
-    const result = await service.update(-1, {} as WriteFileFormatRequest);
+    const result = await sut.update(-1, {} as WriteFileFormatRequest);
 
     expect(result.isErr && result.error).toBe("NotFound");
   });
@@ -119,19 +113,19 @@ describe("FileFormatService.update", () => {
 
 describe("FileFormatService.delete", () => {
   it("removes file format", async () => {
-    const { group, service } = await setup();
-    const fileFormat = await seedFileFormat({ group });
+    const { sut, seedFileFormat } = setup();
+    const fileFormat = await seedFileFormat();
 
-    const result = await service.delete(fileFormat.id);
+    const result = await sut.delete(fileFormat.id);
     expect(result.isOk).toBe(true);
 
-    expect(await repos.fileFormats.all(group.id)).toEqual([]);
+    expect(await sut.all()).toEqual([]);
   });
 
   it("returns NotFound when file format does not exist", async () => {
-    const { service } = await setup();
+    const { sut } = setup();
 
-    const result = await service.delete(-1);
+    const result = await sut.delete(-1);
     expect(result.isErr && result.error).toBe("NotFound");
   });
 });

@@ -144,9 +144,12 @@ export function createMockGroupRepository(): MockGroupRepository {
   };
 }
 
-export function createMockGlobalUserRepository(records: User[] = []): GlobalUserRepository {
+type MockGlobalUserRepository = GlobalUserRepository & MockRepository<User>;
+
+export function createMockGlobalUserRepository(records: User[] = []): MockGlobalUserRepository {
   let nextId = 0;
   return {
+    records,
     bySubject: (subject) => find(records, (x) => x.subject === subject),
     byGroup: (groupId) => filter(records, (x) => x.groupId === groupId),
     create: (input) =>
@@ -155,8 +158,14 @@ export function createMockGlobalUserRepository(records: User[] = []): GlobalUser
   };
 }
 
-export function createMockUserRepository(currentUser: User, records: User[] = []): UserRepository {
+type MockUserRepository = UserRepository & MockRepository<User>;
+
+export function createMockUserRepository(
+  currentUser: User,
+  records: User[] = [],
+): MockUserRepository {
   return {
+    records,
     all: () => filter(records, (x) => x.groupId === currentUser.groupId),
     changeCurrentUserGroup: (groupId) => {
       const user = records.find((x) => x.id === currentUser.id);
