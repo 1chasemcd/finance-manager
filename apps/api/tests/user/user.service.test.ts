@@ -1,186 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { UserService } from "@/users/user.service";
-import { unwrap } from "../test-utils/unwrap";
-import {
-  createMockGroupRepository,
-  createMockUserRepository,
-} from "../test-utils/mock-repositories";
+import { UserService } from "@/user/user.service";
+import { createMockUserRepository } from "../test-utils/mock-repositories";
+import type { User } from "@/user/user.types";
+import type { GroupId } from "@/core/group-id";
 
 function setup() {
-  const groups = createMockGroupRepository();
-  const users = createMockUserRepository();
+  const currentUser = {} as User;
+  const users: User[] = [];
+  const userRepo = createMockUserRepository(currentUser, users);
+  const sut = new UserService(userRepo);
+  let nextId = 0;
+
+  const seedUser = () => {
+    const id = nextId++;
+    const user = {
+      id,
+      groupId: 0 as GroupId,
+      firstName: "first",
+      lastName: "last",
+      email: `user-${id.toString()}@example.com`,
+      subject: `user-${id.toString()}`,
+    };
+    users.push(user);
+    return user;
+  };
+
   return {
-    service: new UserService(users, groups),
-    users,
-    groups,
+    sut,
+    seedUser,
+    setCurrentUser: (user: User) => Object.assign(currentUser, user),
   };
 }
 
-describe("UserService.bySubject", () => {
-  it("returns the user with the matching subject", async () => {
-    const { service, users } = setup();
-    const user = await unwrap(
-      users.create({
-        email: "jane@example.com",
-        firstName: "Jane",
-        lastName: "Doe",
-        subject: "subject-1",
-        groupId: 1,
-      }),
-    );
-
-    expect(await service.bySubject("subject-1")).toEqual(user);
-  });
-
-  it("returns undefined for an unknown subject", async () => {
-    const { service } = setup();
-
-    expect(await service.bySubject("missing")).toBe(undefined);
-  });
-});
-
-describe("UserService.byGroup", () => {
+describe("UserService.all", () => {
   it("returns the users with the matching group", async () => {
-    const { service, users } = setup();
-    const user = await unwrap(
-      users.create({
-        email: "jane@example.com",
-        firstName: "Jane",
-        lastName: "Doe",
-        subject: "subject-1",
-        groupId: 1,
-      }),
-    );
+    const { sut, seedUser, setCurrentUser } = setup();
+    const user = seedUser();
+    const teammate = seedUser();
 
-    expect(await service.byGroup(user.groupId)).toEqual([user]);
-  });
-});
-
-describe("UserService.onboardUser", () => {
-  it("creates a group and assigns the user to it", async () => {
-    const { service, users, groups } = setup();
-
-    const user = await unwrap(
-      service.onboardUser({
-        email: "jane@example.com",
-        name: "Jane Doe",
-        subject: "subject-1",
-      }),
-    );
-
-    expect(groups.records).toHaveLength(1);
-    expect(user.groupId).toBe(groups.records[0]?.id);
-    expect(users.records).toEqual([user]);
-  });
-
-  it("splits a full name into first and last name", async () => {
-    const { service } = setup();
-
-    const user = unwrap(
-      await service.onboardUser({ email: "j@e.com", name: "Jane Doe", subject: "s" }),
-    );
-
-    expect(user.firstName).toBe("Jane");
-    expect(user.lastName).toBe("Doe");
-  });
-
-  it("keeps every word after the first as the last name", async () => {
-    const { service } = setup();
-
-    const user = unwrap(
-      await service.onboardUser({ email: "j@e.com", name: "Mary Jane Watson", subject: "s" }),
-    );
-
-    expect(user.firstName).toBe("Mary");
-    expect(user.lastName).toBe("Jane Watson");
-  });
-
-  it("ignores surrounding and repeated whitespace", async () => {
-    const { service } = setup();
-
-    const user = unwrap(
-      await service.onboardUser({ email: "j@e.com", name: "  Jane   Doe  ", subject: "s" }),
-    );
-
-    expect(user.firstName).toBe("Jane");
-    expect(user.lastName).toBe("Doe");
-  });
-
-  it("handles a single-word name", async () => {
-    const { service } = setup();
-
-    const user = unwrap(
-      await service.onboardUser({ email: "j@e.com", name: "Cher", subject: "s" }),
-    );
-
-    expect(user.firstName).toBe("Cher");
-    expect(user.lastName).toBe("");
-  });
-
-  it("handles an empty name", async () => {
-    const { service } = setup();
-
-    const user = unwrap(await service.onboardUser({ email: "j@e.com", name: "", subject: "s" }));
-
-    expect(user.firstName).toBe("");
-    expect(user.lastName).toBe("");
-  });
-
-  it("passes through email and subject", async () => {
-    const { service } = setup();
-
-    const user = unwrap(
-      await service.onboardUser({
-        email: "jane@example.com",
-        name: "Jane Doe",
-        subject: "subject-1",
-      }),
-    );
-
-    expect(user.email).toBe("jane@example.com");
-    expect(user.subject).toBe("subject-1");
-  });
-
-  it("returns err when the email already belongs to another user", async () => {
-    const { service, users } = setup();
-    await unwrap(
-      users.create({
-        email: "jane@example.com",
-        firstName: "Jane",
-        lastName: "Doe",
-        subject: "other-subject",
-        groupId: 1,
-      }),
-    );
-
-    const result = await service.onboardUser({
-      email: "jane@example.com",
-      name: "Jane Doe",
-      subject: "subject-1",
-    });
-
-    expect(result.isErr).toBe(true);
-  });
-
-  it("returns err when the subject already belongs to another user", async () => {
-    const { service, users } = setup();
-    await unwrap(
-      users.create({
-        email: "other@example.com",
-        firstName: "Jane",
-        lastName: "Doe",
-        subject: "subject-1",
-        groupId: 1,
-      }),
-    );
-
-    const result = await service.onboardUser({
-      email: "jane@example.com",
-      name: "Jane Doe",
-      subject: "subject-1",
-    });
-
-    expect(result.isErr).toBe(true);
-    expect(users.records).toHaveLength(1);
+    setCurrentUser(user);
+    expect(await sut.all()).toEqual([user, teammate]);
   });
 });

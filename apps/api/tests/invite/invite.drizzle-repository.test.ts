@@ -37,6 +37,7 @@ async function setup() {
     setCurrentUser: (user: User) => Object.assign(currentUser, user),
   };
 }
+
 describe("InviteDrizzleRepository.create", () => {
   it("inserts an invite with a id and a creation timestamp", async () => {
     const { sut, user, seedUser, setCurrentUser } = await setup();

@@ -20,6 +20,7 @@ async function setup() {
     seedBatch,
   };
 }
+
 describe("TransactionDrizzleRepository.byId", () => {
   it("returns transaction with specified id", async () => {
     const { sut, seedTransaction } = await setup();
