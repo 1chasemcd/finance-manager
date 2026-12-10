@@ -1,5 +1,5 @@
 import router from "@/core/router";
-import { zValidator } from "@hono/zod-validator";
+import { appValidator } from "@/core/validator";
 import { writeFileFormatSchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 
@@ -8,7 +8,7 @@ export const fileFormatRoutes = router()
     const all = await c.var.fileFormatService().all();
     return c.json(all, 200);
   })
-  .post("/", zValidator("json", writeFileFormatSchema), async (c) => {
+  .post("/", appValidator("json", writeFileFormatSchema), async (c) => {
     const writeFileFormatRequest = c.req.valid("json");
     const result = await c.var.fileFormatService().create(writeFileFormatRequest);
     return match(result, {
@@ -18,8 +18,8 @@ export const fileFormatRoutes = router()
   })
   .put(
     "/:id",
-    zValidator("param", idSchema),
-    zValidator("json", writeFileFormatSchema),
+    appValidator("param", idSchema),
+    appValidator("json", writeFileFormatSchema),
     async (c) => {
       const { id } = c.req.valid("param");
       const writeFileFormatRequest = c.req.valid("json");
@@ -31,7 +31,7 @@ export const fileFormatRoutes = router()
       });
     },
   )
-  .delete("/:id", zValidator("param", idSchema), async (c) => {
+  .delete("/:id", appValidator("param", idSchema), async (c) => {
     const { id } = c.req.valid("param");
     const result = await c.var.fileFormatService().delete(id);
     return match(result, {

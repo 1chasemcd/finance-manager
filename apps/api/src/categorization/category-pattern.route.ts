@@ -1,5 +1,5 @@
 import router from "@/core/router";
-import { zValidator } from "@hono/zod-validator";
+import { appValidator } from "@/core/validator";
 import { writeCategoryPatternSchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 
@@ -8,7 +8,7 @@ export const categoryPatternRoutes = router()
     const all = await c.var.categoryPatternService().all();
     return c.json(all, 200);
   })
-  .post("/", zValidator("json", writeCategoryPatternSchema), async (c) => {
+  .post("/", appValidator("json", writeCategoryPatternSchema), async (c) => {
     const writeCategoryPatternRequest = c.req.valid("json");
     const result = await c.var.categoryPatternService().create(writeCategoryPatternRequest);
     return match(result, {
@@ -16,7 +16,7 @@ export const categoryPatternRoutes = router()
       Err: c.body(null, 409),
     });
   })
-  .delete("/:id", zValidator("param", idSchema), async (c) => {
+  .delete("/:id", appValidator("param", idSchema), async (c) => {
     const { id } = c.req.valid("param");
     const result = await c.var.categoryPatternService().delete(id);
     return match(result, {

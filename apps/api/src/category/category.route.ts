@@ -1,5 +1,5 @@
 import router from "@/core/router";
-import { zValidator } from "@hono/zod-validator";
+import { appValidator } from "@/core/validator";
 import { writeCategorySchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 
@@ -10,8 +10,8 @@ export const categoryRoutes = router()
   })
   .put(
     "/:id",
-    zValidator("param", idSchema),
-    zValidator("json", writeCategorySchema),
+    appValidator("param", idSchema),
+    appValidator("json", writeCategorySchema),
     async (c) => {
       const { id } = c.req.valid("param");
       const writeCategoryRequest = c.req.valid("json");
