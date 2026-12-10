@@ -1,7 +1,14 @@
-type Urn = `urn:${string}`;
+type URN = `urn:${string}`;
+
+interface IssueDetail {
+  code: string;
+  message: string;
+  path: (string | number)[];
+}
 
 export interface ProblemDetails {
-  type: Urn;
+  type: URN;
   title: string;
   detail?: string;
+  issues?: IssueDetail[];
 }

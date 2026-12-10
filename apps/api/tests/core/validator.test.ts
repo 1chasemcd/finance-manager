@@ -5,7 +5,6 @@ import { appValidator } from "@/core/validator";
 
 export const schema = z.object({
   field1: z.string().max(5),
-  field2: z.number().max(20),
 });
 
 function setup() {
@@ -25,7 +24,7 @@ function setup() {
 describe("appValidator", () => {
   it("returns error for invalid request", async () => {
     const request = setup();
-    const body = { field1: "123456", field2: 15 };
+    const body = { field1: "123456" };
     const res = await request(body);
     expect(await res.json()).toEqual({
       title: "Validation Problem",
@@ -46,7 +45,7 @@ describe("appValidator", () => {
 
   it("passes through for valid requests", async () => {
     const request = setup();
-    const body = { field1: "12345", field2: 15 };
+    const body = { field1: "12345" };
     const res = await request(body);
     expect(res.status).toEqual(200);
   });

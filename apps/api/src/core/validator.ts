@@ -1,6 +1,6 @@
 import { zValidator } from "@hono/zod-validator";
 import type { ValidationTargets } from "hono";
-import type { z, ZodError } from "zod";
+import type { z } from "zod";
 import type { ProblemDetails } from "./problem-details";
 
 export const appValidator = <T extends z.ZodType, Target extends keyof ValidationTargets>(
@@ -15,7 +15,7 @@ export const appValidator = <T extends z.ZodType, Target extends keyof Validatio
         title: "Validation Problem",
         detail: "One or more fields were invalid",
         issues: result.error.issues,
-      } as ProblemDetails & { issues: ZodError["issues"] },
+      } as ProblemDetails,
       400,
     );
   });
