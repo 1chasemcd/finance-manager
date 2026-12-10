@@ -6,8 +6,11 @@ export function unwrap<T, E>(result: Promise<Result<T, E>>): Promise<T>;
 export function unwrap<T, E>(result: Result<T, E> | Promise<Result<T, E>>): T | Promise<T> {
   if (result instanceof Promise) return result.then(unwrap) as Promise<T>;
 
-  if (result.isErr)
-    throw new Error(`Expected Ok result, received error: ${JSON.stringify(result.error)}`);
+  if (result.isErr) {
+    const message = "Expected Ok result, received error";
+    if (result.error) throw new Error(`${message}: ${JSON.stringify(result.error)}`);
+    else throw new Error(message);
+  }
 
   return result.data;
 }

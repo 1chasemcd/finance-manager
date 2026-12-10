@@ -4,12 +4,13 @@ import { createD1DataHarness } from "../test-utils/d1-data-harness";
 
 async function setup() {
   const {
-    repos: { sources, fileFormats },
+    repos: { sources },
     seeds: { seedSource, seedFileFormat, seedUser },
   } = await createD1DataHarness();
 
-  return { sut: sources, fileFormats, seedSource, seedFileFormat, seedUser };
+  return { sut: sources, seedSource, seedFileFormat, seedUser };
 }
+
 describe("SourceDrizzleRepository.byId", () => {
   it("returns source with specified id", async () => {
     const { sut, seedFileFormat, seedUser, seedSource } = await setup();

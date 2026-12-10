@@ -48,12 +48,13 @@ export function createDataSeeds(deps: DataSeedDeps) {
 
   const seeds = {
     seedUser: async (data: Partial<CreateUserInput> = {}) => {
+      const uniqueId = `$${deps.groupId.toString()}-${(counter++).toString()}`;
       return unwrap(
         await deps.globalUsers.create({
-          email: data.email ?? `user-${(counter++).toString()}@example.com`,
+          email: data.email ?? `user-${uniqueId}@example.com`,
           firstName: data.firstName ?? "First",
           lastName: data.lastName ?? "Last",
-          subject: data.subject ?? `subject-${(counter++).toString()}`,
+          subject: data.subject ?? `subject-${uniqueId}`,
           groupId: deps.groupId,
         }),
       );
@@ -162,6 +163,8 @@ export function createDataSeeds(deps: DataSeedDeps) {
           { categoryId: data.category.id },
         ]),
       );
+
+      return { budget: data.budget, category: data.category };
     },
     seedTransaction: async (
       data: {

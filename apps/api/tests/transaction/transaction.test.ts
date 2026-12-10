@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createAppHarness } from "../test-utils/app-harness";
-import type { TransactionList } from "@/transactions/transaction.types";
+import type { TransactionList } from "@/transaction/transaction.types";
 import { unwrapResponse } from "../test-utils/unwrap";
 
 const { app, register } = createAppHarness();
