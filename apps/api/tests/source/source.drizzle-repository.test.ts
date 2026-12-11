@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "../test-utils/unwrap";
+import { unwrap, unwrapError } from "../test-utils/unwrap";
 import { createD1DataHarness } from "../test-utils/d1-data-harness";
 
 async function setup() {
   const {
     repos: { sources },
-    seeds: { seedSource, seedFileFormat, seedUser },
+    seeds: { seedSource, seedFileFormat, seedUser, seedTransaction },
   } = await createD1DataHarness();
 
-  return { sut: sources, seedSource, seedFileFormat, seedUser };
+  return { sut: sources, seedSource, seedFileFormat, seedUser, seedTransaction };
 }
 
 describe("SourceDrizzleRepository.byId", () => {
@@ -96,40 +96,44 @@ describe("SourceDrizzleRepository.create", () => {
     expect(created).toEqual(returned);
   });
 
-  it("returns err when group and owner group do not match", async () => {
+  it("returns Conflict when group and owner group do not match", async () => {
     const { sut } = await setup();
     const { seedUser: seedUserInOtherGroup } = await setup();
     const owner = await seedUserInOtherGroup();
-    const result = await sut.create({ name: "Test", ownerId: owner.id });
+    const result = await unwrapError(sut.create({ name: "Test", ownerId: owner.id }));
 
-    expect(result.isErr).toBe(true);
+    expect(result).toBe("Conflict");
   });
 
-  it("returns err when group and file format group do not match", async () => {
+  it("returns Conflict when group and file format group do not match", async () => {
     const { sut, seedUser } = await setup();
     const { seedFileFormat: seedFileFormatInOtherGroup } = await setup();
     const owner = await seedUser();
     const fileFormat = await seedFileFormatInOtherGroup();
 
-    const result = await sut.create({
-      name: "Test",
-      ownerId: owner.id,
-      fileFormatId: fileFormat.id,
-    });
+    const result = await unwrapError(
+      sut.create({
+        name: "Test",
+        ownerId: owner.id,
+        fileFormatId: fileFormat.id,
+      }),
+    );
 
-    expect(result.isErr).toBe(true);
+    expect(result).toBe("Conflict");
   });
 
-  it("returns err when name is duplicate", async () => {
+  it("returns DuplicateName when name is duplicate", async () => {
     const { sut, seedSource } = await setup();
     const existing = await seedSource();
 
-    const result = await sut.create({
-      name: existing.name,
-      ownerId: existing.ownerId,
-    });
+    const result = await unwrapError(
+      sut.create({
+        name: existing.name,
+        ownerId: existing.ownerId,
+      }),
+    );
 
-    expect(result.isErr).toBe(true);
+    expect(result).toBe("DuplicateName");
   });
 });
 
@@ -162,19 +166,37 @@ describe("SourceDrizzleRepository.update", () => {
     });
   });
 
-  it("returns err when name is duplicate", async () => {
+  it("returns NotFound when source does not exist", async () => {
+    const { sut, seedSource } = await setup();
+    const existing = await seedSource();
+
+    const result = await unwrapError(
+      sut.update(-1, {
+        name: existing.name,
+        ownerId: existing.ownerId,
+        fileFormatId: existing.fileFormatId,
+        archived: false,
+      }),
+    );
+
+    expect(result).toBe("NotFound");
+  });
+
+  it("returns DuplicateName when name is duplicate", async () => {
     const { sut, seedSource } = await setup();
     const existing = await seedSource();
     const toUpdate = await seedSource();
 
-    const result = await sut.update(toUpdate.id, {
-      name: existing.name,
-      ownerId: existing.ownerId,
-      fileFormatId: existing.fileFormatId,
-      archived: false,
-    });
+    const result = await unwrapError(
+      sut.update(toUpdate.id, {
+        name: existing.name,
+        ownerId: existing.ownerId,
+        fileFormatId: existing.fileFormatId,
+        archived: false,
+      }),
+    );
 
-    expect(result.isErr).toBe(true);
+    expect(result).toBe("DuplicateName");
   });
 });
 
@@ -184,11 +206,27 @@ describe("SourceDrizzleRepository.delete", () => {
     const source = await seedSource();
 
     const result = await sut.delete(source.id);
-
     expect(result.isOk).toBe(true);
 
     const list = await sut.all();
-
     expect(list).toEqual([]);
+  });
+
+  it("returns NotFound when source does not exists", async () => {
+    const { sut } = await setup();
+
+    const result = await unwrapError(sut.delete(-1));
+    expect(result).toBe("NotFound");
+  });
+
+  it("returns Conflict when source is in use", async () => {
+    const { sut, seedTransaction } = await setup();
+    const transaction = await seedTransaction();
+
+    const result = await unwrapError(sut.delete(transaction.sourceId));
+    expect(result).toBe("Conflict");
+
+    const list = await sut.all();
+    expect(list).toHaveLength(1);
   });
 });

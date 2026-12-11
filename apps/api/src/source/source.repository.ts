@@ -54,9 +54,8 @@ export class SourceDrizzleRepository implements SourceRepository {
 
     return match(result, {
       Ok: ([row]) => (row ? ok(row) : conflict()),
-      ForeignKeyError: conflict,
       UniqueError: duplicateName,
-      NotNullError: conflict,
+      Default: conflict,
     });
   }
 
@@ -73,9 +72,8 @@ export class SourceDrizzleRepository implements SourceRepository {
 
     return match(result, {
       Ok: ({ meta }) => (meta.changes ? ok() : notFound()),
-      ForeignKeyError: conflict,
       UniqueError: duplicateName,
-      NotNullError: conflict,
+      Default: conflict,
     });
   }
 
@@ -86,9 +84,7 @@ export class SourceDrizzleRepository implements SourceRepository {
 
     return match(result, {
       Ok: ({ meta }) => (meta.changes ? ok() : notFound()),
-      ForeignKeyError: conflict,
-      UniqueError: conflict,
-      NotNullError: conflict,
+      Default: conflict,
     });
   }
 }
