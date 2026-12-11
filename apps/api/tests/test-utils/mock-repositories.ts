@@ -60,9 +60,12 @@ function push<T>(records: T[], value: T): Promise<Ok<T>> {
   return Promise.resolve(ok(value));
 }
 
-function remove<T>(records: T[], predicate: (value: T) => boolean): Promise<Result> {
+function remove<T, ErrorType>(
+  records: T[],
+  predicate: (value: T) => boolean,
+): Promise<Result<void, ErrorType>> {
   const index = records.findIndex(predicate);
-  if (index === -1) return Promise.resolve(err());
+  if (index === -1) return Promise.resolve(err("NotFound") as Err<ErrorType>);
   records.splice(index, 1);
   return Promise.resolve(ok());
 }
@@ -94,12 +97,12 @@ function allCapability<T extends Entity>(records: T[]) {
   return () => Promise.resolve(records);
 }
 
-function createCapability<T extends Entity, CreateType>(
+function createCapability<T extends Entity, CreateType, ErrorType>(
   records: T[],
   mapper: (input: CreateType) => OmitId<T>,
 ) {
   let nextId = 1;
-  return (input: CreateType): Promise<Result<T>> => {
+  return (input: CreateType): Promise<Result<T, ErrorType>> => {
     const toInsert = {
       ...mapper(input),
       id: nextId++,
@@ -109,22 +112,22 @@ function createCapability<T extends Entity, CreateType>(
   };
 }
 
-function updateCapability<T extends Entity, UpdateType>(
+function updateCapability<T extends Entity, UpdateType, ErrorType>(
   records: T[],
   mapper: (input: UpdateType) => OmitId<T>,
 ) {
-  return (id: number, input: UpdateType): Promise<Result> => {
+  return (id: number, input: UpdateType): Promise<Result<void, ErrorType>> => {
     const toUpdate = records.find((x) => x.id === id);
-    if (!toUpdate) return Promise.resolve(err());
+    if (!toUpdate) return Promise.resolve(err("NotFound") as Err<ErrorType>);
 
     Object.assign(toUpdate, mapper(input));
     return Promise.resolve(ok());
   };
 }
 
-function deleteCapability(records: Entity[]) {
-  return (id: number): Promise<Result> => {
-    return remove(records, (x) => x.id === id);
+function deleteCapability<ErrorType>(records: Entity[]) {
+  return (id: number): Promise<Result<void, ErrorType>> => {
+    return remove<Entity, ErrorType>(records, (x) => x.id === id);
   };
 }
 
@@ -140,7 +143,7 @@ export function createMockGroupRepository(): MockGroupRepository {
 
   return {
     records,
-    create: () => push(records, id++ as GroupId).then((x) => x.data),
+    create: () => push(records, id++ as GroupId).then((x) => x.data as GroupId),
   };
 }
 

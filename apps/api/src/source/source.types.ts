@@ -5,3 +5,7 @@ export interface Source {
   ownerId: number;
   fileFormatId: number | null;
 }
+
+export type NotFound = "NotFound";
+export type DuplicateName = "DuplicateName";
+export type Conflict = "Conflict";

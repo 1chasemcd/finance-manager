@@ -1,18 +1,25 @@
 import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
-import type { Source } from "./source.types";
-import { err, ok, type Result } from "@finapp/result";
+import { type Conflict, type DuplicateName, type NotFound, type Source } from "./source.types";
+import { err, match, ok, type Result } from "@finapp/result";
 import type { Db } from "@/db/client";
 import { sources } from "@/db/schema";
 import { and, eq, getColumns } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
 import type { GroupId } from "@/core/group-id";
 
+const conflict = () => err("Conflict");
+const duplicateName = () => err("DuplicateName");
+const notFound = () => err("NotFound");
+
 export interface SourceRepository {
   byId(id: number): Promise<Source | undefined>;
   all(): Promise<Source[]>;
-  create(input: CreateSourceRequest): Promise<Result<Source>>;
-  update(id: number, input: UpdateSourceRequest): Promise<Result>;
-  delete(id: number): Promise<Result>;
+  create(input: CreateSourceRequest): Promise<Result<Source, Conflict | DuplicateName>>;
+  update(
+    id: number,
+    input: UpdateSourceRequest,
+  ): Promise<Result<void, NotFound | Conflict | DuplicateName>>;
+  delete(id: number): Promise<Result<void, NotFound | Conflict>>;
 }
 
 export class SourceDrizzleRepository implements SourceRepository {
@@ -35,7 +42,7 @@ export class SourceDrizzleRepository implements SourceRepository {
     });
   }
 
-  async create(input: CreateSourceRequest): Promise<Result<Source>> {
+  async create(input: CreateSourceRequest): Promise<Result<Source, Conflict | DuplicateName>> {
     const { groupId: _, ...returningColumns } = getColumns(sources);
 
     const result = await handleSqliteConstraintError(() =>
@@ -45,11 +52,18 @@ export class SourceDrizzleRepository implements SourceRepository {
         .returning(returningColumns),
     );
 
-    if (result.isErr || !result.data[0]) return err();
-    return ok(result.data[0]);
+    return match(result, {
+      Ok: ([row]) => (row ? ok(row) : conflict()),
+      ForeignKeyError: conflict,
+      UniqueError: duplicateName,
+      NotNullError: conflict,
+    });
   }
 
-  async update(id: number, input: UpdateSourceRequest): Promise<Result> {
+  async update(
+    id: number,
+    input: UpdateSourceRequest,
+  ): Promise<Result<void, NotFound | Conflict | DuplicateName>> {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .update(sources)
@@ -57,15 +71,24 @@ export class SourceDrizzleRepository implements SourceRepository {
         .where(and(eq(sources.groupId, this.groupId), eq(sources.id, id))),
     );
 
-    if (result.isErr || result.data.meta.changes === 0) return err();
-    return ok();
+    return match(result, {
+      Ok: ({ meta }) => (meta.changes ? ok() : notFound()),
+      ForeignKeyError: conflict,
+      UniqueError: duplicateName,
+      NotNullError: conflict,
+    });
   }
 
-  async delete(id: number): Promise<Result> {
+  async delete(id: number): Promise<Result<void, NotFound | Conflict>> {
     const result = await handleSqliteConstraintError(() =>
       this.db.delete(sources).where(and(eq(sources.groupId, this.groupId), eq(sources.id, id))),
     );
-    if (result.isErr || result.data.meta.changes === 0) return err();
-    return ok();
+
+    return match(result, {
+      Ok: ({ meta }) => (meta.changes ? ok() : notFound()),
+      ForeignKeyError: conflict,
+      UniqueError: conflict,
+      NotNullError: conflict,
+    });
   }
 }

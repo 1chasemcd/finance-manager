@@ -20,7 +20,7 @@ describe("parseSqliteConstraintError", () => {
     const error = buildDrizzleError(notNullErrorMessage);
     const result = parseSqliteConstraintError(error);
     expect(result).toBeDefined();
-    expect(result?._tag).toBe("SqliteConstraintNotNullError");
+    expect(result?._tag).toBe("NotNullError");
     expect(result && "column" in result && result.column).toBe("owner_id");
   });
 
@@ -28,7 +28,7 @@ describe("parseSqliteConstraintError", () => {
     const error = buildDrizzleError(uniqueErrorMessage);
     const result = parseSqliteConstraintError(error);
     expect(result).toBeDefined();
-    expect(result?._tag).toBe("SqliteConstraintUniqueError");
+    expect(result?._tag).toBe("UniqueError");
     expect(result && "columns" in result && result.columns).toEqual(["group_id", "name"]);
   });
 
@@ -36,7 +36,7 @@ describe("parseSqliteConstraintError", () => {
     const error = buildDrizzleError(foreignKeyErrorMessage);
     const result = parseSqliteConstraintError(error);
     expect(result).toBeDefined();
-    expect(result?._tag).toBe("SqliteConstraintForeignKeyError");
+    expect(result?._tag).toBe("ForeignKeyError");
   });
 
   it("returns undefined for other errors", () => {
@@ -53,7 +53,7 @@ describe("handleSqliteConstraintError", () => {
       throw error;
     });
     expect(result.isErr).toBe(true);
-    expect(result.isErr && result.error._tag).toBe("SqliteConstraintForeignKeyError");
+    expect(result.isErr && result.error._tag).toBe("ForeignKeyError");
   });
 
   it("throws other errors", async () => {

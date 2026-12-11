@@ -8,7 +8,7 @@ export function unwrap<T, E>(result: Result<T, E> | Promise<Result<T, E>>): T | 
 
   if (result.isErr) {
     const message = "Expected Ok result, received error";
-    if (result.error) throw new Error(`${message}: ${JSON.stringify(result.error)}`);
+    if (result.error as E) throw new Error(`${message}: ${JSON.stringify(result.error)}`);
     else throw new Error(message);
   }
 

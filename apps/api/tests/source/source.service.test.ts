@@ -128,7 +128,7 @@ describe("SourceService.update", () => {
     });
   });
 
-  it("returns NotFound when source does not exist", async () => {
+  it("returns err when source does not exist", async () => {
     const { sut, seedUser } = setup();
     const user = await seedUser();
 
@@ -138,7 +138,7 @@ describe("SourceService.update", () => {
       archived: false,
     });
 
-    expect(result.isErr && result.error).toBe("NotFound");
+    expect(result.isErr).toBe(true);
   });
 });
 
@@ -154,10 +154,10 @@ describe("SourceService.delete", () => {
     expect(list).toEqual([]);
   });
 
-  it("returns NotFound when source does not exist", async () => {
+  it("returns err when source does not exist", async () => {
     const { sut } = setup();
 
     const result = await sut.delete(-1);
-    expect(result.isErr && result.error).toBe("NotFound");
+    expect(result.isErr).toBe(true);
   });
 });

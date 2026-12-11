@@ -1,5 +1,6 @@
 import type { ErrorHandler } from "hono";
 import type { AppEnv } from "@/core/router";
+import { serverError } from "@/core/problems";
 
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
   c.var.logger().error("Unhandled API exception", {
@@ -7,5 +8,5 @@ export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
     stack: err.stack,
   });
 
-  return c.json({ error: "Internal server error" }, 500);
+  return c.json(...serverError());
 };

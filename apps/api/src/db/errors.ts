@@ -1,40 +1,39 @@
 import { err, ok, type Result } from "@finapp/result";
 
-type SqliteConstraintError =
-  SqliteConstraintForeignKeyError | SqliteConstraintUniqueError | SqliteConstraintNotNullError;
+type SqliteConstraintError = ForeignKeyError | UniqueError | NotNullError;
 
-interface SqliteConstraintForeignKeyError {
-  _tag: "SqliteConstraintForeignKeyError";
+interface ForeignKeyError {
+  _tag: "ForeignKeyError";
 }
-interface SqliteConstraintUniqueError {
-  _tag: "SqliteConstraintUniqueError";
+interface UniqueError {
+  _tag: "UniqueError";
   columns: string[];
 }
 
-interface SqliteConstraintNotNullError {
-  _tag: "SqliteConstraintNotNullError";
+interface NotNullError {
+  _tag: "NotNullError";
   column: string;
 }
 
-function parseForeignKeyError(message: string): SqliteConstraintForeignKeyError | undefined {
+function parseForeignKeyError(message: string): ForeignKeyError | undefined {
   if (
     /FOREIGN KEY constraint failed:\s*SQLITE_CONSTRAINT\b.*\bSQLITE_CONSTRAINT_FOREIGNKEY\b/.test(
       message,
     )
   ) {
     return {
-      _tag: "SqliteConstraintForeignKeyError",
+      _tag: "ForeignKeyError",
     };
   }
   return undefined;
 }
 
-function parseNotNullError(message: string): SqliteConstraintNotNullError | undefined {
+function parseNotNullError(message: string): NotNullError | undefined {
   const notNullMatch = /NOT NULL constraint failed:\s*[^\s:]+\.([^\s:]+)/.exec(message);
 
   if (notNullMatch?.[1]) {
     return {
-      _tag: "SqliteConstraintNotNullError",
+      _tag: "NotNullError",
       column: notNullMatch[1],
     };
   }
@@ -42,7 +41,7 @@ function parseNotNullError(message: string): SqliteConstraintNotNullError | unde
   return undefined;
 }
 
-function parseUniqueError(message: string): SqliteConstraintUniqueError | undefined {
+function parseUniqueError(message: string): UniqueError | undefined {
   const uniqueMatch = /UNIQUE constraint failed:\s*([^:]+):\s*SQLITE_CONSTRAINT/.exec(message);
 
   if (uniqueMatch?.[1]) {
@@ -54,7 +53,7 @@ function parseUniqueError(message: string): SqliteConstraintUniqueError | undefi
     });
 
     return {
-      _tag: "SqliteConstraintUniqueError",
+      _tag: "UniqueError",
       columns: parsedColumns,
     };
   }

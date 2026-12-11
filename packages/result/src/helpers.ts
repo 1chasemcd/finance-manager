@@ -1,13 +1,13 @@
 import { Err, Ok } from "./result";
 import type { Result } from "./result";
 
-export function ok<T>(data: T): Ok<T>;
+export function ok<const T>(data: T): Ok<T>;
 export function ok(): Ok<void>;
 export function ok<T>(data?: T): Ok<T> | Ok<void> {
   return arguments.length === 0 ? new Ok(undefined) : new Ok(data as T);
 }
 
-export function err<T>(data: T): Err<T>;
+export function err<const T>(data: T): Err<T>;
 export function err(): Err<void>;
 export function err<T>(data?: T): Err<T> | Err<void> {
   return arguments.length === 0 ? new Err(undefined) : new Err(data as T);
@@ -25,7 +25,7 @@ export function isResult<T, E>(value: unknown): value is Result<T, E> {
 }
 
 function isFunction(f: unknown): f is (data: unknown) => unknown {
-  return typeof f === "function" && f.length === 1;
+  return typeof f === "function" && f.length <= 1;
 }
 
 interface TaggedError {
@@ -73,7 +73,7 @@ export function match<DataType, ErrorType extends TaggedError | string | void>(
     return cases["Ok"];
   }
 
-  const err = result.error;
+  const err = result.error as ErrorType;
   if (typeof err === "string") {
     invariant(err in cases, `case '${err}' not handled`);
     return cases[err];

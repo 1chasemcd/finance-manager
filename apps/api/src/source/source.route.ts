@@ -19,7 +19,8 @@ export const sourceRoutes = router()
     const result = await c.var.sourceService().create(createSourceInput);
     return match(result, {
       Ok: (x) => c.json(x, 201),
-      Err: c.body(null, 409),
+      DuplicateName: c.body(null, 409),
+      Conflict: c.body(null, 409),
     });
   })
   .put(
@@ -33,6 +34,7 @@ export const sourceRoutes = router()
       return match(result, {
         Ok: (x) => c.json(x, 200),
         NotFound: c.body(null, 404),
+        DuplicateName: c.body(null, 409),
         Conflict: c.body(null, 409),
       });
     },

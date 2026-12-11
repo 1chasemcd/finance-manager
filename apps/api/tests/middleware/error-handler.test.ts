@@ -24,7 +24,11 @@ describe("createErrorHandler", () => {
     const response = await app.request("/boom");
 
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: "Internal server error" });
+    expect(await response.json()).toEqual({
+      detail: "An unexpected problem occurred while processing your request.",
+      title: "Internal Server Error",
+      type: "urn:err:server-error",
+    });
     expect(logger.calls).toHaveLength(1);
     expect(logger.calls[0]).toMatchObject({
       level: "error",

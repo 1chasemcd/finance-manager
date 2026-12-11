@@ -35,8 +35,8 @@ describe("ok", () => {
   });
 
   it("keeps the type of the wrapped value", () => {
-    expectTypeOf(ok(1)).toEqualTypeOf<Ok<number>>();
-    expectTypeOf(ok("x")).toEqualTypeOf<Ok<string>>();
+    expectTypeOf(ok(1)).toEqualTypeOf<Ok<1>>();
+    expectTypeOf(ok("x")).toEqualTypeOf<Ok<"x">>();
   });
 });
 
@@ -64,8 +64,8 @@ describe("err", () => {
   });
 
   it("keeps the type of the wrapped value", () => {
-    expectTypeOf(err(1)).toEqualTypeOf<Err<number>>();
-    expectTypeOf(err("x")).toEqualTypeOf<Err<string>>();
+    expectTypeOf(err(1)).toEqualTypeOf<Err<1>>();
+    expectTypeOf(err("x")).toEqualTypeOf<Err<"x">>();
   });
 });
 

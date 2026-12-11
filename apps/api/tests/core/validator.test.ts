@@ -28,8 +28,8 @@ describe("appValidator", () => {
     const res = await request(body);
     expect(await res.json()).toEqual({
       title: "Validation Problem",
-      detail: "One or more fields were invalid",
-      type: "urn:api:err:validation-problem",
+      detail: "One or more fields were invalid.",
+      type: "urn:err:validation",
       issues: [
         {
           code: "too_big",

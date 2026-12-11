@@ -36,7 +36,7 @@ export class Ok<T> extends _Result<T, never> {
     super(true, value);
   }
 
-  get data(): T {
+  get data(): Readonly<T> {
     return this.value;
   }
 }
@@ -49,7 +49,7 @@ export class Err<E> extends _Result<never, E> {
     super(false, error);
   }
 
-  get error(): E {
+  get error(): Readonly<E> {
     return this.value;
   }
 }
