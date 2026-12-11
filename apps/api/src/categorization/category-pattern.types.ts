@@ -3,3 +3,5 @@ export interface CategoryPattern {
   pattern: string;
   categoryId: number;
 }
+
+export type DuplicatePattern = "DuplicatePattern";

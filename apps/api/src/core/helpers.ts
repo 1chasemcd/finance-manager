@@ -10,3 +10,12 @@ export function normalizeProp<T extends object, K extends keyof T & NullableKeys
     Object.assign(obj, { [key]: null });
   }
 }
+
+export function required<T>(value: T | null | undefined) {
+  if (value == null) throw Error("Required value cannot be null or undefined.");
+  return value;
+}
+
+export function never(...params: unknown[]): never {
+  throw Error(`Unreachable code should not be executed. Got '${JSON.stringify(params)}'`);
+}

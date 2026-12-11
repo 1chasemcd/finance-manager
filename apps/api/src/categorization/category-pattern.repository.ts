@@ -1,16 +1,19 @@
-import { err, ok, type Result } from "@finapp/result";
-import type { CategoryPattern } from "./category-pattern.types";
+import { err, match, ok, type Result } from "@finapp/result";
+import type { CategoryPattern, DuplicatePattern } from "./category-pattern.types";
 import type { WriteCategoryPatternRequest } from "@finapp/schema";
 import type { Db } from "@/db/client";
 import { handleSqliteConstraintError } from "@/db/errors";
 import { categoryPatterns } from "@/db/schema";
 import { getColumns, and, eq } from "drizzle-orm";
 import type { GroupId } from "@/group/group.types";
+import { never, required } from "@/core/helpers";
+
+const duplicatePattern = () => err("DuplicatePattern");
 
 export interface CategoryPatternRepository {
   all(): Promise<CategoryPattern[]>;
-  create(input: WriteCategoryPatternRequest): Promise<Result<CategoryPattern>>;
-  delete(id: number): Promise<Result>;
+  create(input: WriteCategoryPatternRequest): Promise<Result<CategoryPattern, DuplicatePattern>>;
+  delete(id: number): Promise<void>;
 }
 
 export class CategoryPatternDrizzleRepository implements CategoryPatternRepository {
@@ -26,7 +29,9 @@ export class CategoryPatternDrizzleRepository implements CategoryPatternReposito
     });
   }
 
-  async create(input: WriteCategoryPatternRequest): Promise<Result<CategoryPattern>> {
+  async create(
+    input: WriteCategoryPatternRequest,
+  ): Promise<Result<CategoryPattern, DuplicatePattern>> {
     const { groupId: _, ...returningColumns } = getColumns(categoryPatterns);
 
     const result = await handleSqliteConstraintError(() =>
@@ -36,17 +41,23 @@ export class CategoryPatternDrizzleRepository implements CategoryPatternReposito
         .returning(returningColumns),
     );
 
-    if (result.isErr || !result.data[0]) return err();
-    return ok(result.data[0]);
+    return match(result, {
+      Ok: ([row]) => ok(required(row)),
+      UniqueError: duplicatePattern,
+      Default: never,
+    });
   }
 
-  async delete(id: number): Promise<Result> {
+  async delete(id: number): Promise<void> {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .delete(categoryPatterns)
         .where(and(eq(categoryPatterns.groupId, this.groupId), eq(categoryPatterns.id, id))),
     );
-    if (result.isErr || result.data.meta.changes === 0) return err();
-    return ok();
+
+    match(result, {
+      Ok: ({ meta }) => meta.changes !== 1 && never(),
+      Default: never,
+    });
   }
 }

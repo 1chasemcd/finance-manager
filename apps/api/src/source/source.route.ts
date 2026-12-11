@@ -2,13 +2,19 @@ import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
 import { createSourceSchema, idSchema, updateSourceSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
-import { conflict, notFound, problem } from "@/core/problems";
-import { PT } from "@/core/problems/problem-types";
+import { problem, PT } from "@/core/problems";
+import { never } from "@/core/helpers";
 
 const duplicateName = problem(409, {
-  type: PT.duplicatesourcename,
+  type: PT.source_duplicatename,
   title: "Duplicate Name",
   detail: "A source with this name already exists.",
+});
+
+const inUse = problem(409, {
+  type: PT.source_inuse,
+  title: "In Use",
+  detail: "This source is associated with existing transactions and cannot be deleted.",
 });
 
 export const sourceRoutes = router()
@@ -18,8 +24,7 @@ export const sourceRoutes = router()
   })
   .get("/:id", appValidator("param", idSchema), async (c) => {
     const { id } = c.req.valid("param");
-    const source = await c.var.sourceService().get(id);
-    if (!source) return c.json(...notFound());
+    const source = (await c.var.sourceService().get(id)) ?? never();
     return c.json(source, 200);
   })
   .post("/", appValidator("json", createSourceSchema), async (c) => {
@@ -28,7 +33,6 @@ export const sourceRoutes = router()
     return match(result, {
       Ok: (x) => c.json(x, 201),
       DuplicateName: c.json(...duplicateName),
-      Conflict: c.json(...conflict()),
     });
   })
   .put(
@@ -41,9 +45,7 @@ export const sourceRoutes = router()
       const result = await c.var.sourceService().update(id, updateSourceInput);
       return match(result, {
         Ok: (x) => c.json(x, 200),
-        NotFound: c.json(...notFound()),
         DuplicateName: c.json(...duplicateName),
-        Conflict: c.json(...conflict()),
       });
     },
   )
@@ -52,7 +54,6 @@ export const sourceRoutes = router()
     const result = await c.var.sourceService().delete(id);
     return match(result, {
       Ok: c.body(null, 204),
-      NotFound: c.json(...notFound()),
-      Conflict: c.json(...conflict()),
+      InUse: c.json(...inUse),
     });
   });

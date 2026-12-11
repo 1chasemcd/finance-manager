@@ -13,3 +13,9 @@ export interface WriteBudgetInput {
 export interface BudgetCategory {
   categoryId: number;
 }
+
+export type InUseError = "InUseError";
+export type DateOverlapError = "DateOverlapError";
+export type DateOrderError = "DateOrderError";
+export type DateRangeError = "DateRangeError";
+export type TransactionOnDateError = "TransactionOnDateError";

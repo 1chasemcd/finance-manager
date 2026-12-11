@@ -1,17 +1,37 @@
 import type { Db } from "@/db/client";
-import type { Budget, WriteBudgetInput } from "./budget.types";
-import { err, ok, type Result } from "@finapp/result";
+import type {
+  Budget,
+  DateOrderError,
+  DateOverlapError,
+  DateRangeError,
+  InUseError,
+  TransactionOnDateError,
+  WriteBudgetInput,
+} from "./budget.types";
+import { err, match, ok, type Result } from "@finapp/result";
 import { budgetDates, budgets } from "@/db/schema";
 import { and, eq, gt, lt, max, min, sql } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
 import type { GroupId } from "@/group/group.types";
+import { never, required } from "@/core/helpers";
+
+const dateOrder = () => err("DateOrderError");
+const dateRange = () => err("DateRangeError");
+const dateOverlap = () => err("DateOverlapError");
+const transactionOnDate = () => err("TransactionOnDateError");
+const inUse = () => err("InUseError");
 
 export interface BudgetRepository {
   byId(id: number): Promise<Budget | undefined>;
   all(): Promise<Budget[]>;
-  create(input: WriteBudgetInput): Promise<Result<Budget>>;
-  update(id: number, input: WriteBudgetInput): Promise<Result>;
-  delete(id: number): Promise<Result>;
+  create(
+    input: WriteBudgetInput,
+  ): Promise<Result<Budget, DateOverlapError | DateOrderError | DateRangeError>>;
+  update(
+    id: number,
+    input: WriteBudgetInput,
+  ): Promise<Result<void, TransactionOnDateError | DateOrderError | DateRangeError>>;
+  delete(id: number): Promise<Result<void, InUseError>>;
 }
 
 export class BudgetDrizzleRepository implements BudgetRepository {
@@ -48,10 +68,13 @@ export class BudgetDrizzleRepository implements BudgetRepository {
     return this.selectBudgets().where(eq(budgets.groupId, this.groupId)) as Promise<Budget[]>;
   }
 
-  async create(input: WriteBudgetInput): Promise<Result<Budget>> {
+  async create(
+    input: WriteBudgetInput,
+  ): Promise<Result<Budget, DateOverlapError | DateOrderError | DateRangeError>> {
     const { name, startDate, endDate } = input;
 
-    if (!datesAreValid(startDate, endDate)) return err();
+    if (!datesAreOrdered(startDate, endDate)) return dateOrder();
+    if (!datesAreWithinTwoYears(startDate, endDate)) return dateRange();
 
     const reference = crypto.randomUUID();
 
@@ -89,15 +112,21 @@ export class BudgetDrizzleRepository implements BudgetRepository {
       ]),
     );
 
-    if (result.isErr || !result.data[0][0]) return err();
-    const { id } = result.data[0][0];
-    return ok({ ...input, id });
+    return match(result, {
+      Ok: ([[row]]) => ok({ ...input, ...required(row) }),
+      UniqueError: dateOverlap,
+      Default: never,
+    });
   }
 
-  async update(id: number, input: WriteBudgetInput): Promise<Result> {
+  async update(
+    id: number,
+    input: WriteBudgetInput,
+  ): Promise<Result<void, TransactionOnDateError | DateOrderError | DateRangeError>> {
     const { name, startDate, endDate } = input;
 
-    if (!datesAreValid(startDate, endDate)) return err();
+    if (!datesAreOrdered(startDate, endDate)) return dateOrder();
+    if (!datesAreWithinTwoYears(startDate, endDate)) return dateRange();
 
     const result = await handleSqliteConstraintError(() =>
       this.db.batch([
@@ -136,11 +165,14 @@ export class BudgetDrizzleRepository implements BudgetRepository {
       ]),
     );
 
-    if (result.isErr) return err();
-    return ok();
+    return match(result, {
+      Ok: () => ok(),
+      ForeignKeyError: transactionOnDate,
+      Default: never,
+    });
   }
 
-  async delete(id: number): Promise<Result> {
+  async delete(id: number): Promise<Result<void, InUseError>> {
     const result = await handleSqliteConstraintError(() =>
       this.db.batch([
         this.db
@@ -149,14 +181,21 @@ export class BudgetDrizzleRepository implements BudgetRepository {
         this.db.delete(budgets).where(and(eq(budgets.groupId, this.groupId), eq(budgets.id, id))),
       ]),
     );
-    if (result.isErr || result.data[1].meta.changes === 0) return err();
-    return ok();
+
+    return match(result, {
+      Ok: ([{ meta }]) => (meta.changes > 0 ? ok() : never()),
+      ForeignKeyError: inUse,
+      Default: never,
+    });
   }
 }
 
-function datesAreValid(start: Temporal.PlainDate, end: Temporal.PlainDate) {
+function datesAreWithinTwoYears(start: Temporal.PlainDate, end: Temporal.PlainDate) {
   const latestDate = start.add({ years: 2 });
   const isWithinTwoYears = Temporal.PlainDate.compare(end, latestDate) <= 0;
-  const startBeforeEnd = Temporal.PlainDate.compare(start, end) <= 0;
-  return isWithinTwoYears && startBeforeEnd;
+  return isWithinTwoYears;
+}
+
+function datesAreOrdered(start: Temporal.PlainDate, end: Temporal.PlainDate) {
+  return Temporal.PlainDate.compare(start, end) <= 0;
 }
