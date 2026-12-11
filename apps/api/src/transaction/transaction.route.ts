@@ -1,5 +1,5 @@
 import router from "@/core/router";
-import { appValidator } from "@/core/validator";
+import { appValidator } from "@/middleware/validator";
 import { idSchema, searchTransactionsSchema } from "@finapp/schema";
 
 export const transactionRoutes = router()

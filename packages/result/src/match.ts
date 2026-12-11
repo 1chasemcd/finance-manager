@@ -1,5 +1,5 @@
 import { invariant } from "./helpers";
-import { Result } from "./result";
+import { type Result } from "./result";
 
 function isFunction(f: unknown): f is (data: unknown) => unknown {
   return typeof f === "function" && f.length <= 1;

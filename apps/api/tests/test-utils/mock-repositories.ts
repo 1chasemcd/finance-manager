@@ -30,8 +30,8 @@ import type { Budget, BudgetCategory, WriteBudgetInput } from "@/budget/budget.t
 import type { BudgetRepository } from "@/budget/budget.repository";
 import type { BudgetCategoryRepository } from "@/budget/budget-category.repository";
 import type { GlobalUserRepository } from "@/user/global-user.repository";
-import type { GlobalGroupRepository } from "@/user/global-group.repository";
-import type { GroupId } from "@/core/group-id";
+import type { GlobalGroupRepository } from "@/group/global-group.repository";
+import type { GroupId } from "@/group/group.types";
 
 // ----------------------------------------------------------------------------
 // Types

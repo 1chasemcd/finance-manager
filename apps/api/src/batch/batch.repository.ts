@@ -1,10 +1,10 @@
 import type { Db } from "@/db/client";
 import type { Batch, CreateBatchInput } from "./batch.types";
-import { err, ok, type Result } from "@finapp/result";
+import { err, match, ok, type Result } from "@finapp/result";
 import { handleSqliteConstraintError } from "@/db/errors";
 import { getColumns } from "drizzle-orm";
 import { batches } from "@/db/schema";
-import type { GroupId } from "@/core/group-id";
+import type { GroupId } from "@/group/group.types";
 
 export interface BatchRepository {
   byId(id: number): Promise<Batch | undefined>;
@@ -41,8 +41,9 @@ export class BatchDrizzleRepository implements BatchRepository {
         .values({ groupId: this.groupId, ...input })
         .returning(returningColumns),
     );
-
-    if (result.isErr || !result.data[0]) return err();
-    return ok(result.data[0]);
+    return match(result, {
+      Ok: ([row]) => (row ? ok(row) : err()),
+      Default: err,
+    });
   }
 }

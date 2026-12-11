@@ -4,7 +4,7 @@ import { err, ok, type Result } from "@finapp/result";
 import { budgetDates, budgets } from "@/db/schema";
 import { and, eq, gt, lt, max, min, sql } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
-import type { GroupId } from "@/core/group-id";
+import type { GroupId } from "@/group/group.types";
 
 export interface BudgetRepository {
   byId(id: number): Promise<Budget | undefined>;

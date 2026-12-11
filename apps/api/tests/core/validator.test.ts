@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import z from "zod";
-import { appValidator } from "@/core/validator";
+import { appValidator } from "@/middleware/validator";
 
 export const schema = z.object({
   field1: z.string().max(5),

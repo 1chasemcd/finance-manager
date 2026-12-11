@@ -9,7 +9,7 @@ import type { Db } from "@/db/client";
 import { transactions } from "@/db/schema";
 import { and, eq, getColumns, gte, lte, sql, desc } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
-import type { GroupId } from "@/core/group-id";
+import type { GroupId } from "@/group/group.types";
 
 export interface TransactionRepository {
   search(request: SearchTransactionsInput): Promise<TransactionList>;

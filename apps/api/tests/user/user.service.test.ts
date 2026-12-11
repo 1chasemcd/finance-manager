@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { UserService } from "@/user/user.service";
 import { createMockUserRepository } from "../test-utils/mock-repositories";
 import type { User } from "@/user/user.types";
-import type { GroupId } from "@/core/group-id";
+import type { GroupId } from "@/group/group.types";
 
 function setup() {
   const currentUser = {} as User;

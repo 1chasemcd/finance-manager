@@ -1,5 +1,5 @@
 import router from "@/core/router";
-import { appValidator } from "@/core/validator";
+import { appValidator } from "@/middleware/validator";
 import { writeCategoryPatternSchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 

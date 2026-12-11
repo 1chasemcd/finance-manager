@@ -21,10 +21,10 @@ import { InviteDrizzleRepository } from "./invite/invite.repository";
 import { SourceDrizzleRepository } from "./source/source.repository";
 import { TransactionDrizzleRepository } from "./transaction/transaction.repository";
 import { UserDrizzleRepository } from "./user/user.repository";
-import type { GroupId } from "./core/group-id";
+import type { GroupId } from "./group/group.types";
 import { GlobalUserDrizzleRepository } from "./user/global-user.repository";
 import { GlobalUserService } from "./user/global-user.service";
-import { GlobalGroupDrizzleRepository } from "./user/global-group.repository";
+import { GlobalGroupDrizzleRepository } from "./group/global-group.repository";
 
 export type Services = ServicesType<typeof container>;
 export const container = createContainer<WorkerBindings>()

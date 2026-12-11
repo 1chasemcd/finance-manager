@@ -4,7 +4,7 @@ import { err, ok, type Result } from "@finapp/result";
 import { budgetCategories } from "@/db/schema";
 import { and, eq, notInArray } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
-import type { GroupId } from "@/core/group-id";
+import type { GroupId } from "@/group/group.types";
 
 export interface BudgetCategoryRepository {
   byBudget(budgetId: number): Promise<BudgetCategory[]>;

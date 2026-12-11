@@ -1,7 +1,7 @@
 import type { GlobalUserRepository } from "@/user/global-user.repository";
 import type { User } from "@/user/user.types";
 import type { Result } from "@finapp/result";
-import type { GlobalGroupRepository } from "./global-group.repository";
+import type { GlobalGroupRepository } from "../group/global-group.repository";
 
 interface OnboardUserInput {
   email: string;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils/unwrap";
 import { createMockD1 } from "../test-utils/mock-d1";
 import { createDb } from "@/db/client";
-import { GlobalGroupDrizzleRepository } from "@/user/global-group.repository";
+import { GlobalGroupDrizzleRepository } from "@/group/global-group.repository";
 import { GlobalUserDrizzleRepository } from "@/user/global-user.repository";
 
 async function setup() {

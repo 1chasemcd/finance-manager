@@ -1,7 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import type { ValidationTargets } from "hono";
 import type { z } from "zod";
-import { validation } from "./problems";
+import { validation } from "../core/problems";
 
 export const appValidator = <T extends z.ZodType, Target extends keyof ValidationTargets>(
   target: Target,

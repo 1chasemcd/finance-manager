@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createMockD1 } from "../test-utils/mock-d1";
 import { createDb } from "@/db/client";
-import { GlobalGroupDrizzleRepository } from "@/user/global-group.repository";
+import { GlobalGroupDrizzleRepository } from "@/group/global-group.repository";
 
 async function setup() {
   const d1 = await createMockD1();

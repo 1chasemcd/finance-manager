@@ -22,7 +22,7 @@ import type { FileFormatRepository } from "@/file-format/file-format.repository"
 import type { GlobalUserRepository } from "@/user/global-user.repository";
 import type { SourceRepository } from "@/source/source.repository";
 import type { TransactionRepository } from "@/transaction/transaction.repository";
-import type { GroupId } from "@/core/group-id";
+import type { GroupId } from "@/group/group.types";
 
 export interface DataSeedDeps {
   groupId: GroupId;

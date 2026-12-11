@@ -5,7 +5,7 @@ import type { Db } from "@/db/client";
 import { handleSqliteConstraintError } from "@/db/errors";
 import { categoryPatterns } from "@/db/schema";
 import { getColumns, and, eq } from "drizzle-orm";
-import type { GroupId } from "@/core/group-id";
+import type { GroupId } from "@/group/group.types";
 
 export interface CategoryPatternRepository {
   all(): Promise<CategoryPattern[]>;

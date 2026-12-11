@@ -2,7 +2,7 @@ import { createDataSeeds } from "./seeds";
 import { BatchDrizzleRepository } from "@/batch/batch.repository";
 import { createMockD1 } from "./mock-d1";
 import { createDb } from "@/db/client";
-import { GlobalGroupDrizzleRepository } from "@/user/global-group.repository";
+import { GlobalGroupDrizzleRepository } from "@/group/global-group.repository";
 import { BudgetDrizzleRepository } from "@/budget/budget.repository";
 import { BudgetCategoryDrizzleRepository } from "@/budget/budget-category.repository";
 import { CategoryDrizzleRepository } from "@/category/category.repository";

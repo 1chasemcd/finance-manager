@@ -10,7 +10,7 @@ import type { CreateTransactionInput } from "@/transaction/transaction.types";
 import { SourceDrizzleRepository } from "@/source/source.repository";
 import type { CreateSourceRequest, WriteCategoryRequest } from "@finapp/schema";
 import { invariant, type Result } from "@finapp/result";
-import { GlobalGroupDrizzleRepository } from "@/user/global-group.repository";
+import { GlobalGroupDrizzleRepository } from "@/group/global-group.repository";
 
 interface SeedData {
   users: (Omit<CreateUserInput, "groupId"> & { id: number })[];

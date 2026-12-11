@@ -4,7 +4,7 @@ import { createMockD1 } from "../test-utils/mock-d1";
 import { InviteDrizzleRepository } from "@/invite/invite.repository";
 import { createDb } from "@/db/client";
 import { GlobalUserDrizzleRepository } from "@/user/global-user.repository";
-import { GlobalGroupDrizzleRepository } from "@/user/global-group.repository";
+import { GlobalGroupDrizzleRepository } from "@/group/global-group.repository";
 import type { User } from "@/user/user.types";
 
 const HOUR_MS = 60 * 60 * 1000;

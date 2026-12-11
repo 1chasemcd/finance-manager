@@ -1,4 +1,4 @@
-import type { GroupId } from "@/core/group-id";
+import type { GroupId } from "@/group/group.types";
 import {
   createMockCategoryRepository,
   createMockCategoryPatternRepository,
