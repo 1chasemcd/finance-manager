@@ -28,6 +28,10 @@ function isFunction(f: unknown): f is (data: unknown) => unknown {
   return typeof f === "function" && f.length === 1;
 }
 
+interface TaggedError {
+  _tag: string;
+}
+
 export function match<
   DataType,
   ErrorType extends string,
@@ -48,22 +52,40 @@ export function match<DataType, OkReturnType, ErrorReturnType>(
     Err: ErrorReturnType;
   },
 ): Exclude<OkReturnType, (data: DataType) => OkReturnType> | ErrorReturnType;
-export function match<DataType, ErrorType extends string | void>(
+export function match<
+  DataType,
+  ErrorType extends TaggedError,
+  CaseType extends { [E in ErrorType["_tag"]]: (data: ErrorType & { _tag: E }) => unknown },
+  OkReturnType,
+>(
+  result: Result<DataType, ErrorType>,
+  cases: CaseType & {
+    Ok: (data: DataType) => OkReturnType;
+  } & Record<Exclude<keyof CaseType, "Ok" | ErrorType["_tag"]>, never>,
+): ReturnType<CaseType[keyof CaseType]> | OkReturnType;
+export function match<DataType, ErrorType extends TaggedError | string | void>(
   result: Result<DataType, ErrorType>,
   cases: Record<string, unknown>,
 ) {
   if (result.isOk) {
-    invariant("Ok" in cases, `case 'Ok' not handled in ${JSON.stringify(cases)}`);
+    invariant("Ok" in cases, "case 'Ok' not handled");
     if (isFunction(cases["Ok"])) return cases["Ok"](result.data);
     return cases["Ok"];
   }
 
   const err = result.error;
   if (typeof err === "string") {
-    invariant(err in cases, `case '${err}' not handled in ${JSON.stringify(cases)}`);
+    invariant(err in cases, `case '${err}' not handled`);
     return cases[err];
+  } else if (typeof err === "object" && "_tag" in err) {
+    invariant(err._tag in cases, `case '${err._tag}' not handled`);
+    const tagCase = cases[err._tag];
+    invariant(isFunction(tagCase), `case '${err._tag}' should be a function`);
+    return tagCase(err);
+  } else if (err === undefined) {
+    invariant("Err" in cases, "case 'Err' not handled");
+    return cases["Err"];
   }
 
-  invariant("Err" in cases, `case 'Err' not handled in ${JSON.stringify(cases)}`);
-  return cases["Err"];
+  throw Error(`Expected error to be a string or have a '_tag', got ${JSON.stringify(err)}`);
 }

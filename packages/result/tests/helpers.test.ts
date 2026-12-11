@@ -1,6 +1,16 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { Err, Ok, err, invariant, isResult, match, ok, type Result } from "../src/index";
 
+interface Err1 {
+  _tag: "Err1";
+  data1: number;
+  data2: string;
+}
+interface Err2 {
+  _tag: "Err2";
+  data: string;
+}
+
 describe("ok", () => {
   it("wraps the value in an Ok", () => {
     const result = ok(42);
@@ -200,5 +210,97 @@ describe("match", () => {
     });
 
     expect(output).toBe(2);
+  });
+
+  it("matches callback ok with tagged errors", () => {
+    const result = ok("ok") as Result<string, Err1 | Err2>;
+
+    const output = match(result, {
+      Ok: (d) => d,
+      Err1: (e) => e.data1,
+      Err2: (e) => e.data,
+    });
+
+    expect(output).toBe("ok");
+  });
+
+  it("matches callback err with tagged errors", () => {
+    const result = err({ _tag: "Err1", data1: 5, data2: "" }) as Result<string, Err1 | Err2>;
+
+    const output = match(result, {
+      Ok: (d) => d,
+      Err1: (e) => e.data1,
+      Err2: (e) => e.data,
+    });
+
+    expect(output).toBe(5);
+  });
+
+  it("throws when error is not string or tagged", () => {
+    const result = err({}) as unknown as Result<string>;
+
+    expect(() =>
+      match(result, {
+        Ok: (d) => d,
+        Err: "",
+      }),
+    ).toThrow("Expected error to be a string or have a '_tag'");
+  });
+
+  it("throws when string error case is not handled", () => {
+    const result = err("Err2") as unknown as Result<string, "Err1">;
+
+    expect(() =>
+      match(result, {
+        Ok: "",
+        Err1: "",
+      }),
+    ).toThrow("case 'Err2' not handled");
+  });
+
+  it("throws when tagged error case is not handled", () => {
+    const result = err({ _tag: "Err2" }) as unknown as Result<string, { _tag: "Err1" }>;
+
+    expect(() =>
+      match(result, {
+        Ok: () => "",
+        Err1: () => "",
+      }),
+    ).toThrow("case 'Err2' not handled");
+  });
+
+  it("throws when default error case is not handled", () => {
+    const result = err() as unknown as Result<string, Err1>;
+
+    expect(() =>
+      match(result, {
+        Ok: () => "",
+        Err1: () => "",
+      }),
+    ).toThrow("case 'Err' not handled");
+  });
+
+  it("throws when ok case is not handled", () => {
+    const result = ok() as unknown as Result<string>;
+
+    expect(() =>
+      match(result, {
+        Err: "",
+      } as {
+        Ok: string;
+        Err: string;
+      }),
+    ).toThrow("case 'Ok' not handled");
+  });
+
+  it("throws when tagged error case is not a function", () => {
+    const result = err({ _tag: "Err1" }) as unknown as Result<string, Err1>;
+
+    expect(() =>
+      match(result, {
+        Ok: () => "",
+        Err1: "",
+      } as unknown as { Ok: () => string; Err1: () => string }),
+    ).toThrow("case 'Err1' should be a function");
   });
 });
