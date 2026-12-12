@@ -49,6 +49,10 @@ export function match<
     Ok: (data: DataType) => OkReturnType;
   } & Record<Exclude<keyof CaseType, typeof OK | typeof DEFAULT | ErrorType["_tag"]>, never>,
 ): ReturnType<NonNullable<CaseType[keyof CaseType]>> | OkReturnType;
+export function match<DataType, ErrorType, OkReturnType, DefaultReturnType>(
+  result: Result<DataType, ErrorType>,
+  cases: { Ok: OkReturnType; Default: DefaultReturnType },
+): OkReturnType | DefaultReturnType;
 export function match<DataType, ErrorType extends TaggedError | string | void>(
   result: Result<DataType, ErrorType>,
   cases: Record<string, unknown>,
@@ -71,6 +75,7 @@ export function match<DataType, ErrorType extends TaggedError | string | void>(
     else if (DEFAULT in cases) selection = cases[DEFAULT];
     else missingCase(err._tag);
   } else if (err == null && "Err" in cases) selection = cases["Err"];
+  else if (DEFAULT in cases) selection = cases[DEFAULT];
   else throw Error(`Error '${JSON.stringify(err)}' cannot be matched`);
 
   if (isFunction(selection)) return selection(err);

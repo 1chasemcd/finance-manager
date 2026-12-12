@@ -145,6 +145,27 @@ describe("match", () => {
     expect(output).toBe("err2");
   });
 
+  it("matches Ok for generic err with ok and default", () => {
+    const result = ok("good") as Result<string, { test: "data" }>;
+
+    const output = match(result, {
+      Ok: "ok",
+      Default: "default",
+    });
+
+    expect(output).toBe("ok");
+  });
+
+  it("matches Default for generic err with ok and default", () => {
+    const result = err({ test: "data" }) as Result<string, { test: string }>;
+
+    const output = match(result, {
+      Ok: "ok",
+      Default: "default",
+    });
+
+    expect(output).toBe("default");
+  });
   it("throws when error is not string or tagged", () => {
     const result = err({}) as unknown as Result<string>;
 
