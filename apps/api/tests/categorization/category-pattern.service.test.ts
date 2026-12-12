@@ -63,6 +63,6 @@ describe("CategoryPatternService.delete", () => {
     expect(await sut.all()).toHaveLength(1);
 
     await sut.delete(pattern.id);
-    expect(await sut.all()).toHaveLength(0);
+    expect(await sut.all()).toEqual([]);
   });
 });

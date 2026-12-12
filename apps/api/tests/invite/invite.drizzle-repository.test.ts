@@ -6,6 +6,7 @@ import { createDb } from "@/db/client";
 import { GlobalUserDrizzleRepository } from "@/user/global-user.repository";
 import { GlobalGroupDrizzleRepository } from "@/group/global-group.repository";
 import type { User } from "@/user/user.types";
+import { required } from "@/core/helpers";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -25,14 +26,11 @@ async function setup() {
         subject: `user-${(nextId++).toString()}`,
       }),
     );
-  const user = await seedUser("user@example.com");
   const currentUser = {} as User;
-  Object.assign(currentUser, user);
 
   const sut = new InviteDrizzleRepository(db, currentUser);
   return {
     sut,
-    user,
     seedUser,
     setCurrentUser: (user: User) => Object.assign(currentUser, user),
   };
@@ -40,31 +38,33 @@ async function setup() {
 
 describe("InviteDrizzleRepository.create", () => {
   it("inserts an invite with a id and a creation timestamp", async () => {
-    const { sut, user, seedUser, setCurrentUser } = await setup();
-    const email = "invitee@example.com";
-    const invitee = await seedUser(email);
+    const { sut, seedUser, setCurrentUser } = await setup();
+    const me = await seedUser("me@example.com");
+    const invitee = await seedUser("invitee@example.com");
 
-    unwrap(await sut.create(email));
+    setCurrentUser(me);
+    unwrap(await sut.create(invitee.email));
 
     setCurrentUser(invitee);
     const rows = await sut.byCurrentUser();
     expect(rows).toHaveLength(1);
-    const invite = rows[0];
-    if (invite === undefined) throw new Error("expected an invite");
+    const invite = required(rows[0]);
 
-    expect(invite.groupId).toBe(user.groupId);
-    expect(invite.emailToInvite).toBe(email);
+    expect(invite.groupId).toBe(me.groupId);
+    expect(invite.emailToInvite).toBe(invitee.email);
     expect(invite.createdAt).toBeInstanceOf(Temporal.Instant);
-    expect(
-      Math.abs(invite.createdAt.since(Temporal.Now.instant()).total("millisecond")),
-    ).toBeLessThan(HOUR_MS);
+    expect(invite.createdAt.until(Temporal.Now.instant()).total("millisecond")).toBeLessThan(
+      HOUR_MS,
+    );
   });
 
   it("allows inviting the same user to a different group", async () => {
     const { sut, seedUser, setCurrentUser } = await setup();
+    const me = await seedUser("me@example.com");
     const invitee = await seedUser("invitee@example.com");
     const other = await seedUser("other@example.com");
 
+    setCurrentUser(me);
     unwrap(await sut.create(invitee.email));
 
     setCurrentUser(other);
@@ -79,9 +79,11 @@ describe("InviteDrizzleRepository.byEmail", () => {
   it("returns only that user's invites", async () => {
     const { sut, seedUser, setCurrentUser } = await setup();
 
+    const me = await seedUser("me@example.com");
     const invitee1 = await seedUser("invitee1@example.com");
     const invitee2 = await seedUser("invitee2@example.com");
 
+    setCurrentUser(me);
     unwrap(await sut.create(invitee1.email));
     unwrap(await sut.create(invitee2.email));
 
@@ -93,20 +95,25 @@ describe("InviteDrizzleRepository.byEmail", () => {
 describe("InviteDrizzleRepository.delete", () => {
   it("deletes an existing invite", async () => {
     const { sut, seedUser, setCurrentUser } = await setup();
-    const user = await seedUser("invitee@example.com");
+    const me = await seedUser("me@example.com");
+    const invitee = await seedUser("invitee@example.com");
 
-    unwrap(await sut.create(user.email));
-    setCurrentUser(user);
-    const [invite] = await sut.byCurrentUser();
-    if (invite === undefined) throw new Error("expected an invite");
+    setCurrentUser(me);
+    unwrap(await sut.create(invitee.email));
+
+    setCurrentUser(invitee);
+    const rows = await sut.byCurrentUser();
+    const invite = required(rows[0]);
 
     unwrap(await sut.delete(invite.id));
     expect(await sut.byCurrentUser()).toEqual([]);
   });
 
-  it("returns DeleteError when there is nothing to delete", async () => {
-    const { sut } = await setup();
+  it("returns err when there is nothing to delete", async () => {
+    const { sut, setCurrentUser, seedUser } = await setup();
+    const me = await seedUser("me@example.com");
 
+    setCurrentUser(me);
     expect((await sut.delete(1234)).isErr).toBe(true);
   });
 });

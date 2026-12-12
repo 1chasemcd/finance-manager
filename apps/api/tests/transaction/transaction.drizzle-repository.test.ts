@@ -63,7 +63,7 @@ describe("TransactionDrizzleRepository.search", () => {
 
     const res = await sut.search({});
 
-    expect(res.transactions).toHaveLength(0);
+    expect(res.transactions).toEqual([]);
     expect(res.count).toBe(0);
   });
 
@@ -73,7 +73,7 @@ describe("TransactionDrizzleRepository.search", () => {
     await seedTransactionInOtherGroup();
     const res = await sut.search({});
 
-    expect(res.transactions).toHaveLength(0);
+    expect(res.transactions).toEqual([]);
     expect(res.count).toBe(0);
   });
 

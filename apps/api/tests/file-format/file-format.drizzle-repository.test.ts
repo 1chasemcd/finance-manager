@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "../test-utils/unwrap";
+import { unwrap, unwrapError } from "../test-utils/unwrap";
 import { createD1DataHarness } from "../test-utils/d1-data-harness";
 
 async function setup() {
@@ -29,6 +29,11 @@ describe("FileFormatDrizzleRepository.byId", () => {
       positiveIsSpending: false,
     });
   });
+
+  it("returns undefined for unknown id", async () => {
+    const { sut } = await setup();
+    expect(await sut.byId(-1)).toBe(undefined);
+  });
 });
 
 describe("FileFormatDrizzleRepository.all", () => {
@@ -49,6 +54,11 @@ describe("FileFormatDrizzleRepository.all", () => {
         positiveIsSpending: false,
       },
     ]);
+  });
+
+  it("returns empty when none exist", async () => {
+    const { sut } = await setup();
+    expect(await sut.all()).toEqual([]);
   });
 });
 
@@ -71,6 +81,23 @@ describe("FileFormatDrizzleRepository.create", () => {
 
     expect(returned).toEqual({ id: returned.id, ...fileFormatData });
     expect(returned).toEqual(created);
+  });
+
+  it("returns DuplicateNameErr when duplicate name is used", async () => {
+    const { sut, seedFileFormat } = await setup();
+    const fileFormatData = {
+      skipRows: 1,
+      rowPattern: "xxx",
+      dateIndex: 1,
+      summaryIndex: 2,
+      amountIndex: 3,
+      dateFormat: "mmddyyyy",
+      positiveIsSpending: true,
+    };
+
+    const existing = await seedFileFormat();
+    const result = await unwrapError(sut.create({ name: existing.name, ...fileFormatData }));
+    expect(result).toEqual("DuplicateNameErr");
   });
 });
 
@@ -95,6 +122,22 @@ describe("FileFormatDrizzleRepository.update", () => {
 
     expect(updated).toEqual({ id: fileFormat.id, ...fileFormatData });
   });
+
+  it("returns DuplicateNameErr when duplicate name is used", async () => {
+    const { sut, seedFileFormat } = await setup();
+
+    const existing = await seedFileFormat();
+    const { id, ...toUpdate } = await seedFileFormat();
+    const result = await unwrapError(sut.update(id, { ...toUpdate, name: existing.name }));
+    expect(result).toEqual("DuplicateNameErr");
+  });
+
+  it("returns InvalidOperationErr when file format not found", async () => {
+    const { sut, seedFileFormat } = await setup();
+    const { id, ...data } = await seedFileFormat();
+    const result = await unwrapError(sut.update(-1, data));
+    expect(result).toEqual("InvalidOperationErr");
+  });
 });
 
 describe("FileFormatDrizzleRepository.delete", () => {
@@ -106,5 +149,11 @@ describe("FileFormatDrizzleRepository.delete", () => {
     const result = await sut.all();
 
     expect(result).toEqual([]);
+  });
+
+  it("returns err when file format not found", async () => {
+    const { sut } = await setup();
+    const result = await sut.delete(-1);
+    expect(result.isErr).toEqual(true);
   });
 });

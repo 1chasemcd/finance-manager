@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CategoryService } from "@/category/category.service";
 import { createInMemoryDataHarness } from "../test-utils/inmemory-data-harness";
+import { unwrap } from "../test-utils/unwrap";
 
 function setup() {
   const {
@@ -8,7 +9,7 @@ function setup() {
     seeds: { seedCategory },
   } = createInMemoryDataHarness();
 
-  return { sut: new CategoryService(categories), seedCategory };
+  return { sut: new CategoryService(categories), seedCategory, categories };
 }
 
 describe("CategoryService.all", () => {
@@ -28,5 +29,25 @@ describe("CategoryService.all", () => {
     const { sut } = setup();
 
     expect(await sut.all()).toEqual([]);
+  });
+});
+
+describe("CategoryService.update", () => {
+  it("updates category and returns result", async () => {
+    const { sut, seedCategory, categories } = setup();
+    const category = await seedCategory();
+
+    const result = await unwrap(
+      sut.update(category.id, {
+        name: "New name",
+      }),
+    );
+
+    expect(result).toEqual({
+      id: category.id,
+      name: "New name",
+    });
+
+    expect(categories.records[0]?.name).toBe("New name");
   });
 });

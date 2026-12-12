@@ -65,7 +65,7 @@ function remove<T, ErrorType>(
   predicate: (value: T) => boolean,
 ): Promise<Result<void, ErrorType>> {
   const index = records.findIndex(predicate);
-  if (index === -1) return Promise.resolve(err("NotFound") as Err<ErrorType>);
+  if (index === -1) return Promise.resolve(err("InvalidOperationErr") as Err<ErrorType>);
   records.splice(index, 1);
   return Promise.resolve(ok());
 }
@@ -118,7 +118,7 @@ function updateCapability<T extends Entity, UpdateType, ErrorType>(
 ) {
   return (id: number, input: UpdateType): Promise<Result<void, ErrorType>> => {
     const toUpdate = records.find((x) => x.id === id);
-    if (!toUpdate) return Promise.resolve(err("NotFound") as Err<ErrorType>);
+    if (!toUpdate) return Promise.resolve(err("InvalidOperationErr") as Err<ErrorType>);
 
     Object.assign(toUpdate, mapper(input));
     return Promise.resolve(ok());

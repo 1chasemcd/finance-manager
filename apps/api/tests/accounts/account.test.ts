@@ -16,15 +16,14 @@ describe("/api/account", () => {
     const response = await app.auth(token).get("/api/account");
     expect(response.status).toBe(200);
     const body = await response.json<AccountInfo>();
-    expect(body.me).toEqual({
-      firstName: "Alice",
-      lastName: "Smith",
-      email: "alice@example.com",
+    expect(body).toEqual({
+      me: {
+        firstName: "Alice",
+        lastName: "Smith",
+        email: "alice@example.com",
+      },
+      groupMembers: [{ firstName: "Alice", lastName: "Smith", email: "alice@example.com" }],
     });
-    expect(body.groupMembers).toEqual([
-      { firstName: "Alice", lastName: "Smith", email: "alice@example.com" },
-    ]);
-    expect(body).not.toHaveProperty("pendingInvite");
   });
 });
 

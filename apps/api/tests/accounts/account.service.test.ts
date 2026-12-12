@@ -51,7 +51,6 @@ function setup() {
 describe("AccountService.getAccountInfo", () => {
   it("returns the current user and their group members without internal ids", async () => {
     const { sut } = setup();
-
     const info = await sut.getAccountInfo();
 
     expect(info.me).toEqual({
@@ -67,7 +66,6 @@ describe("AccountService.getAccountInfo", () => {
 
   it("omits pendingInvite when there is nothing pending", async () => {
     const { sut } = setup();
-
     const info = await sut.getAccountInfo();
 
     expect(info).not.toHaveProperty("pendingInvite");

@@ -50,7 +50,7 @@ describe("/api/source", () => {
       fileFormatId: null,
     });
 
-    const updated = await unwrapResponse(aliceApp.get(`/api/source/${added.id.toString()}`));
+    const [updated] = await unwrapResponse<Source[]>(aliceApp.get(`/api/source`));
     expect(updated).toEqual({
       id: added.id,
       name: "Name Updated",

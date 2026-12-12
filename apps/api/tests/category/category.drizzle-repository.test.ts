@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "../test-utils/unwrap";
+import { unwrap, unwrapError } from "../test-utils/unwrap";
 import { createD1DataHarness } from "../test-utils/d1-data-harness";
 
 async function setup() {
@@ -51,7 +51,7 @@ describe("CategoryDrizzleRepository.all", () => {
     expect(await sut.all()).toEqual([]);
   });
 
-  it("returns all sut for given groupId", async () => {
+  it("returns all categories for given groupId", async () => {
     const { sut, seedCategory } = await setup();
     const c1 = await seedCategory();
     const c2 = await seedCategory();
@@ -77,13 +77,13 @@ describe("CategoryDrizzleRepository.create", () => {
     expect(created).toEqual(returned);
   });
 
-  it("returns err when name is duplicate within the group", async () => {
+  it("returns DuplicateNameErr when name is duplicate within the group", async () => {
     const { sut, seedCategory } = await setup();
     const existing = await seedCategory();
 
-    const result = await sut.create({ name: existing.name });
+    const result = await unwrapError(sut.create({ name: existing.name }));
 
-    expect(result.isErr).toBe(true);
+    expect(result).toBe("DuplicateNameErr");
   });
 
   it("allows the same name in a different group", async () => {
@@ -119,39 +119,43 @@ describe("CategoryDrizzleRepository.update", () => {
     });
   });
 
-  it("returns err when name is duplicate", async () => {
+  it("returns DuplicateNameErr when name is duplicate", async () => {
     const { sut, seedCategory } = await setup();
     const existing = await seedCategory();
     const toUpdate = await seedCategory();
 
-    const result = await sut.update(toUpdate.id, {
-      name: existing.name,
-    });
+    const result = await unwrapError(
+      sut.update(toUpdate.id, {
+        name: existing.name,
+      }),
+    );
 
-    expect(result.isErr).toBe(true);
+    expect(result).toBe("DuplicateNameErr");
   });
 
-  it("throws when category does not exist", async () => {
+  it("returns InvalidOperationErr category does not exist", async () => {
     const { sut } = await setup();
 
-    await expect(
+    const result = await unwrapError(
       sut.update(-1, {
         name: "Missing",
       }),
-    ).rejects.toThrow();
+    );
+    expect(result).toBe("InvalidOperationErr");
   });
 
-  it("throws when category to update is in other group", async () => {
+  it("returns InvalidOperationErr when category to update is in other group", async () => {
     const { sut } = await setup();
     const { seedCategory: seedCategoryInOtherGroup } = await setup();
 
     const category = await seedCategoryInOtherGroup();
 
-    await expect(
+    const result = await unwrapError(
       sut.update(category.id, {
         name: "New Name",
       }),
-    ).rejects.toThrow();
+    );
+    expect(result).toBe("InvalidOperationErr");
   });
 });
 
@@ -179,17 +183,18 @@ describe("CategoryDrizzleRepository.delete", () => {
     expect((await categoryPatterns.all()).length).toBe(0);
   });
 
-  it("throws when category does not exist", async () => {
+  it("return InvalidOperationErr category does not exist", async () => {
     const { sut } = await setup();
-    await expect(sut.delete(-1)).rejects.toThrow();
+    const result = await unwrapError(sut.delete(-1));
+    expect(result).toBe("InvalidOperationErr");
   });
 
   it("throws when category to delete is in other group", async () => {
     const { sut } = await setup();
     const { seedCategory: seedCategoryInOtherGroup } = await setup();
-
     const category = await seedCategoryInOtherGroup();
 
-    await expect(sut.delete(category.id)).rejects.toThrow();
+    const result = await unwrapError(sut.delete(category.id));
+    expect(result).toBe("InvalidOperationErr");
   });
 });

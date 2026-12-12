@@ -94,7 +94,7 @@ describe("InviteService.acceptInviteToGroup", () => {
     await unwrap(sut.acceptInviteToGroup(invite.id));
 
     expect(other.groupId).toBe(me.groupId);
-    expect(invites.records).toHaveLength(0);
+    expect(invites.records).toEqual([]);
   });
 
   it("returns err for an unknown id", async () => {
@@ -133,7 +133,7 @@ describe("InviteService.declineInviteToGroup", () => {
     unwrap(await sut.declineInviteToGroup(invite.id));
 
     expect(me.groupId).not.toEqual(other.groupId);
-    expect(invites.records).toHaveLength(0);
+    expect(invites.records).toEqual([]);
   });
 
   it("returns err for an unknown id", async () => {

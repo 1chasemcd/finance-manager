@@ -8,6 +8,7 @@ interface D1Migration {
 }
 
 let d1: Promise<D1Database> | undefined = undefined;
+let tablesToClear: string[] | undefined = undefined;
 let disposalNeeded = true;
 
 export function createMockD1(): Promise<D1Database> {
@@ -66,29 +67,37 @@ async function applyMigrations(d1: D1Database, migrations: D1Migration[]) {
   }
 }
 
+async function getTablesToClear() {
+  const schema = await import("@/db/schema");
+  const { getTableName } = await import("drizzle-orm");
+
+  const orderedTables = [
+    schema.invites,
+    schema.transactions,
+    schema.batches,
+    schema.budgetCategories,
+    schema.budgetDates,
+    schema.budgets,
+    schema.categoryPatterns,
+    schema.categories,
+    schema.sources,
+    schema.fileFormats,
+    schema.users,
+    schema.groups,
+  ];
+
+  return orderedTables.map(getTableName);
+}
+
 export async function clearD1(d1: D1Database) {
-  const tables = (
-    await d1
-      .prepare(
-        `
-      SELECT name
-      FROM sqlite_master
-      WHERE type = 'table'
-        AND name NOT LIKE 'sqlite_%'
-        AND name NOT LIKE '_cf_%'
+  tablesToClear ??= await getTablesToClear();
 
-    `,
-      )
-      .all<{ name: string }>()
-  ).results.map((r) => r.name);
-
-  const foreignKeyStmt = d1.prepare("PRAGMA defer_foreign_keys = ON;");
   const stmts = [];
 
-  for (const table of tables) {
+  for (const table of tablesToClear) {
     const escapedName = table.replaceAll('"', '""');
     stmts.push(d1.prepare(`DELETE FROM "${escapedName}";`));
   }
 
-  await d1.batch([foreignKeyStmt, ...stmts]);
+  await d1.batch(stmts);
 }

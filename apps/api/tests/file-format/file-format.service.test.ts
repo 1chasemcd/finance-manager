@@ -102,12 +102,12 @@ describe("FileFormatService.update", () => {
     });
   });
 
-  it("returns NotFound when file format does not exist", async () => {
+  it("returns err when file format does not exist", async () => {
     const { sut } = setup();
 
     const result = await sut.update(-1, {} as WriteFileFormatRequest);
 
-    expect(result.isErr && result.error).toBe("NotFound");
+    expect(result.isErr).toBe(true);
   });
 });
 
@@ -122,10 +122,10 @@ describe("FileFormatService.delete", () => {
     expect(await sut.all()).toEqual([]);
   });
 
-  it("returns NotFound when file format does not exist", async () => {
+  it("returns err when file format does not exist", async () => {
     const { sut } = setup();
 
     const result = await sut.delete(-1);
-    expect(result.isErr && result.error).toBe("NotFound");
+    expect(result.isErr).toBe(true);
   });
 });

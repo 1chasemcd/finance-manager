@@ -4,7 +4,7 @@ import { problemResponse, PT } from "./problems";
 export type InvalidOperationErr = "InvalidOperationErr";
 export const invalidOperationErr = () => err("InvalidOperationErr");
 
-export const invalidOperationResponse = problemResponse(409, {
+export const invalidOperationResponse = problemResponse(400, {
   type: PT.invalidoperation,
   title: "Invalid Operation",
   detail: "The requested operation is invalid and could not be completed.",

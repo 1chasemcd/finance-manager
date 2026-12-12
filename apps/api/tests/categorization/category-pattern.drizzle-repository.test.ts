@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unwrap } from "../test-utils/unwrap";
+import { unwrap, unwrapError } from "../test-utils/unwrap";
 import { createD1DataHarness } from "../test-utils/d1-data-harness";
 
 async function setup() {
@@ -52,30 +52,34 @@ describe("CategoryPatternDrizzleRepository.create", () => {
     expect(created).toEqual(returned);
   });
 
-  it("throws when category is not within request group", async () => {
+  it("returns InvalidOperationErr when category is not within request group", async () => {
     const { sut } = await setup();
     const { seedCategory: seedCategoryInOtherGroup } = await setup();
     const category = await seedCategoryInOtherGroup();
 
-    await expect(
+    const result = await unwrapError(
       sut.create({
         pattern: "Coffee Shop",
         categoryId: category.id,
       }),
-    ).rejects.toThrow();
+    );
+
+    expect(result).toBe("InvalidOperationErr");
   });
 
-  it("returns err when pattern is duplicate within the group", async () => {
+  it("returns DuplicatePatternErr when pattern is duplicate within the group", async () => {
     const { sut, seedCategory, seedCategoryPattern } = await setup();
     const existing = await seedCategoryPattern();
     const category = await seedCategory();
 
-    const result = await sut.create({
-      pattern: existing.pattern,
-      categoryId: category.id,
-    });
+    const result = await unwrapError(
+      sut.create({
+        pattern: existing.pattern,
+        categoryId: category.id,
+      }),
+    );
 
-    expect(result.isErr).toBe(true);
+    expect(result).toBe("DuplicatePatternErr");
   });
 
   it("allows the same pattern in a different group", async () => {
@@ -104,6 +108,7 @@ describe("CategoryPatternDrizzleRepository.delete", () => {
 
   it("returns err when category pattern does not exist", async () => {
     const { sut } = await setup();
-    await expect(() => sut.delete(-1)).rejects.toThrow();
+    const result = await sut.delete(-1);
+    expect(result.isErr).toBe(true);
   });
 });

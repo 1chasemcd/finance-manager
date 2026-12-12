@@ -96,16 +96,16 @@ describe("SourceDrizzleRepository.create", () => {
     expect(created).toEqual(returned);
   });
 
-  it("throws when group and owner group do not match", async () => {
+  it("returns InvalidOperationErr when group and owner group do not match", async () => {
     const { sut } = await setup();
     const { seedUser: seedUserInOtherGroup } = await setup();
     const owner = await seedUserInOtherGroup();
     const result = await unwrapError(sut.create({ name: "Test", ownerId: owner.id }));
 
-    expect(result).toBe("Conflict");
+    expect(result).toBe("InvalidOperationErr");
   });
 
-  it("returns Conflict when group and file format group do not match", async () => {
+  it("returns InvalidOperationErr when group and file format group do not match", async () => {
     const { sut, seedUser } = await setup();
     const { seedFileFormat: seedFileFormatInOtherGroup } = await setup();
     const owner = await seedUser();
@@ -119,10 +119,10 @@ describe("SourceDrizzleRepository.create", () => {
       }),
     );
 
-    expect(result).toBe("Conflict");
+    expect(result).toBe("InvalidOperationErr");
   });
 
-  it("returns DuplicateName when name is duplicate", async () => {
+  it("returns DuplicateNameErr when name is duplicate", async () => {
     const { sut, seedSource } = await setup();
     const existing = await seedSource();
 
@@ -133,7 +133,7 @@ describe("SourceDrizzleRepository.create", () => {
       }),
     );
 
-    expect(result).toBe("DuplicateName");
+    expect(result).toBe("DuplicateNameErr");
   });
 });
 
@@ -166,7 +166,7 @@ describe("SourceDrizzleRepository.update", () => {
     });
   });
 
-  it("returns NotFound when source does not exist", async () => {
+  it("returns InvalidOperationErr when source does not exist", async () => {
     const { sut, seedSource } = await setup();
     const existing = await seedSource();
 
@@ -179,10 +179,10 @@ describe("SourceDrizzleRepository.update", () => {
       }),
     );
 
-    expect(result).toBe("NotFound");
+    expect(result).toBe("InvalidOperationErr");
   });
 
-  it("returns DuplicateName when name is duplicate", async () => {
+  it("returns DuplicateNameErr when name is duplicate", async () => {
     const { sut, seedSource } = await setup();
     const existing = await seedSource();
     const toUpdate = await seedSource();
@@ -196,7 +196,7 @@ describe("SourceDrizzleRepository.update", () => {
       }),
     );
 
-    expect(result).toBe("DuplicateName");
+    expect(result).toBe("DuplicateNameErr");
   });
 });
 
@@ -212,19 +212,19 @@ describe("SourceDrizzleRepository.delete", () => {
     expect(list).toEqual([]);
   });
 
-  it("returns NotFound when source does not exists", async () => {
+  it("returns InvalidOperationErr when source does not exists", async () => {
     const { sut } = await setup();
 
     const result = await unwrapError(sut.delete(-1));
-    expect(result).toBe("NotFound");
+    expect(result).toBe("InvalidOperationErr");
   });
 
-  it("returns Conflict when source is in use", async () => {
+  it("returns InUseErr when source is in use", async () => {
     const { sut, seedTransaction } = await setup();
     const transaction = await seedTransaction();
 
     const result = await unwrapError(sut.delete(transaction.sourceId));
-    expect(result).toBe("Conflict");
+    expect(result).toBe("InUseErr");
 
     const list = await sut.all();
     expect(list).toHaveLength(1);
