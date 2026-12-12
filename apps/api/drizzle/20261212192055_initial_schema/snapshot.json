@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "d37c9d0c-aa2e-4fa1-bb74-252ccff055dd",
+  "id": "d43a0c95-63a1-430e-aa13-cf1997cc1051",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -892,7 +892,7 @@
         "id"
       ],
       "onUpdate": "NO ACTION",
-      "onDelete": "NO ACTION",
+      "onDelete": "SET NULL",
       "nameExplicit": true,
       "name": "sources_group_fileformat_fk",
       "entityType": "fks",

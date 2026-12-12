@@ -101,7 +101,7 @@ CREATE TABLE `sources` (
 	`file_format_id` integer,
 	CONSTRAINT `fk_sources_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `sources_group_owner_fk` FOREIGN KEY (`group_id`,`owner_id`) REFERENCES `users`(`group_id`,`id`),
-	CONSTRAINT `sources_group_fileformat_fk` FOREIGN KEY (`group_id`,`file_format_id`) REFERENCES `fileformats`(`group_id`,`id`),
+	CONSTRAINT `sources_group_fileformat_fk` FOREIGN KEY (`group_id`,`file_format_id`) REFERENCES `fileformats`(`group_id`,`id`) ON DELETE SET NULL,
 	CONSTRAINT `sources_group_id_uq` UNIQUE(`group_id`,`id`),
 	CONSTRAINT `sources_group_name_uq` UNIQUE(`group_id`,`name`)
 );

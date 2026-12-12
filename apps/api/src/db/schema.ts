@@ -82,7 +82,7 @@ export const sources = table(
       name: "sources_group_fileformat_fk",
       columns: [table.groupId, table.fileFormatId],
       foreignColumns: [fileFormats.groupId, fileFormats.id],
-    }),
+    }).onDelete("set null"),
   ],
 );
 
