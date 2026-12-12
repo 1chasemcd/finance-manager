@@ -2,13 +2,7 @@ import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
 import { idSchema, inviteUserSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
-import { problem, PT } from "@/core/problems";
-
-const unexpected = problem(409, {
-  type: PT.invite_error,
-  title: "Invite Error",
-  detail: "Something went wrong while managing the invite.",
-});
+import { invalidOperationResponse } from "@/core/invalid-operation";
 
 export const accountRoutes = router()
   .get("/", async (c) => {
@@ -25,7 +19,7 @@ export const accountRoutes = router()
     const res = await c.var.inviteService().acceptInviteToGroup(id);
     return match(res, {
       Ok: c.body(null, 204),
-      Err: c.json(...unexpected),
+      Err: c.json(...invalidOperationResponse),
     });
   })
   .post("/invite/:id/decline", appValidator("param", idSchema), async (c) => {
@@ -33,6 +27,6 @@ export const accountRoutes = router()
     const res = await c.var.inviteService().declineInviteToGroup(id);
     return match(res, {
       Ok: c.body(null, 204),
-      Err: c.json(...unexpected),
+      Err: c.json(...invalidOperationResponse),
     });
   });

@@ -1,6 +1,7 @@
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 type URN = `urn:${string}`;
+type URNCollection = Readonly<Record<string, URN | Readonly<Record<string, URN>>>>;
 
 interface IssueDetail {
   code: string;
@@ -15,32 +16,38 @@ export interface ProblemDetails {
   issues?: IssueDetail[];
 }
 
-export const PT = Object.freeze({
+export const PT = {
   validation: "urn:err:validation",
   servererror: "urn:err:server-error",
+  invalidoperation: "urn:err:invalid-operation",
 
-  auth_invalidcredentials: "urn:err:auth:invalid-credentials",
-  auth_idpproblem: "urn:err:auth:idp-problem",
-  auth_missingemail: "urn:err:auth:missing-email",
+  auth: {
+    invalidcredentials: "urn:err:auth:invalid-credentials",
+    idp: "urn:err:auth:idp",
+    missingemail: "urn:err:auth:missing-email",
+  },
 
-  invite_error: "urn:err:invite:error",
+  invite: { error: "urn:err:invite:error" },
+  source: {
+    duplicatename: "urn:err:source:duplicate-name",
+    inuse: "urn:err:source:in-use",
+  },
+  category: {
+    duplicatename: "urn:err:category:duplicate-name",
+    duplicatepattern: "urn:err:category:duplicate-pattern",
+  },
+  fileformat: { duplicatename: "urn:err:fileformat:duplicate-name" },
+} satisfies URNCollection;
 
-  source_duplicatename: "urn:err:source:duplicate-name",
-  source_inuse: "urn:err:source:in-use",
-
-  category_duplicatename: "urn:err:category:duplicate-name",
-  category_duplicatepattern: "urn:err:category:duplicate-pattern",
-});
-
-export function problem<T extends ProblemDetails, U extends ContentfulStatusCode>(
-  status: U,
-  details: T,
-): [T, U, Record<string, string>] {
+export function problemResponse<
+  const T extends ProblemDetails,
+  const U extends ContentfulStatusCode,
+>(status: U, details: T) {
   return [
     details,
     status,
     {
       "Content-Type": "application/problem+json",
-    },
-  ];
+    } as const,
+  ] as const;
 }

@@ -96,7 +96,7 @@ describe("SourceDrizzleRepository.create", () => {
     expect(created).toEqual(returned);
   });
 
-  it("returns Conflict when group and owner group do not match", async () => {
+  it("throws when group and owner group do not match", async () => {
     const { sut } = await setup();
     const { seedUser: seedUserInOtherGroup } = await setup();
     const owner = await seedUserInOtherGroup();

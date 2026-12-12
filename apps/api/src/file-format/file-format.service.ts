@@ -1,11 +1,8 @@
 import type { FileFormat } from "./file-format.types";
-import { err, ok, type Result } from "@finapp/result";
+import { ok } from "@finapp/result";
 import type { FileFormatRepository } from "./file-format.repository";
 import type { WriteFileFormatRequest } from "@finapp/schema";
 import { normalizeProp } from "@/core/helpers";
-
-type NotFound = "NotFound";
-type Conflict = "Conflict";
 
 export class FileFormatService {
   constructor(private readonly fileFormats: FileFormatRepository) {}
@@ -14,33 +11,21 @@ export class FileFormatService {
     return this.fileFormats.all();
   }
 
-  create(request: WriteFileFormatRequest): Promise<Result<FileFormat>> {
+  create(request: WriteFileFormatRequest) {
     normalize(request);
     return this.fileFormats.create(request);
   }
 
-  async update(
-    id: number,
-    request: WriteFileFormatRequest,
-  ): Promise<Result<FileFormat, NotFound | Conflict>> {
+  async update(id: number, request: WriteFileFormatRequest) {
     normalize(request);
-
-    const toUpdate = await this.fileFormats.byId(id);
-    if (!toUpdate) return err("NotFound");
-
     const result = await this.fileFormats.update(id, request);
-    if (result.isErr) return err("Conflict");
+    if (result.isErr) return result;
 
     return ok({ id, ...request });
   }
 
-  async delete(id: number): Promise<Result<void, NotFound | Conflict>> {
-    const toDelete = await this.fileFormats.byId(id);
-    if (!toDelete) return err("NotFound");
-
-    const result = await this.fileFormats.delete(id);
-    if (result.isErr) return err("Conflict");
-    return result;
+  delete(id: number) {
+    return this.fileFormats.delete(id);
   }
 }
 

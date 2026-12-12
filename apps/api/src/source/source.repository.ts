@@ -1,5 +1,5 @@
 import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
-import { type DuplicateName, type InUse, type Source } from "./source.types";
+import { type DuplicateNameErr, type InUseErr, type Source } from "./source.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import type { Db } from "@/db/client";
 import { sources } from "@/db/schema";
@@ -7,16 +7,22 @@ import { and, eq, getColumns } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
 import type { GroupId } from "@/group/group.types";
 import { never, required } from "@/core/helpers";
+import { invalidOperationErr, type InvalidOperationErr } from "@/core/invalid-operation";
 
-const inUse = () => err("InUse");
-const duplicateName = () => err("DuplicateName");
+const inUseErr = () => err("InUseErr");
+const duplicateNameErr = () => err("DuplicateNameErr");
 
 export interface SourceRepository {
   byId(id: number): Promise<Source | undefined>;
   all(): Promise<Source[]>;
-  create(input: CreateSourceRequest): Promise<Result<Source, DuplicateName>>;
-  update(id: number, input: UpdateSourceRequest): Promise<Result<void, DuplicateName>>;
-  delete(id: number): Promise<Result<void, InUse>>;
+  create(
+    input: CreateSourceRequest,
+  ): Promise<Result<Source, DuplicateNameErr | InvalidOperationErr>>;
+  update(
+    id: number,
+    input: UpdateSourceRequest,
+  ): Promise<Result<void, DuplicateNameErr | InvalidOperationErr>>;
+  delete(id: number): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
 
 export class SourceDrizzleRepository implements SourceRepository {
@@ -25,21 +31,21 @@ export class SourceDrizzleRepository implements SourceRepository {
     private readonly groupId: GroupId,
   ) {}
 
-  byId(id: number): Promise<Source | undefined> {
+  byId(id: number) {
     return this.db.query.sources.findFirst({
       columns: { groupId: false },
       where: { groupId: this.groupId, id },
     });
   }
 
-  all(): Promise<Source[]> {
+  all() {
     return this.db.query.sources.findMany({
       columns: { groupId: false },
       where: { groupId: this.groupId },
     });
   }
 
-  async create(input: CreateSourceRequest): Promise<Result<Source, DuplicateName>> {
+  async create(input: CreateSourceRequest) {
     const { groupId: _, ...returningColumns } = getColumns(sources);
 
     const result = await handleSqliteConstraintError(() =>
@@ -51,12 +57,13 @@ export class SourceDrizzleRepository implements SourceRepository {
 
     return match(result, {
       Ok: ([row]) => ok(required(row)),
-      UniqueError: duplicateName,
+      UniqueErr: duplicateNameErr,
+      ForeignKeyErr: invalidOperationErr,
       Default: never,
     });
   }
 
-  async update(id: number, input: UpdateSourceRequest): Promise<Result<void, DuplicateName>> {
+  async update(id: number, input: UpdateSourceRequest) {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .update(sources)
@@ -65,20 +72,21 @@ export class SourceDrizzleRepository implements SourceRepository {
     );
 
     return match(result, {
-      Ok: ({ meta }) => (meta.changes ? ok() : never()),
-      UniqueError: duplicateName,
+      Ok: ({ meta }) => (meta.changes > 0 ? ok() : invalidOperationErr()),
+      UniqueErr: duplicateNameErr,
+      ForeignKeyErr: invalidOperationErr,
       Default: never,
     });
   }
 
-  async delete(id: number): Promise<Result<void, InUse>> {
+  async delete(id: number) {
     const result = await handleSqliteConstraintError(() =>
       this.db.delete(sources).where(and(eq(sources.groupId, this.groupId), eq(sources.id, id))),
     );
 
     return match(result, {
-      Ok: ({ meta }) => (meta.changes ? ok() : never()),
-      ForeignKeyError: inUse,
+      Ok: ({ meta }) => (meta.changes ? ok() : invalidOperationErr()),
+      ForeignKeyErr: inUseErr,
       Default: never,
     });
   }

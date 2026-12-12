@@ -1,7 +1,6 @@
-import { err, ok, type Result } from "@finapp/result";
+import { err } from "@finapp/result";
 import type { UserRepository } from "@/user/user.repository";
 import type { InviteRepository } from "./invite.repository";
-import type { Invite } from "./invite.types";
 
 export class InviteService {
   constructor(
@@ -9,29 +8,25 @@ export class InviteService {
     private readonly invites: InviteRepository,
   ) {}
 
-  getPendingInvites(): Promise<Invite[]> {
+  getPendingInvites() {
     return this.invites.byCurrentUser();
   }
 
-  async inviteUserToGroup(emailOfUserToInvite: string): Promise<void> {
+  async inviteUserToGroup(emailOfUserToInvite: string) {
     await this.invites.create(emailOfUserToInvite);
   }
 
-  async acceptInviteToGroup(inviteId: number): Promise<Result> {
+  async acceptInviteToGroup(inviteId: number) {
     const invite = await this.getInviteById(inviteId);
     if (!invite) return err();
 
-    await this.users.changeCurrentUserGroup(invite.groupId);
-    await this.invites.delete(invite.id);
-    return ok();
+    const changeResult = await this.users.changeCurrentUserGroup(invite.groupId);
+    if (changeResult.isErr) return err();
+    return this.invites.delete(invite.id);
   }
 
-  async declineInviteToGroup(inviteId: number): Promise<Result> {
-    const invite = await this.getInviteById(inviteId);
-    if (!invite) return err();
-
-    await this.invites.delete(invite.id);
-    return ok();
+  async declineInviteToGroup(inviteId: number) {
+    return this.invites.delete(inviteId);
   }
 
   private async getInviteById(inviteId: number) {

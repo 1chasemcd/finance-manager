@@ -131,27 +131,27 @@ describe("CategoryDrizzleRepository.update", () => {
     expect(result.isErr).toBe(true);
   });
 
-  it("returns err when category does not exist", async () => {
+  it("throws when category does not exist", async () => {
     const { sut } = await setup();
 
-    const result = await sut.update(-1, {
-      name: "Missing",
-    });
-
-    expect(result.isErr).toBe(true);
+    await expect(
+      sut.update(-1, {
+        name: "Missing",
+      }),
+    ).rejects.toThrow();
   });
 
-  it("returns err when category to update is in other group", async () => {
+  it("throws when category to update is in other group", async () => {
     const { sut } = await setup();
     const { seedCategory: seedCategoryInOtherGroup } = await setup();
 
     const category = await seedCategoryInOtherGroup();
 
-    const result = await sut.update(category.id, {
-      name: "New Name",
-    });
-
-    expect(result.isErr).toBe(true);
+    await expect(
+      sut.update(category.id, {
+        name: "New Name",
+      }),
+    ).rejects.toThrow();
   });
 });
 
@@ -179,20 +179,17 @@ describe("CategoryDrizzleRepository.delete", () => {
     expect((await categoryPatterns.all()).length).toBe(0);
   });
 
-  it("returns err when category does not exist", async () => {
+  it("throws when category does not exist", async () => {
     const { sut } = await setup();
-
-    const result = await sut.delete(-1);
-    expect(result.isErr).toBe(true);
+    await expect(sut.delete(-1)).rejects.toThrow();
   });
 
-  it("returns err when category to delete is in other group", async () => {
+  it("throws when category to delete is in other group", async () => {
     const { sut } = await setup();
     const { seedCategory: seedCategoryInOtherGroup } = await setup();
 
     const category = await seedCategoryInOtherGroup();
 
-    const result = await sut.delete(category.id);
-    expect(result.isErr).toBe(true);
+    await expect(sut.delete(category.id)).rejects.toThrow();
   });
 });

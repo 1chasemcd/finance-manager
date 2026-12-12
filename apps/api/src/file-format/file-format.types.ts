@@ -9,3 +9,5 @@ export interface FileFormat {
   dateFormat: string | null;
   positiveIsSpending: boolean;
 }
+
+export type DuplicateNameErr = "DuplicateNameErr";

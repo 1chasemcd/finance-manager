@@ -2,10 +2,11 @@ import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
 import { writeCategorySchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
-import { problem, PT } from "@/core/problems";
+import { problemResponse, PT } from "@/core/problems";
+import { invalidOperationResponse } from "@/core/invalid-operation";
 
-const duplicateName = problem(409, {
-  type: PT.category_duplicatename,
+const duplicateNameResponse = problemResponse(409, {
+  type: PT.category.duplicatename,
   title: "Duplicate Name",
   detail: "A category with this name already exists.",
 });
@@ -25,7 +26,8 @@ export const categoryRoutes = router()
       const result = await c.var.categoryService().update(id, writeCategoryRequest);
       return match(result, {
         Ok: (x) => c.json(x, 200),
-        DuplicateName: c.json(...duplicateName),
+        InvalidOperationErr: c.json(...invalidOperationResponse),
+        DuplicateNameErr: c.json(...duplicateNameResponse),
       });
     },
   );

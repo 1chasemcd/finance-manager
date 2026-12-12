@@ -1,6 +1,6 @@
 import type { Db } from "@/db/client";
 import type { BudgetCategory } from "./budget.types";
-import { err, ok, type Result } from "@finapp/result";
+import { err, match, ok, type Result } from "@finapp/result";
 import { budgetCategories } from "@/db/schema";
 import { and, eq, notInArray } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
@@ -25,6 +25,7 @@ export class BudgetCategoryDrizzleRepository implements BudgetCategoryRepository
         and(eq(budgetCategories.groupId, this.groupId), eq(budgetCategories.budgetId, budgetId)),
       );
   }
+
   async setCategoriesForBudget(budgetId: number, categories: BudgetCategory[]) {
     const categoryIds = categories.map(({ categoryId }) => categoryId);
     const toInsert = categories.map((category) => ({
@@ -47,7 +48,6 @@ export class BudgetCategoryDrizzleRepository implements BudgetCategoryRepository
       ]),
     );
 
-    if (result.isOk) return ok();
-    return err();
+    return match(result, { Ok: ok(), Default: err() });
   }
 }

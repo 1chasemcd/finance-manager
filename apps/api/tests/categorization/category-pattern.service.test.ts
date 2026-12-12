@@ -62,16 +62,7 @@ describe("CategoryPatternService.delete", () => {
     const pattern = await seedCategoryPattern();
     expect(await sut.all()).toHaveLength(1);
 
-    const result = await sut.delete(pattern.id);
-    expect(result.isOk).toBe(true);
-
+    await sut.delete(pattern.id);
     expect(await sut.all()).toHaveLength(0);
-  });
-
-  it("returns NotFound when category pattern does not exist", async () => {
-    const { sut } = setup();
-
-    const result = await sut.delete(-1);
-    expect(result.isErr && result.error).toBe("NotFound");
   });
 });

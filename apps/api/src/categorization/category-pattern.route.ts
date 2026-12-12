@@ -2,10 +2,11 @@ import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
 import { writeCategoryPatternSchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
-import { problem, PT } from "@/core/problems";
+import { problemResponse, PT } from "@/core/problems";
+import { invalidOperationResponse } from "@/core/invalid-operation";
 
-const duplicatePattern = problem(409, {
-  type: PT.category_duplicatepattern,
+const duplicatePatternResponse = problemResponse(409, {
+  type: PT.category.duplicatepattern,
   title: "Duplicate Pattern",
   detail: "A categorization with this pattern already exists.",
 });
@@ -20,11 +21,15 @@ export const categoryPatternRoutes = router()
     const result = await c.var.categoryPatternService().create(writeCategoryPatternRequest);
     return match(result, {
       Ok: (x) => c.json(x, 201),
-      DuplicatePattern: c.json(...duplicatePattern),
+      DuplicatePatternErr: c.json(...duplicatePatternResponse),
+      InvalidOperationErr: c.json(...invalidOperationResponse),
     });
   })
   .delete("/:id", appValidator("param", idSchema), async (c) => {
     const { id } = c.req.valid("param");
-    await c.var.categoryPatternService().delete(id);
-    return c.body(null, 204);
+    const result = await c.var.categoryPatternService().delete(id);
+    return match(result, {
+      Ok: c.body(null, 204),
+      Err: c.json(...invalidOperationResponse),
+    });
   });

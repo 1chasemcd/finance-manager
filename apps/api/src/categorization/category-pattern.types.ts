@@ -4,4 +4,4 @@ export interface CategoryPattern {
   categoryId: number;
 }
 
-export type DuplicatePattern = "DuplicatePattern";
+export type DuplicatePatternErr = "DuplicatePatternErr";

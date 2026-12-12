@@ -1,6 +1,4 @@
 import type { GlobalUserRepository } from "@/user/global-user.repository";
-import type { User } from "@/user/user.types";
-import type { Result } from "@finapp/result";
 import type { GlobalGroupRepository } from "../group/global-group.repository";
 
 interface OnboardUserInput {
@@ -15,11 +13,11 @@ export class GlobalUserService {
     private readonly users: GlobalUserRepository,
   ) {}
 
-  async findUser(sub: string): Promise<User | undefined> {
+  async findUser(sub: string) {
     return this.users.bySubject(sub);
   }
 
-  async onboardUser(input: OnboardUserInput): Promise<Result<User>> {
+  async onboardUser(input: OnboardUserInput) {
     const { firstName, lastName } = splitName(input.name);
 
     const groupId = await this.groups.create();
@@ -33,7 +31,7 @@ export class GlobalUserService {
   }
 }
 
-function splitName(name: string | undefined): { firstName: string; lastName: string } {
+function splitName(name: string | undefined) {
   const trimmed = name?.trim() ?? "";
   const separator = trimmed.indexOf(" ");
 

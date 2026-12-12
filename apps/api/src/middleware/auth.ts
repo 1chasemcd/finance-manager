@@ -1,22 +1,22 @@
 import type { MiddlewareHandler } from "hono";
 import type { AppEnv } from "@/core/router";
-import { problem, PT } from "@/core/problems";
+import { problemResponse, PT } from "@/core/problems";
 import { required } from "@/core/helpers";
 
-const invalidCredentials = problem(401, {
-  type: PT.auth_invalidcredentials,
+const invalidCredentials = problemResponse(401, {
+  type: PT.auth.invalidcredentials,
   title: "Invalid Credentials",
   detail: "Invalid or missing authentication credentials.",
 });
 
-const idpProblem = problem(502, {
-  type: PT.auth_idpproblem,
-  title: "Identity Provider Problem",
+const idpProblem = problemResponse(502, {
+  type: PT.auth.idp,
+  title: "Identity Provider Error",
   detail: "A problem occurred during a request to the Identity Provider.",
 });
 
-const missingEmail = problem(409, {
-  type: PT.auth_missingemail,
+const missingEmail = problemResponse(409, {
+  type: PT.auth.missingemail,
   title: "Missing Email",
   detail: "The Identity Provider failed to provide an email for the requested user.",
 });

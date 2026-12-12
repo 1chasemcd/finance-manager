@@ -6,5 +6,5 @@ export interface Source {
   fileFormatId: number | null;
 }
 
-export type DuplicateName = "DuplicateName";
-export type InUse = "InUse";
+export type DuplicateNameErr = "DuplicateNameErr";
+export type InUseErr = "InUseErr";

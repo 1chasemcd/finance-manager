@@ -4,12 +4,13 @@ import type {
   Transaction,
   TransactionList,
 } from "./transaction.types";
-import { err, ok, type Result } from "@finapp/result";
+import { err, match, ok, type Result } from "@finapp/result";
 import type { Db } from "@/db/client";
 import { transactions } from "@/db/schema";
 import { and, eq, getColumns, gte, lte, sql, desc } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
 import type { GroupId } from "@/group/group.types";
+import { never, required } from "@/core/helpers";
 
 export interface TransactionRepository {
   search(request: SearchTransactionsInput): Promise<TransactionList>;
@@ -23,14 +24,14 @@ export class TransactionDrizzleRepository implements TransactionRepository {
     private readonly groupId: GroupId,
   ) {}
 
-  byId(id: number): Promise<Transaction | undefined> {
+  byId(id: number) {
     return this.db.query.transactions.findFirst({
       columns: { groupId: false },
       where: { groupId: this.groupId, id },
     });
   }
 
-  async search(input: SearchTransactionsInput): Promise<TransactionList> {
+  async search(input: SearchTransactionsInput) {
     const {
       page = 0,
       limit = 50,
@@ -68,7 +69,7 @@ export class TransactionDrizzleRepository implements TransactionRepository {
     };
   }
 
-  async create(input: CreateTransactionInput): Promise<Result<Transaction>> {
+  async create(input: CreateTransactionInput) {
     const { groupId: _, ...returningColumns } = getColumns(transactions);
 
     const result = await handleSqliteConstraintError(() =>
@@ -78,7 +79,10 @@ export class TransactionDrizzleRepository implements TransactionRepository {
         .returning(returningColumns),
     );
 
-    if (result.isErr || !result.data[0]) return err();
-    return ok(result.data[0]);
+    return match(result, {
+      Ok: ([row]) => ok(required(row)),
+      ForeignKeyErr: () => err(),
+      Default: never,
+    });
   }
 }

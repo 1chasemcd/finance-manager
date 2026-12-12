@@ -1,39 +1,39 @@
 import { err, ok, type Result } from "@finapp/result";
 
-type SqliteConstraintError = ForeignKeyError | UniqueError | NotNullError;
+type SqliteConstraintErr = ForeignKeyErr | UniqueErr | NotNullErr;
 
-interface ForeignKeyError {
-  _tag: "ForeignKeyError";
+interface ForeignKeyErr {
+  _tag: "ForeignKeyErr";
 }
-interface UniqueError {
-  _tag: "UniqueError";
+interface UniqueErr {
+  _tag: "UniqueErr";
   columns: string[];
 }
 
-interface NotNullError {
-  _tag: "NotNullError";
+interface NotNullErr {
+  _tag: "NotNullErr";
   column: string;
 }
 
-function parseForeignKeyError(message: string): ForeignKeyError | undefined {
+function parseForeignKeyError(message: string): ForeignKeyErr | undefined {
   if (
     /FOREIGN KEY constraint failed:\s*SQLITE_CONSTRAINT\b.*\bSQLITE_CONSTRAINT_FOREIGNKEY\b/.test(
       message,
     )
   ) {
     return {
-      _tag: "ForeignKeyError",
+      _tag: "ForeignKeyErr",
     };
   }
   return undefined;
 }
 
-function parseNotNullError(message: string): NotNullError | undefined {
+function parseNotNullError(message: string): NotNullErr | undefined {
   const notNullMatch = /NOT NULL constraint failed:\s*[^\s:]+\.([^\s:]+)/.exec(message);
 
   if (notNullMatch?.[1]) {
     return {
-      _tag: "NotNullError",
+      _tag: "NotNullErr",
       column: notNullMatch[1],
     };
   }
@@ -41,7 +41,7 @@ function parseNotNullError(message: string): NotNullError | undefined {
   return undefined;
 }
 
-function parseUniqueError(message: string): UniqueError | undefined {
+function parseUniqueError(message: string): UniqueErr | undefined {
   const uniqueMatch = /UNIQUE constraint failed:\s*([^:]+):\s*SQLITE_CONSTRAINT/.exec(message);
 
   if (uniqueMatch?.[1]) {
@@ -53,7 +53,7 @@ function parseUniqueError(message: string): UniqueError | undefined {
     });
 
     return {
-      _tag: "UniqueError",
+      _tag: "UniqueErr",
       columns: parsedColumns,
     };
   }
@@ -61,7 +61,7 @@ function parseUniqueError(message: string): UniqueError | undefined {
   return undefined;
 }
 
-export function parseSqliteConstraintError(error: unknown): SqliteConstraintError | undefined {
+export function parseSqliteConstraintError(error: unknown): SqliteConstraintErr | undefined {
   if (!(error instanceof Error)) return undefined;
   const cause = (error as Error & { cause?: unknown }).cause;
   if (!(cause instanceof Error)) return undefined;
@@ -82,7 +82,7 @@ export function parseSqliteConstraintError(error: unknown): SqliteConstraintErro
 
 export async function handleSqliteConstraintError<T>(
   query: () => Promise<T>,
-): Promise<Result<T, SqliteConstraintError>> {
+): Promise<Result<T, SqliteConstraintErr>> {
   try {
     return ok(await query());
   } catch (error) {

@@ -1,11 +1,11 @@
 import type { Db } from "@/db/client";
 import type {
   Budget,
-  DateOrderError,
-  DateOverlapError,
-  DateRangeError,
-  InUseError,
-  TransactionOnDateError,
+  DateOrderErr,
+  DateOverlapErr,
+  DateRangeErr,
+  InUseErr,
+  TransactionOnDateErr,
   WriteBudgetInput,
 } from "./budget.types";
 import { err, match, ok, type Result } from "@finapp/result";
@@ -14,24 +14,25 @@ import { and, eq, gt, lt, max, min, sql } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
 import type { GroupId } from "@/group/group.types";
 import { never, required } from "@/core/helpers";
+import { invalidOperationErr, type InvalidOperationErr } from "@/core/invalid-operation";
 
-const dateOrder = () => err("DateOrderError");
-const dateRange = () => err("DateRangeError");
-const dateOverlap = () => err("DateOverlapError");
-const transactionOnDate = () => err("TransactionOnDateError");
-const inUse = () => err("InUseError");
+const dateOrderErr = () => err("DateOrderErr");
+const dateRangeErr = () => err("DateRangeErr");
+const dateOverlapErr = () => err("DateOverlapErr");
+const transactionOnDateErr = () => err("TransactionOnDateErr");
+const inUseErr = () => err("InUseErr");
 
 export interface BudgetRepository {
   byId(id: number): Promise<Budget | undefined>;
   all(): Promise<Budget[]>;
   create(
     input: WriteBudgetInput,
-  ): Promise<Result<Budget, DateOverlapError | DateOrderError | DateRangeError>>;
+  ): Promise<Result<Budget, DateOverlapErr | DateOrderErr | DateRangeErr>>;
   update(
     id: number,
     input: WriteBudgetInput,
-  ): Promise<Result<void, TransactionOnDateError | DateOrderError | DateRangeError>>;
-  delete(id: number): Promise<Result<void, InUseError>>;
+  ): Promise<Result<void, TransactionOnDateErr | DateOverlapErr | DateOrderErr | DateRangeErr>>;
+  delete(id: number): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
 
 export class BudgetDrizzleRepository implements BudgetRepository {
@@ -56,7 +57,7 @@ export class BudgetDrizzleRepository implements BudgetRepository {
       .groupBy(budgets.id, budgets.name);
   }
 
-  async byId(id: number): Promise<Budget | undefined> {
+  async byId(id: number) {
     const [budget] = await this.selectBudgets().where(
       and(eq(budgets.groupId, this.groupId), eq(budgets.id, id)),
     );
@@ -64,17 +65,15 @@ export class BudgetDrizzleRepository implements BudgetRepository {
     return budget as Budget | undefined;
   }
 
-  all(): Promise<Budget[]> {
+  all() {
     return this.selectBudgets().where(eq(budgets.groupId, this.groupId)) as Promise<Budget[]>;
   }
 
-  async create(
-    input: WriteBudgetInput,
-  ): Promise<Result<Budget, DateOverlapError | DateOrderError | DateRangeError>> {
+  async create(input: WriteBudgetInput) {
     const { name, startDate, endDate } = input;
 
-    if (!datesAreOrdered(startDate, endDate)) return dateOrder();
-    if (!datesAreWithinTwoYears(startDate, endDate)) return dateRange();
+    if (!datesAreOrdered(startDate, endDate)) return dateOrderErr();
+    if (!datesAreWithinTwoYears(startDate, endDate)) return dateRangeErr();
 
     const reference = crypto.randomUUID();
 
@@ -114,19 +113,16 @@ export class BudgetDrizzleRepository implements BudgetRepository {
 
     return match(result, {
       Ok: ([[row]]) => ok({ ...input, ...required(row) }),
-      UniqueError: dateOverlap,
+      UniqueErr: dateOverlapErr,
       Default: never,
     });
   }
 
-  async update(
-    id: number,
-    input: WriteBudgetInput,
-  ): Promise<Result<void, TransactionOnDateError | DateOrderError | DateRangeError>> {
+  async update(id: number, input: WriteBudgetInput) {
     const { name, startDate, endDate } = input;
 
-    if (!datesAreOrdered(startDate, endDate)) return dateOrder();
-    if (!datesAreWithinTwoYears(startDate, endDate)) return dateRange();
+    if (!datesAreOrdered(startDate, endDate)) return dateOrderErr();
+    if (!datesAreWithinTwoYears(startDate, endDate)) return dateRangeErr();
 
     const result = await handleSqliteConstraintError(() =>
       this.db.batch([
@@ -167,12 +163,13 @@ export class BudgetDrizzleRepository implements BudgetRepository {
 
     return match(result, {
       Ok: () => ok(),
-      ForeignKeyError: transactionOnDate,
+      ForeignKeyErr: transactionOnDateErr,
+      UniqueErr: dateOverlapErr,
       Default: never,
     });
   }
 
-  async delete(id: number): Promise<Result<void, InUseError>> {
+  async delete(id: number) {
     const result = await handleSqliteConstraintError(() =>
       this.db.batch([
         this.db
@@ -183,8 +180,8 @@ export class BudgetDrizzleRepository implements BudgetRepository {
     );
 
     return match(result, {
-      Ok: ([{ meta }]) => (meta.changes > 0 ? ok() : never()),
-      ForeignKeyError: inUse,
+      Ok: ([{ meta }]) => (meta.changes > 0 ? ok() : invalidOperationErr()),
+      ForeignKeyErr: inUseErr,
       Default: never,
     });
   }

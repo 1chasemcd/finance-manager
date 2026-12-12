@@ -52,17 +52,17 @@ describe("CategoryPatternDrizzleRepository.create", () => {
     expect(created).toEqual(returned);
   });
 
-  it("returns err when category is not within request group", async () => {
+  it("throws when category is not within request group", async () => {
     const { sut } = await setup();
     const { seedCategory: seedCategoryInOtherGroup } = await setup();
     const category = await seedCategoryInOtherGroup();
 
-    const result = await sut.create({
-      pattern: "Coffee Shop",
-      categoryId: category.id,
-    });
-
-    expect(result.isErr).toBe(true);
+    await expect(
+      sut.create({
+        pattern: "Coffee Shop",
+        categoryId: category.id,
+      }),
+    ).rejects.toThrow();
   });
 
   it("returns err when pattern is duplicate within the group", async () => {
@@ -98,17 +98,12 @@ describe("CategoryPatternDrizzleRepository.delete", () => {
     const { sut, seedCategoryPattern } = await setup();
     const pattern = await seedCategoryPattern();
 
-    const result = await sut.delete(pattern.id);
-
-    expect(result.isOk).toBe(true);
+    await sut.delete(pattern.id);
     expect(await sut.all()).toEqual([]);
   });
 
   it("returns err when category pattern does not exist", async () => {
     const { sut } = await setup();
-
-    const result = await sut.delete(-1);
-
-    expect(result.isErr).toBe(true);
+    await expect(() => sut.delete(-1)).rejects.toThrow();
   });
 });

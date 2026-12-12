@@ -1,4 +1,4 @@
-import { problem, PT } from "@/core/problems";
+import { problemResponse, PT } from "@/core/problems";
 import { zValidator } from "@hono/zod-validator";
 import type { ValidationTargets } from "hono";
 import type { z } from "zod";
@@ -10,7 +10,7 @@ export const appValidator = <T extends z.ZodType, Target extends keyof Validatio
   zValidator(target, schema, (result, c) => {
     if (result.success) return;
     return c.json(
-      ...problem(400, {
+      ...problemResponse(400, {
         type: PT.validation,
         title: "Validation Problem",
         detail: "One or more fields were invalid.",

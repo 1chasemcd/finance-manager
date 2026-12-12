@@ -116,7 +116,7 @@ describe("/api/account/invite", () => {
     const repeatDecline = await app
       .auth(bobToken)
       .post(`/api/account/invite/${inviteId.toString()}/decline`);
-    expect(repeatDecline.status).toBe(404);
+    expect(repeatDecline.status).toBe(400);
   });
 
   it("does not let another user accept somebody else's invite", async () => {
@@ -136,7 +136,7 @@ describe("/api/account/invite", () => {
     const hijack = await app
       .auth(bobToken)
       .post(`/api/account/invite/${inviteId.toString()}/accept`);
-    expect(hijack.status).toBe(404);
+    expect(hijack.status).toBe(400);
 
     const aliceAfter = await (await app.auth(aliceToken).get("/api/account")).json<AccountInfo>();
     expect(aliceAfter.pendingInvite?.inviteId).toBe(inviteId);
@@ -145,10 +145,10 @@ describe("/api/account/invite", () => {
     ]);
   });
 
-  it("responds 404 for unknown invite ids", async () => {
+  it("responds 400 for unknown invite ids", async () => {
     const token = await register(alice);
     const fakeId = "999";
-    expect((await app.auth(token).post(`/api/account/invite/${fakeId}/accept`)).status).toBe(404);
-    expect((await app.auth(token).post(`/api/account/invite/${fakeId}/decline`)).status).toBe(404);
+    expect((await app.auth(token).post(`/api/account/invite/${fakeId}/accept`)).status).toBe(400);
+    expect((await app.auth(token).post(`/api/account/invite/${fakeId}/decline`)).status).toBe(400);
   });
 });

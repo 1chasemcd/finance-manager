@@ -2,8 +2,9 @@ import { eq } from "drizzle-orm";
 import { users } from "@/db/schema";
 import type { Db } from "@/db/client";
 import type { CreateUserInput, User } from "./user.types";
-import { err, ok, type Result } from "@finapp/result";
+import { err, match, ok, type Result } from "@finapp/result";
 import { handleSqliteConstraintError } from "@/db/errors";
+import { never, required } from "@/core/helpers";
 
 export interface GlobalUserRepository {
   bySubject(subject: string): Promise<User | undefined>;
@@ -26,7 +27,10 @@ export class GlobalUserDrizzleRepository implements GlobalUserRepository {
     const result = await handleSqliteConstraintError(() =>
       this.db.insert(users).values(input).returning(),
     );
-    if (result.isErr || !result.data[0]) return err();
-    return ok(result.data[0]);
+    return match(result, {
+      Ok: ([row]) => ok(required(row)),
+      UniqueErr: () => err(),
+      Default: never,
+    });
   }
 }

@@ -12,7 +12,7 @@ export class AccountService {
     private readonly currentUser: Readonly<User>,
   ) {}
 
-  async getAccountInfo(): Promise<AccountInfo> {
+  async getAccountInfo() {
     const members = (await this.users.all()).map((m) => mapUser(m));
 
     const res: AccountInfo = {
