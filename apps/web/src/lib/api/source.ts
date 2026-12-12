@@ -9,9 +9,6 @@ export type Source = Awaited<
   ReturnType<Extract<QuerySourcesResponse, { status: 200 }>["json"]>
 >[number];
 
-type QuerySourceResponse = Awaited<ReturnType<(typeof api.source)[":id"]["$get"]>>;
-type SourceDetail = Awaited<ReturnType<Extract<QuerySourceResponse, { status: 200 }>["json"]>>;
-
 export function useQuerySources() {
   return useQuery({
     queryKey: sourceQueryKey,
@@ -20,18 +17,6 @@ export function useQuerySources() {
       ensureOk(res);
       return await res.json();
     },
-  });
-}
-
-export function useQuerySource(id: number | null | undefined) {
-  return useQuery({
-    queryKey: [...sourceQueryKey, id],
-    queryFn: async () => {
-      const res = await api.source[":id"].$get({ param: { id: (id ?? 0).toString() } });
-      ensureOk(res);
-      return await res.json();
-    },
-    enabled: id != null,
   });
 }
 
@@ -64,7 +49,7 @@ export function useUpdateSource() {
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: sourceQueryKey });
 
-      queryClient.setQueryData([...sourceQueryKey, data.id], (old: SourceDetail | undefined) =>
+      queryClient.setQueryData([...sourceQueryKey, data.id], (old: Source | undefined) =>
         old ? { ...old, ...data } : undefined,
       );
       queryClient.setQueryData(sourceQueryKey, (old: Source[] | undefined) =>

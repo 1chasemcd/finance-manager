@@ -255,9 +255,7 @@ export function createMockCategoryPatternRepository(): MockCategoryPatternReposi
     records,
     all: allCapability(records),
     create: createCapability(records, mapper),
-    delete: async (id) => {
-      await remove(records, (x) => x.id === id);
-    },
+    delete: deleteCapability(records),
   };
 }
 

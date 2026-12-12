@@ -44,7 +44,7 @@ export class InviteDrizzleRepository implements InviteRepository {
 
     return match(result, {
       Ok: ([row]) => ok(required(row)),
-      UniqueError: () => err(),
+      UniqueErr: () => err(),
       Default: never,
     });
   }
