@@ -10,6 +10,7 @@ import { type Result } from "@finapp/result";
 import { GlobalGroupDrizzleRepository } from "@/group/global-group.repository";
 import { BudgetDrizzleRepository } from "@/budget/budget.repository";
 import { BatchDrizzleRepository } from "@/batch/batch.repository";
+import { BudgetCategoryDrizzleRepository } from "@/budget/budget-category.repository";
 
 interface SeedData {
   users: {
@@ -57,6 +58,7 @@ async function main() {
   const seedData = await readSeedData(seedPath);
 
   const idMap = new Map<SeedIdKey, number>();
+  const budgetCategoryMap = new Map<number, number[]>();
 
   function getMappedId(table: TableIdentifier, id: number | string): number | undefined {
     const mappedId = idMap.get(key(table, id));
@@ -83,6 +85,7 @@ async function main() {
     const categoryRepository = new CategoryDrizzleRepository(db, groupId);
     const sourceRepository = new SourceDrizzleRepository(db, groupId);
     const budgetRepository = new BudgetDrizzleRepository(db, groupId);
+    const budgetCategoryRepository = new BudgetCategoryDrizzleRepository(db, groupId);
     const batchRepository = new BatchDrizzleRepository(db, groupId);
     const transactionRepository = new TransactionDrizzleRepository(db, groupId);
 
@@ -116,27 +119,45 @@ async function main() {
       );
       for (
         let i = Temporal.PlainDate.from(startDate);
-        Temporal.PlainDate.compare(i, endDate) < 0;
+        Temporal.PlainDate.compare(i, endDate) <= 0;
         i = i.add({ days: 1 })
       )
         idMap.set(key("budgets", i.toString()), created.id);
     }
 
-    for (const { id, sourceId, categoryId, batchDate, date, ...seed } of seedData.transactions) {
-      const budgetId = requireMappedId("budgets", date);
-      const batchId =
-        getMappedId("batches", batchDate) ??
-        (await unwrap(batchRepository.create({ type: "upload", userId: 1 }))).id;
-      await unwrap(
-        transactionRepository.create({
-          sourceId: requireMappedId("sources", sourceId),
-          categoryId: requireMappedId("categories", categoryId),
-          budgetId,
-          batchId,
-          date: Temporal.PlainDate.from(date),
-          ...seed,
-        }),
+    const addBatch = async (batchDate: string) => {
+      const batch = await unwrap(
+        batchRepository.create({ type: "upload", userId: requireMappedId("users", 1) }),
       );
+      idMap.set(key("batches", batchDate), batch.id);
+      return batch.id;
+    };
+
+    const addBudgetCategory = async (budgetId: number, categoryId: number) => {
+      const categoriesForBudget = budgetCategoryMap.getOrInsert(budgetId, []);
+      if (categoriesForBudget.includes(categoryId)) return;
+      await unwrap(
+        budgetCategoryRepository.setCategoriesForBudget(budgetId, [
+          { categoryId },
+          ...categoriesForBudget.map((categoryId) => ({
+            categoryId,
+          })),
+        ]),
+      );
+      categoriesForBudget.push(categoryId);
+    };
+
+    for (const { id, sourceId, categoryId, batchDate, date, ...seed } of seedData.transactions) {
+      const transaction = {
+        sourceId: requireMappedId("sources", sourceId),
+        categoryId: requireMappedId("categories", categoryId),
+        budgetId: requireMappedId("budgets", date),
+        batchId: getMappedId("batches", batchDate) ?? (await addBatch(batchDate)),
+        date: Temporal.PlainDate.from(date),
+        ...seed,
+      };
+      await addBudgetCategory(transaction.budgetId, transaction.categoryId);
+      await unwrap(transactionRepository.create(transaction));
     }
   } finally {
     await proxy.dispose();
@@ -157,6 +178,6 @@ async function unwrap<T, E>(value: Promise<Result<T, E>>): Promise<T> {
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : String(error));
+  console.error(error);
   process.exitCode = 1;
 });
