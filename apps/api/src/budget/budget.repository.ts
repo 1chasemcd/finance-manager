@@ -2,10 +2,8 @@ import type { Db } from "@/db/client";
 import type {
   Budget,
   DateOrderErr,
-  DateOverlapErr,
   DateRangeErr,
   InUseErr,
-  TransactionOnDateErr,
   WriteBudgetInput,
 } from "./budget.types";
 import { err, match, ok, type Result } from "@finapp/result";
@@ -18,8 +16,6 @@ import { invalidOperationErr, type InvalidOperationErr } from "@/core/invalid-op
 
 const dateOrderErr = () => err("DateOrderErr");
 const dateRangeErr = () => err("DateRangeErr");
-const dateOverlapErr = () => err("DateOverlapErr");
-const transactionOnDateErr = () => err("TransactionOnDateErr");
 const inUseErr = () => err("InUseErr");
 
 export interface BudgetRepository {
@@ -27,11 +23,11 @@ export interface BudgetRepository {
   all(): Promise<Budget[]>;
   create(
     input: WriteBudgetInput,
-  ): Promise<Result<Budget, DateOverlapErr | DateOrderErr | DateRangeErr>>;
+  ): Promise<Result<Budget, DateOrderErr | DateRangeErr | InvalidOperationErr>>;
   update(
     id: number,
     input: WriteBudgetInput,
-  ): Promise<Result<void, TransactionOnDateErr | DateOverlapErr | DateOrderErr | DateRangeErr>>;
+  ): Promise<Result<void, DateOrderErr | DateRangeErr | InvalidOperationErr>>;
   delete(id: number): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
 
@@ -113,7 +109,7 @@ export class BudgetDrizzleRepository implements BudgetRepository {
 
     return match(result, {
       Ok: ([[row]]) => ok({ ...input, ...required(row) }),
-      UniqueErr: dateOverlapErr,
+      UniqueErr: invalidOperationErr,
       Default: never,
     });
   }
@@ -163,8 +159,8 @@ export class BudgetDrizzleRepository implements BudgetRepository {
 
     return match(result, {
       Ok: () => ok(),
-      ForeignKeyErr: transactionOnDateErr,
-      UniqueErr: dateOverlapErr,
+      ForeignKeyErr: invalidOperationErr,
+      UniqueErr: invalidOperationErr,
       Default: never,
     });
   }

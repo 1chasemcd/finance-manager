@@ -15,7 +15,5 @@ export interface BudgetCategory {
 }
 
 export type InUseErr = "InUseErr";
-export type DateOverlapErr = "DateOverlapErr";
 export type DateOrderErr = "DateOrderErr";
 export type DateRangeErr = "DateRangeErr";
-export type TransactionOnDateErr = "TransactionOnDateErr";
