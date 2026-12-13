@@ -1,26 +1,27 @@
-import {
-  Alert,
-  Box,
-  Button,
-  Grid,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-} from "@mui/material";
+import { Alert, Box, Button, Grid, Stack, TextField } from "@mui/material";
 import PageSection from "@/components/PageSection";
 import { usePageHeader } from "@/lib/pageHeader";
 import { useAccountInfo, type AccountUser } from "@/lib/api/account";
 import { useAcceptInviteDialog } from "./AcceptInviteDialog";
 import { useSendInviteDialog } from "./SendInviteDialog";
-import AppPaper from "@/components/AppPaper";
 import PageSpinner from "@/components/PageSpinner";
+import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 
 const emptyUser = { firstName: "", lastName: "", email: "" };
+
+const columns: GridColDef<AccountUser & { isMe: boolean }>[] = [
+  {
+    field: "name",
+    headerName: "Name",
+    flex: 1,
+    valueGetter: (_, row) => [row.firstName, row.lastName].join(" ") + (row.isMe ? " (me)" : ""),
+  },
+  {
+    field: "email",
+    headerName: "Email",
+    flex: 1,
+  },
+];
 
 function AccountField({ label, value }: { label: string; value: string }) {
   return (
@@ -42,27 +43,16 @@ function AccountField({ label, value }: { label: string; value: string }) {
 
 function GroupTable({ members, meEmail }: { members: AccountUser[]; meEmail: string }) {
   return (
-    <TableContainer component={AppPaper} sx={{ overflowX: "auto", width: "100%" }}>
-      <Table aria-label="group members table" sx={{ whiteSpace: "nowrap" }}>
-        <TableHead>
-          <TableRow>
-            <TableCell>Name</TableCell>
-            <TableCell>Email</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {members.map((row) => (
-            <TableRow key={row.email} sx={{ "&:last-child > *": { borderBottom: 0 } }}>
-              <TableCell component="th" scope="row">
-                {row.firstName} {row.lastName}
-                {row.email === meEmail && meEmail != "" ? " (me)" : ""}
-              </TableCell>
-              <TableCell>{row.email}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <DataGrid
+      getRowId={(row) => row.email}
+      rows={members.map((row) => ({ ...row, isMe: row.email === meEmail }))}
+      columns={columns}
+      disableColumnSorting
+      hideFooter
+      disableColumnFilter
+      disableColumnMenu
+      disableColumnResize
+    />
   );
 }
 
