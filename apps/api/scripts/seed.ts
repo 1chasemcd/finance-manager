@@ -3,28 +3,49 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { createDb } from "@/db/client";
 import { GlobalUserDrizzleRepository } from "@/user/global-user.repository";
-import type { CreateUserInput } from "@/user/user.types";
 import { CategoryDrizzleRepository } from "@/category/category.repository";
 import { TransactionDrizzleRepository } from "@/transaction/transaction.repository";
-import type { CreateTransactionInput } from "@/transaction/transaction.types";
 import { SourceDrizzleRepository } from "@/source/source.repository";
-import type { CreateSourceRequest, WriteCategoryRequest } from "@finapp/schema";
-import { invariant, type Result } from "@finapp/result";
+import { type Result } from "@finapp/result";
 import { GlobalGroupDrizzleRepository } from "@/group/global-group.repository";
+import { BudgetDrizzleRepository } from "@/budget/budget.repository";
+import { BatchDrizzleRepository } from "@/batch/batch.repository";
 
 interface SeedData {
-  users: (Omit<CreateUserInput, "groupId"> & { id: number })[];
-  categories: (WriteCategoryRequest & { id: number })[];
-  sources: (CreateSourceRequest & { id: number })[];
-  transactions: (CreateTransactionInput & { id: number })[];
+  users: {
+    id: number;
+    email: string;
+    firstName: string;
+    lastName: string;
+    subject: string;
+  }[];
+  categories: { id: number; name: string }[];
+  sources: {
+    id: number;
+    name: string;
+    ownerId: number;
+  }[];
+  budgets: {
+    id: number;
+    name: string;
+    startDate: string;
+    endDate: string;
+  }[];
+  transactions: {
+    id: number;
+    date: string;
+    amount: number;
+    summary?: string | null | undefined;
+    categoryId: number;
+    batchDate: string;
+    sourceId: number;
+  }[];
 }
+type TableIdentifier = "groups" | "users" | "categories" | "sources" | "budgets" | "batches";
 
-type TableIdentifier = "groups" | "users" | "categories" | "sources";
+type SeedIdKey = `${TableIdentifier}:${string}`;
 
-type SeedIdKey = `${TableIdentifier}:${number}`;
-
-// eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-const key = (table: TableIdentifier, id: number): SeedIdKey => `${table}:${id}`;
+const key = (table: TableIdentifier, id: number | string): SeedIdKey => `${table}:${id.toString()}`;
 
 const configPath = path.resolve(import.meta.dirname, "../wrangler.jsonc");
 
@@ -38,12 +59,14 @@ async function main() {
 
   const idMap = new Map<SeedIdKey, number>();
 
-  function getMappedId(table: TableIdentifier, id: number): number {
+  function getMappedId(table: TableIdentifier, id: number | string): number | undefined {
     const mappedId = idMap.get(key(table, id));
-    invariant(
-      mappedId !== undefined,
-      `Missing seed record in '${table}' with id '${id.toString()}'`,
-    );
+    return mappedId;
+  }
+
+  function requireMappedId(table: TableIdentifier, id: number | string): number {
+    const mappedId = idMap.get(key(table, id));
+    if (!mappedId) throw Error(`Missing seed record in '${table}' with id '${id.toString()}'`);
     return mappedId;
   }
 
@@ -60,6 +83,8 @@ async function main() {
     const userRepository = new GlobalUserDrizzleRepository(db);
     const categoryRepository = new CategoryDrizzleRepository(db, groupId);
     const sourceRepository = new SourceDrizzleRepository(db, groupId);
+    const budgetRepository = new BudgetDrizzleRepository(db, groupId);
+    const batchRepository = new BatchDrizzleRepository(db, groupId);
     const transactionRepository = new TransactionDrizzleRepository(db, groupId);
 
     for (const { id, ...seed } of seedData.users) {
@@ -75,18 +100,41 @@ async function main() {
     for (const { id, ownerId, ...seed } of seedData.sources) {
       const created = await unwrap(
         sourceRepository.create({
-          ownerId: getMappedId("users", ownerId),
+          ownerId: requireMappedId("users", ownerId),
           ...seed,
         }),
       );
       idMap.set(key("sources", id), created.id);
     }
 
-    for (const { id, sourceId, categoryId, ...seed } of seedData.transactions) {
+    for (const { id, startDate, endDate, ...seed } of seedData.budgets) {
+      const created = await unwrap(
+        budgetRepository.create({
+          ...seed,
+          startDate: Temporal.PlainDate.from(startDate),
+          endDate: Temporal.PlainDate.from(endDate),
+        }),
+      );
+      for (
+        let i = Temporal.PlainDate.from(startDate);
+        Temporal.PlainDate.compare(i, endDate) < 0;
+        i = i.add({ days: 1 })
+      )
+        idMap.set(key("budgets", i.toString()), created.id);
+    }
+
+    for (const { id, sourceId, categoryId, batchDate, date, ...seed } of seedData.transactions) {
+      const budgetId = requireMappedId("budgets", date);
+      const batchId =
+        getMappedId("batches", batchDate) ??
+        (await unwrap(batchRepository.create({ type: "upload", userId: 1 }))).id;
       await unwrap(
         transactionRepository.create({
-          sourceId: getMappedId("sources", sourceId),
-          categoryId: getMappedId("categories", categoryId),
+          sourceId: requireMappedId("sources", sourceId),
+          categoryId: requireMappedId("categories", categoryId),
+          budgetId,
+          batchId,
+          date: Temporal.PlainDate.from(date),
           ...seed,
         }),
       );
