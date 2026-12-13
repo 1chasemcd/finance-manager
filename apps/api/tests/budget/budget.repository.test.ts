@@ -197,22 +197,22 @@ describe("BudgetDrizzleRepository.update", () => {
     expect((await sut.byId(budget.id))?.name).toBe("Renamed");
   });
 
-  it("extends the budget date range", async () => {
+  it("sets the budget date range", async () => {
     const { sut, seedBudget } = await setup();
     const budget = await seedBudget({ startDate: "2026-01-01", endDate: "2026-03-01" });
 
     const result = await sut.update(budget.id, {
       name: budget.name,
-      startDate: toDate("2026-01-01"),
-      endDate: toDate("2026-06-01"),
+      startDate: toDate("2026-02-05"),
+      endDate: toDate("2026-04-07"),
     });
 
     expect(result.isOk).toBe(true);
     expect(await sut.byId(budget.id)).toEqual({
       id: budget.id,
       name: budget.name,
-      startDate: toDate("2026-01-01"),
-      endDate: toDate("2026-06-01"),
+      startDate: toDate("2026-02-05"),
+      endDate: toDate("2026-04-07"),
     });
   });
 

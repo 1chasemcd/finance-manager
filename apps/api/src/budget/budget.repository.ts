@@ -8,7 +8,7 @@ import type {
 } from "./budget.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import { budgetDates, budgets } from "@/db/schema";
-import { and, eq, gt, lt, max, min, sql } from "drizzle-orm";
+import { and, eq, gt, lt, max, min, or, sql } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
 import type { GroupId } from "@/group/group.types";
 import { never, required } from "@/core/helpers";
@@ -150,8 +150,7 @@ export class BudgetDrizzleRepository implements BudgetRepository {
             and(
               eq(budgetDates.groupId, this.groupId),
               eq(budgetDates.budgetId, id),
-              gt(budgetDates.date, endDate),
-              lt(budgetDates.date, startDate),
+              or(gt(budgetDates.date, endDate), lt(budgetDates.date, startDate)),
             ),
           ),
       ]),
