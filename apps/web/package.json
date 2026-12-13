@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --host",
-    "build": "vite build"
+    "build": "pnpm --dir ../api declarations && vite build"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

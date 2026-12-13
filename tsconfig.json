@@ -1,0 +1,15 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./apps/api" },
+    { "path": "./apps/api/tests" },
+    { "path": "./apps/web" },
+    { "path": "./packages/client" },
+    { "path": "./packages/container" },
+    { "path": "./packages/result" },
+    { "path": "./packages/schema" }
+  ],
+  "compilerOptions": {
+    "noEmit": true
+  }
+}

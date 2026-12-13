@@ -6,6 +6,7 @@
     ".": "./dist/src/index.d.ts"
   },
   "scripts": {
+    "declarations": "tsc -b",
     "dev": "mkdir -p ../web/dist && wrangler dev --env dev",
     "test": "vitest run",
     "cf-typegen": "wrangler types --env-interface WorkerBindings",

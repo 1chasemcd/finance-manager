@@ -3,7 +3,6 @@
   "compilerOptions": {
     "incremental": true,
     "noEmit": true,
-
     "noImplicitAny": true
   }
 }
