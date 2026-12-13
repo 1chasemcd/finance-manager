@@ -14,7 +14,11 @@ export const appValidator = <T extends z.ZodType, Target extends keyof Validatio
         type: PT.validation,
         title: "Validation Problem",
         detail: "One or more fields were invalid.",
-        issues: result.error.issues,
+        issues: result.error.issues.map(({ code, message, path }) => ({
+          code,
+          message,
+          path,
+        })),
       }),
     );
   });

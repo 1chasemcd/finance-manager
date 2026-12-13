@@ -33,10 +33,7 @@ describe("appValidator", () => {
       issues: [
         {
           code: "too_big",
-          inclusive: true,
-          maximum: 5,
           message: "Too big: expected string to have <=5 characters",
-          origin: "string",
           path: ["field1"],
         },
       ],

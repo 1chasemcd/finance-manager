@@ -39,10 +39,10 @@ export const PT = {
   fileformat: { duplicatename: "urn:err:fileformat:duplicate-name" },
 } satisfies URNCollection;
 
-export function problemResponse<
-  const T extends ProblemDetails,
-  const U extends ContentfulStatusCode,
->(status: U, details: T) {
+export function problemResponse<const U extends ContentfulStatusCode>(
+  status: U,
+  details: ProblemDetails,
+) {
   return [
     details,
     status,
