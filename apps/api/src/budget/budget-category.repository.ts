@@ -33,19 +33,23 @@ export class BudgetCategoryDrizzleRepository implements BudgetCategoryRepository
       budgetId,
       ...category,
     }));
+
+    const deleteStatement = this.db
+      .delete(budgetCategories)
+      .where(
+        and(
+          eq(budgetCategories.groupId, this.groupId),
+          eq(budgetCategories.budgetId, budgetId),
+          notInArray(budgetCategories.categoryId, categoryIds),
+        ),
+      );
+
+    const insertStatement =
+      toInsert.length > 0 &&
+      this.db.insert(budgetCategories).values(toInsert).onConflictDoNothing();
+
     const result = await handleSqliteConstraintError(() =>
-      this.db.batch([
-        this.db
-          .delete(budgetCategories)
-          .where(
-            and(
-              eq(budgetCategories.groupId, this.groupId),
-              eq(budgetCategories.budgetId, budgetId),
-              notInArray(budgetCategories.categoryId, categoryIds),
-            ),
-          ),
-        this.db.insert(budgetCategories).values(toInsert).onConflictDoNothing(),
-      ]),
+      this.db.batch(insertStatement ? [deleteStatement, insertStatement] : [deleteStatement]),
     );
 
     return match(result, { Ok: ok(), Default: err() });
