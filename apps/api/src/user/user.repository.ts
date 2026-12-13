@@ -28,6 +28,7 @@ export class UserDrizzleRepository implements UserRepository {
 
     return match(result, {
       Ok: ({ meta }) => (meta.changes > 0 ? ok() : err()),
+      ForeignKeyErr: () => err(),
       Default: never,
     });
   }
