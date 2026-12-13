@@ -75,7 +75,7 @@ describe("InviteDrizzleRepository.create", () => {
   });
 });
 
-describe("InviteDrizzleRepository.byEmail", () => {
+describe("InviteDrizzleRepository.byCurrentUser", () => {
   it("returns only that user's invites", async () => {
     const { sut, seedUser, setCurrentUser } = await setup();
 

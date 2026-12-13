@@ -1,7 +1,7 @@
 import type { IdentityService } from "@/identity/identity.service";
 import { err, ok } from "@finapp/result";
 import { Hono } from "hono";
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createMockGlobalUserRepository,
   createMockGroupRepository,
@@ -55,71 +55,73 @@ function setup(
   };
 }
 
-it("onboards user with new subject", async () => {
-  const subject = () => ok("sub-123");
-  const identity = () => ok(userOnboardData);
-  const { app, users } = setup(subject, identity);
+describe("authMiddleware", () => {
+  it("onboards user with new subject", async () => {
+    const subject = () => ok("sub-123");
+    const identity = () => ok(userOnboardData);
+    const { app, users } = setup(subject, identity);
 
-  await app.request("/");
-  expect(users.records[0]).toEqual({
-    email: "user@example.com",
-    firstName: "User",
-    lastName: "Name",
-    subject: "sub-123",
-    groupId: 0,
-    id: 0,
+    await app.request("/");
+    expect(users.records[0]).toEqual({
+      email: "user@example.com",
+      firstName: "User",
+      lastName: "Name",
+      subject: "sub-123",
+      groupId: 0,
+      id: 0,
+    });
   });
-});
 
-it("sets current user", async () => {
-  const subject = () => ok("sub-123");
-  const identity = () => ok(userOnboardData);
-  const { app, currentUserService } = setup(subject, identity);
+  it("sets current user", async () => {
+    const subject = () => ok("sub-123");
+    const identity = () => ok(userOnboardData);
+    const { app, currentUserService } = setup(subject, identity);
 
-  await app.request("/");
-  expect(currentUserService.require()).toEqual({
-    email: "user@example.com",
-    firstName: "User",
-    lastName: "Name",
-    subject: "sub-123",
-    groupId: 0,
-    id: 0,
+    await app.request("/");
+    expect(currentUserService.require()).toEqual({
+      email: "user@example.com",
+      firstName: "User",
+      lastName: "Name",
+      subject: "sub-123",
+      groupId: 0,
+      id: 0,
+    });
   });
-});
 
-it("only calls retrieveIdentity once", async () => {
-  const subject = () => ok("sub-123");
-  const identity = vi.fn(() => ok(userOnboardData));
-  const { app } = setup(subject, identity);
+  it("only calls retrieveIdentity once", async () => {
+    const subject = () => ok("sub-123");
+    const identity = vi.fn(() => ok(userOnboardData));
+    const { app } = setup(subject, identity);
 
-  await app.request("/");
-  await app.request("/");
-  expect(identity).toHaveBeenCalledTimes(1);
-});
+    await app.request("/");
+    await app.request("/");
+    expect(identity).toHaveBeenCalledTimes(1);
+  });
 
-it("returns 401 when subject is not included in request", async () => {
-  const subject = () => err();
-  const identity = () => ok(userOnboardData);
-  const { app } = setup(subject, identity);
+  it("returns 401 when subject is not included in request", async () => {
+    const subject = () => err();
+    const identity = () => ok(userOnboardData);
+    const { app } = setup(subject, identity);
 
-  const response = await app.request("/");
-  expect(response.status).toBe(401);
-});
+    const response = await app.request("/");
+    expect(response.status).toBe(401);
+  });
 
-it("returns 502 when failure occurs in idp", async () => {
-  const subject = () => ok("sub-123");
-  const identity = () => err();
-  const { app } = setup(subject, identity);
+  it("returns 502 when failure occurs in idp", async () => {
+    const subject = () => ok("sub-123");
+    const identity = () => err();
+    const { app } = setup(subject, identity);
 
-  const response = await app.request("/");
-  expect(response.status).toBe(502);
-});
+    const response = await app.request("/");
+    expect(response.status).toBe(502);
+  });
 
-it("returns 409 when idp does not include email", async () => {
-  const subject = () => ok("sub-123");
-  const identity = () => ok({ name: "User Name" });
-  const { app } = setup(subject, identity);
+  it("returns 409 when idp does not include email", async () => {
+    const subject = () => ok("sub-123");
+    const identity = () => ok({ name: "User Name" });
+    const { app } = setup(subject, identity);
 
-  const response = await app.request("/");
-  expect(response.status).toBe(409);
+    const response = await app.request("/");
+    expect(response.status).toBe(409);
+  });
 });

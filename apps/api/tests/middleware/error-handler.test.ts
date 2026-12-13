@@ -15,7 +15,7 @@ function setup() {
   return { logger, app };
 }
 
-describe("createErrorHandler", () => {
+describe("errorHandler", () => {
   it("logs the unhandled exception and responds with a 500", async () => {
     const { logger, app } = setup();
     app.get("/boom", () => {

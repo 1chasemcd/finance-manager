@@ -13,7 +13,7 @@ async function setup() {
     d1,
   };
 }
-describe("GroupDrizzleRepository.create", () => {
+describe("GlobalGroupDrizzleRepository.create", () => {
   it("inserts a group and returns it", async () => {
     const { sut, d1 } = await setup();
     const group = await sut.create();
