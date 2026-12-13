@@ -12,9 +12,9 @@
     "cf-typegen": "wrangler types --env-interface WorkerBindings",
     "db:generate": "drizzle-kit generate",
     "db:reset:local": "rm -rf .wrangler/state && pnpm run db:migrate:local",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local --env dev",
+    "db:migrate:local": "wrangler d1 migrations apply D1 --local --env dev",
     "db:seed:local": "tsx scripts/seed.ts",
-    "db:migrate:prod": "wrangler d1 migrations apply DB --remote --env prod",
+    "db:migrate:prod": "wrangler d1 migrations apply D1 --remote --env prod",
     "deploy": "wrangler deploy --env prod"
   },
   "dependencies": {

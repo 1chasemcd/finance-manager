@@ -26,7 +26,6 @@ interface SeedData {
     ownerId: number;
   }[];
   budgets: {
-    id: number;
     name: string;
     startDate: string;
     endDate: string;
@@ -107,7 +106,7 @@ async function main() {
       idMap.set(key("sources", id), created.id);
     }
 
-    for (const { id, startDate, endDate, ...seed } of seedData.budgets) {
+    for (const { startDate, endDate, ...seed } of seedData.budgets) {
       const created = await unwrap(
         budgetRepository.create({
           ...seed,
