@@ -29,7 +29,7 @@ async function setup() {
   };
 }
 
-describe("UserDrizzleRepository.bySubject", () => {
+describe("GlobalUserDrizzleRepository.bySubject", () => {
   it("returns the user with that subject", async () => {
     const { sut, seedUser } = await setup();
     const created = await seedUser();
@@ -44,7 +44,7 @@ describe("UserDrizzleRepository.bySubject", () => {
   });
 });
 
-describe("UserDrizzleRepository.byGroup", () => {
+describe("GlobalUserDrizzleRepository.byGroup", () => {
   it("returns only the members of the group", async () => {
     const { sut, seedUser } = await setup();
 
@@ -64,7 +64,7 @@ describe("UserDrizzleRepository.byGroup", () => {
   });
 });
 
-describe("UserDrizzleRepository.create", () => {
+describe("GlobalUserDrizzleRepository.create", () => {
   it("persists the new user", async () => {
     const { sut, groups } = await setup();
 
