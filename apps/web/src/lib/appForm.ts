@@ -1,6 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type FieldValues, type UseFormProps, type UseFormReturn } from "react-hook-form";
+import {
+  useForm,
+  type FieldPath,
+  type FieldValues,
+  type UseFormProps,
+  type UseFormReturn,
+  type UseFormSetError,
+} from "react-hook-form";
 import type z from "zod";
+import { ApiError } from "./api/error";
 
 type UseAppFormProps<TInput extends FieldValues, TContext, TOutput extends FieldValues> = Omit<
   UseFormProps<TInput, TContext, TOutput>,
@@ -38,4 +46,31 @@ export function useAppForm<
     },
     ...useFormResult,
   };
+}
+
+export function applyProblemDetailIssues<T extends FieldValues>(
+  error: Error,
+  form: { setError: UseFormSetError<T> },
+) {
+  if (!(error instanceof ApiError)) return;
+  const appliedFields = new Set<string>();
+
+  for (const issue of error.problem.issues ?? []) {
+    const path = issue.path.join(".");
+
+    if (!path) {
+      form.setError("root.server", {
+        type: "server",
+        message: issue.message,
+      });
+      continue;
+    }
+
+    if (appliedFields.has(path)) continue;
+    appliedFields.add(path);
+    form.setError(path as FieldPath<T>, {
+      type: "server",
+      message: issue.message,
+    });
+  }
 }
