@@ -7,3 +7,5 @@ export * from "./core.schema";
 export * from "./file-format.schema";
 export * from "./source.schema";
 export * from "./transaction.schema";
+
+export * from "./problem.types";

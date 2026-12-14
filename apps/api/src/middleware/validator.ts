@@ -17,7 +17,7 @@ export const appValidator = <T extends z.ZodType, Target extends keyof Validatio
         issues: result.error.issues.map(({ code, message, path }) => ({
           code,
           message,
-          path,
+          path: path.map((p) => (typeof p === "symbol" ? p.description : p)) as (string | number)[],
         })),
       }),
     );

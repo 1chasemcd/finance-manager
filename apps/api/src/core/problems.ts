@@ -1,20 +1,8 @@
+import type { ProblemDetails } from "@finapp/schema";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 type URN = `urn:${string}`;
 type URNCollection = Readonly<Record<string, URN | Readonly<Record<string, URN>>>>;
-
-interface IssueDetail {
-  code: string;
-  message: string;
-  path: (string | symbol | number)[];
-}
-
-export interface ProblemDetails {
-  type: URN;
-  title: string;
-  detail?: string;
-  issues?: IssueDetail[];
-}
 
 export const PT = {
   validation: "urn:err:validation",
@@ -39,10 +27,10 @@ export const PT = {
   fileformat: { duplicatename: "urn:err:fileformat:duplicate-name" },
 } satisfies URNCollection;
 
-export function problemResponse<const U extends ContentfulStatusCode>(
-  status: U,
-  details: ProblemDetails,
-) {
+export function problemResponse<
+  const T extends ProblemDetails,
+  const U extends ContentfulStatusCode,
+>(status: U, details: T) {
   return [
     details,
     status,

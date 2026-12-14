@@ -9,23 +9,17 @@ import {
   TextField,
   DialogActions,
   Button,
-  Snackbar,
-  Alert,
   Divider,
 } from "@mui/material";
 import { useState } from "react";
 import z from "zod";
 import { useAppForm } from "@/lib/appForm";
+import { toast } from "@/lib/toast";
 
 type InviteUserRequestData = z.infer<typeof inviteUserSchema>;
 
 export function useSendInviteDialog(): [() => void, React.JSX.Element] {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [snackbar, setSnackbar] = useState<{
-    open: boolean;
-    message: string;
-    severity: "success" | "error";
-  }>({ open: false, message: "", severity: "success" });
   const sendInvite = useSendInvite();
 
   const { register, handleSubmit, ...form } = useAppForm({
@@ -42,18 +36,14 @@ export function useSendInviteDialog(): [() => void, React.JSX.Element] {
     sendInvite.reset();
   };
 
-  const handleSnackbarClose = () => {
-    setSnackbar({ ...snackbar, open: false });
-  };
-
   const onSubmit = (data: InviteUserRequestData) => {
     sendInvite.mutate(data, {
       onSuccess: () => {
         handleDialogClose();
-        setSnackbar({ open: true, message: "Invitation sent", severity: "success" });
+        toast.success("Invitation sent");
       },
       onError: () => {
-        setSnackbar({ open: true, message: "The invitation could not be sent", severity: "error" });
+        toast.error("The invitation could not be sent");
       },
     });
   };
@@ -90,11 +80,6 @@ export function useSendInviteDialog(): [() => void, React.JSX.Element] {
           </Button>
         </DialogActions>
       </Dialog>
-      <Snackbar open={snackbar.open} onClose={handleSnackbarClose}>
-        <Alert onClose={handleSnackbarClose} severity={snackbar.severity} variant="filled">
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
     </>,
   ];
 }

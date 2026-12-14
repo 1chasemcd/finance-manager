@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ensureOk } from ".";
+import { api, handleResponse } from ".";
 import type z from "zod";
 import type { inviteUserSchema } from "@finapp/schema";
 
@@ -16,11 +16,7 @@ export const accountQueryKey = ["account"] as const;
 export function useAccountInfo() {
   return useQuery({
     queryKey: accountQueryKey,
-    queryFn: async () => {
-      const res = await api.account.$get();
-      ensureOk(res);
-      return await res.json();
-    },
+    queryFn: () => handleResponse(api.account.$get()),
   });
 }
 
@@ -32,10 +28,8 @@ function useInvalidateAccountInfo() {
 export function useSendInvite() {
   const invalidateAccountInfo = useInvalidateAccountInfo();
   return useMutation({
-    mutationFn: async (request: InviteUserRequestData) => {
-      const res = await api.account.invite.$post({ json: request });
-      ensureOk(res);
-    },
+    mutationFn: (request: InviteUserRequestData) =>
+      handleResponse(api.account.invite.$post({ json: request })),
     onSuccess: invalidateAccountInfo,
   });
 }
@@ -43,10 +37,8 @@ export function useSendInvite() {
 export function useAcceptInvite() {
   const invalidateAccountInfo = useInvalidateAccountInfo();
   return useMutation({
-    mutationFn: async (id: number) => {
-      const res = await api.account.invite[":id"].accept.$post({ param: { id: id.toString() } });
-      ensureOk(res);
-    },
+    mutationFn: (id: number) =>
+      handleResponse(api.account.invite[":id"].accept.$post({ param: { id: id.toString() } })),
     onSuccess: invalidateAccountInfo,
   });
 }
@@ -54,10 +46,8 @@ export function useAcceptInvite() {
 export function useDeclineInvite() {
   const invalidateAccountInfo = useInvalidateAccountInfo();
   return useMutation({
-    mutationFn: async (id: number) => {
-      const res = await api.account.invite[":id"].decline.$post({ param: { id: id.toString() } });
-      ensureOk(res);
-    },
+    mutationFn: (id: number) =>
+      handleResponse(api.account.invite[":id"].decline.$post({ param: { id: id.toString() } })),
     onSuccess: invalidateAccountInfo,
   });
 }

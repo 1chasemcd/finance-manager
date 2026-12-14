@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ensureOk } from ".";
+import { api, handleResponse } from ".";
 import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
 
 export const sourceQueryKey = ["source"] as const;
@@ -12,22 +12,14 @@ export type Source = Awaited<
 export function useQuerySources() {
   return useQuery({
     queryKey: sourceQueryKey,
-    queryFn: async () => {
-      const res = await api.source.$get();
-      ensureOk(res);
-      return await res.json();
-    },
+    queryFn: () => handleResponse(api.source.$get()),
   });
 }
 
 export function useCreateSource() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (json: CreateSourceRequest) => {
-      const res = await api.source.$post({ json });
-      ensureOk(res);
-      return res.json();
-    },
+    mutationFn: (json: CreateSourceRequest) => handleResponse<Source>(api.source.$post({ json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: sourceQueryKey });
       queryClient.setQueryData([...sourceQueryKey, data.id], { canDelete: true, ...data });
@@ -41,11 +33,8 @@ export function useCreateSource() {
 export function useUpdateSource() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, json }: { id: number; json: UpdateSourceRequest }) => {
-      const res = await api.source[":id"].$put({ param: { id: id.toString() }, json });
-      ensureOk(res);
-      return res.json();
-    },
+    mutationFn: ({ id, json }: { id: number; json: UpdateSourceRequest }) =>
+      handleResponse(api.source[":id"].$put({ param: { id: id.toString() }, json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: sourceQueryKey });
 
@@ -62,10 +51,8 @@ export function useUpdateSource() {
 export function useDeleteSource() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: number) => {
-      const res = await api.source[":id"].$delete({ param: { id: id.toString() } });
-      ensureOk(res);
-    },
+    mutationFn: (id: number) =>
+      handleResponse(api.source[":id"].$delete({ param: { id: id.toString() } })),
     onSuccess: async (_, id) => {
       await queryClient.cancelQueries({ queryKey: sourceQueryKey });
       queryClient.removeQueries({ queryKey: [...sourceQueryKey, id] });
