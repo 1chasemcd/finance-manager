@@ -8,23 +8,24 @@ type ContentfulSuccessStatusCode = 200 | 201 | 202 | 203 | 206 | 207 | 208 | 226
 type ContentlessSuccessStatusCode = 204 | 205;
 
 interface OkResponse<T> {
-  body: unknown;
   json(): Promise<T>;
   ok: true;
   status: ContentfulSuccessStatusCode;
 }
 
 interface NoContentResponse {
-  body: unknown;
   ok: true;
   status: ContentlessSuccessStatusCode;
 }
 
 interface ProblemResponse {
-  body: unknown;
   json(): Promise<ProblemDetails>;
   ok: false;
   status: number & Omit<number, ContentfulSuccessStatusCode | ContentlessSuccessStatusCode>;
+}
+
+function isNoContentResponse(response: { status: number }): response is NoContentResponse {
+  return response.status === 204 || response.status === 205;
 }
 
 export async function handleResponse(
@@ -41,6 +42,6 @@ export async function handleResponse<T>(
     const data = await response.json();
     throw new ApiError(response.status, data);
   }
-  if (!response.body) return;
-  return (response as OkResponse<T>).json();
+  if (isNoContentResponse(response)) return;
+  return response.json();
 }

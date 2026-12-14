@@ -42,9 +42,6 @@ export function useSendInviteDialog(): [() => void, React.JSX.Element] {
         handleDialogClose();
         toast.success("Invitation sent");
       },
-      onError: () => {
-        toast.error("The invitation could not be sent");
-      },
     });
   };
 

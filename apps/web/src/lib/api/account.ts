@@ -26,11 +26,9 @@ function useInvalidateAccountInfo() {
 }
 
 export function useSendInvite() {
-  const invalidateAccountInfo = useInvalidateAccountInfo();
   return useMutation({
     mutationFn: (request: InviteUserRequestData) =>
       handleResponse(api.account.invite.$post({ json: request })),
-    onSuccess: invalidateAccountInfo,
   });
 }
 

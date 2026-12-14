@@ -11,19 +11,23 @@ interface ToastMessage {
 
 export function ToastProvider() {
   const [current, setCurrent] = useState<ToastMessage | null>(null);
+  const [open, setOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    return toast.subscribe(setCurrent);
+    return toast.subscribe((m) => {
+      setCurrent(m);
+      setOpen(true);
+    });
   }, []);
 
   const handleClose = () => {
-    setCurrent(null);
+    setOpen(false);
   };
 
   return (
     <Snackbar
       key={current?.id}
-      open={!!current}
+      open={open}
       autoHideDuration={5000}
       onClose={handleClose}
       anchorOrigin={{
