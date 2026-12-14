@@ -32,7 +32,6 @@ export function useAcceptInviteDialog(
 
   const inviteId = invite?.inviteId;
   const pending = acceptInvite.isPending || declineInvite.isPending;
-  const failed = acceptInvite.isError || declineInvite.isError;
 
   const handleClose = () => {
     setOpen(false);
@@ -65,11 +64,6 @@ export function useAcceptInviteDialog(
           You will be removed from your current group when you join a new one. If you are the only
           member of your current group, it will be deleted.
         </Alert>
-        {failed && (
-          <Alert severity="error" sx={{ marginTop: 2 }}>
-            The invitation could not be processed. Please try again.
-          </Alert>
-        )}
       </DialogContent>
       <Divider />
       <DialogActions>

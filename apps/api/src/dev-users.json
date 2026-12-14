@@ -6,5 +6,21 @@
   "hannah": {
     "email": "hannah.test@example.com",
     "name": "Hannah McDonald"
+  },
+  "test": {
+    "email": "test@example.com",
+    "name": "Test User"
+  },
+  "test1": {
+    "email": "test1@example.com",
+    "name": "Test User"
+  },
+  "test2": {
+    "email": "test2@example.com",
+    "name": "Test User"
+  },
+  "test3": {
+    "email": "test3@example.com",
+    "name": "Test User"
   }
 }
