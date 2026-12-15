@@ -10,12 +10,14 @@ import { useAppForm } from "@/lib/appForm";
 import { updateSourceSchema } from "@finapp/schema";
 import { useWatch } from "react-hook-form";
 import { EditFormDialog } from "@/components/EditFormDialog/EditFormDialog";
+import AppAutocomplete from "@/components/AppAutocomplete";
+import { userAutocomplete } from "@/lib/autocompletePoviders";
 
 function SourceEdit({ controls }: { controls: EditFormDialogControls<Source> }) {
   const form = useAppForm({
     schema: updateSourceSchema,
   });
-  const { register, setValue, control } = form;
+  const { register, registerAutocomplete, setValue, control } = form;
   const isArchived = useWatch({
     control,
     name: "archived",
@@ -28,6 +30,7 @@ function SourceEdit({ controls }: { controls: EditFormDialogControls<Source> }) 
       useDeleteEntity={useDeleteSource}
     >
       <TextField {...register("name")} fullWidth disabled={isArchived} />
+      <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
       <Alert
         severity="info"
         action={

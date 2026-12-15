@@ -1,27 +1,70 @@
-import { useQueryUsers, type User } from "@/lib/api/user";
-import { Autocomplete } from "@mui/material";
+import { Autocomplete, TextField } from "@mui/material";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { useState } from "react";
+import {
+  Controller,
+  useWatch,
+  type Control,
+  type FieldPath,
+  type FieldValues,
+} from "react-hook-form";
 
-export default function AppAutocomplete() {
-  const { data } = useQueryUsers();
+interface Entity extends FieldValues {
+  id: number;
+}
 
-  <Autocomplete<User>
-    options={data ?? []}
-    value={data.find((x) => x.id === field.value) ?? null}
-    getOptionLabel={(x) => [x.firstName, x.lastName].join(" ").trimEnd()}
-    isOptionEqualToValue={(option, value) => option.id === value.id}
-    onChange={(_, selectedOption) => {
-      field.onChange(selectedOption?.id ?? null);
-    }}
-    onBlur={field.onBlur}
-    loading={itemsQuery.isLoading}
-    renderInput={(params) => (
-      <TextField
-        {...params}
-        inputRef={field.ref}
-        label="Item"
-        error={!!fieldState.error}
-        helperText={fieldState.error?.message}
-      />
-    )}
-  />;
+export interface AppAutocompleteProvider<T extends Entity> {
+  useQuery: (options: { enabled: boolean }) => UseQueryResult<T[]>;
+  display: (ent: T) => string;
+}
+
+interface AppAutocompleteProps<T extends Entity, TForm extends FieldValues> {
+  name: FieldPath<TForm>;
+  control: Control<TForm>;
+  label: string;
+  error?: boolean;
+  helperText?: string;
+  disabled?: boolean;
+  provider: AppAutocompleteProvider<T>;
+}
+
+export default function AppAutocomplete<T extends Entity, TForm extends FieldValues>({
+  name,
+  control,
+  disabled,
+  provider,
+  ...inputProps
+}: AppAutocompleteProps<T, TForm>) {
+  const [hasBeenFocused, setHasBeenFocused] = useState(false);
+  const value = useWatch({
+    control,
+    name,
+  });
+  const hasValue = !!value;
+  const { data, isLoading } = provider.useQuery({ enabled: hasBeenFocused || hasValue });
+
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field: { onChange, value, ref, onBlur } }) => (
+        <Autocomplete
+          onChange={(_, v) => {
+            onChange(v);
+          }}
+          value={value}
+          onBlur={onBlur}
+          onOpen={() => {
+            setHasBeenFocused(true);
+          }}
+          options={data ?? []}
+          getOptionLabel={(option) => provider.display(option)}
+          getOptionValue={(option) => option.id}
+          loading={isLoading}
+          disabled={(hasValue && isLoading) || disabled}
+          renderInput={(params) => <TextField inputRef={ref} {...params} {...inputProps} />}
+        />
+      )}
+    />
+  );
 }

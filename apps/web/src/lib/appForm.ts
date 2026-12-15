@@ -1,47 +1,94 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useForm,
+  type Control,
   type FieldPath,
   type FieldValues,
+  type RegisterOptions,
   type UseFormProps,
+  type UseFormRegisterReturn,
   type UseFormReturn,
   type UseFormSetError,
 } from "react-hook-form";
 import type z from "zod";
 import { ApiError } from "./api/error";
 
-type UseAppFormProps<TInput extends FieldValues, TContext, TOutput extends FieldValues> = Omit<
-  UseFormProps<TInput, TContext, TOutput>,
-  "resolver"
-> & {
-  schema: z.ZodType<TOutput, TInput>;
+interface UseAppFormProps<
+  TFieldValues extends FieldValues,
+  TContext,
+  TTransformedValues extends FieldValues,
+> extends Omit<UseFormProps<TFieldValues, TContext, TTransformedValues>, "resolver"> {
+  schema: z.ZodType<TTransformedValues, TFieldValues>;
+}
+
+interface AdditionalRegisterReturn {
+  error: boolean;
+  helperText: string;
+  label: string;
+}
+
+type NumberKeys<T> = {
+  [K in keyof T]: T[K] extends number | null | undefined ? K : never;
 };
 
-function camelCaseToWords(str: string): string {
-  return str
-    .replace(/([A-Z])/g, " $1")
-    .trim()
-    .replace(/^./, (char) => char.toUpperCase());
-}
-export function useAppForm<
-  TInput extends FieldValues,
+interface RegisterAutocompleteReturn<
+  TFieldValues extends FieldValues,
   TContext,
-  TOutput extends FieldValues = TInput,
+  TTransformedValues,
+  TFieldName extends FieldPath<NumberKeys<TFieldValues>>,
+> extends AdditionalRegisterReturn {
+  name: TFieldName;
+  control: Control<TFieldValues, TContext, TTransformedValues>;
+}
+
+interface UseAppFormReturn<
+  TFieldValues extends FieldValues,
+  TContext,
+  TTransformedValues extends FieldValues,
+> extends Omit<UseFormReturn<TFieldValues, TContext, TTransformedValues>, "register"> {
+  register: <TFieldName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>(
+    name: TFieldName,
+    options?: RegisterOptions<TFieldValues, TFieldName>,
+  ) => UseFormRegisterReturn<TFieldName> & AdditionalRegisterReturn;
+  registerAutocomplete: <TFieldName extends FieldPath<NumberKeys<TFieldValues>>>(
+    name: TFieldName,
+  ) => RegisterAutocompleteReturn<TFieldValues, TContext, TTransformedValues, TFieldName>;
+}
+
+export function useAppForm<
+  TFieldValues extends FieldValues,
+  TContext,
+  TTransformedValues extends FieldValues = TFieldValues,
 >({
   schema,
   ...props
-}: UseAppFormProps<TInput, TContext, TOutput>): UseFormReturn<TInput, TContext, TOutput> {
-  const { register, ...useFormResult } = useForm<TInput, TContext, TOutput>({
+}: UseAppFormProps<TFieldValues, TContext, TTransformedValues>): UseAppFormReturn<
+  TFieldValues,
+  TContext,
+  TTransformedValues
+> {
+  const { register, ...useFormResult } = useForm<TFieldValues, TContext, TTransformedValues>({
     resolver: zodResolver(schema),
     ...props,
   });
+  const buildAdditional = (name: string) => ({
+    error: !!useFormResult.formState.errors[name],
+    helperText: (useFormResult.formState.errors[name]?.message ?? " ") as string,
+    label: camelCaseToWords(name),
+  });
   return {
-    register: (name, ...params) => {
+    register: (name, options) => {
       return {
-        ...register(name, ...params),
-        error: !!useFormResult.formState.errors[name],
-        helperText: useFormResult.formState.errors[name]?.message ?? " ",
-        label: camelCaseToWords(name),
+        ...register(name, options),
+        ...buildAdditional(name),
+      };
+    },
+    registerAutocomplete: (name) => {
+      return {
+        name,
+        control: useFormResult.control,
+        ...buildAdditional(name),
+        label: camelCaseToWords(name).replace(/\sId$/, ""),
       };
     },
     ...useFormResult,
@@ -73,4 +120,11 @@ export function applyProblemDetailIssues<T extends FieldValues>(
       message: issue.message,
     });
   }
+}
+
+function camelCaseToWords(str: string): string {
+  return str
+    .replace(/([A-Z])/g, " $1")
+    .trim()
+    .replace(/^./, (char) => char.toUpperCase());
 }

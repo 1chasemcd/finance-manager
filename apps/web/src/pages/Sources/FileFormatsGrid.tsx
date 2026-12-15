@@ -1,4 +1,4 @@
-import { useQueryFileFormats, type FileFormat } from "@/lib/api/file-format";
+import { useQueryFileFormats, type FileFormat } from "@/lib/api/fileFormat";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import SourcesToolbar from "./SourcesToolbar";
 

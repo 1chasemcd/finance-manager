@@ -6,8 +6,9 @@ export const userQueryKey = ["user"] as const;
 
 export type User = InferResponseType<typeof api.user.$get>[number];
 
-export function useQueryUsers() {
+export function useQueryUsers({ enabled }: { enabled: boolean }) {
   return useQuery({
+    enabled,
     queryKey: userQueryKey,
     queryFn: () => handleResponse(api.user.$get()),
   });
