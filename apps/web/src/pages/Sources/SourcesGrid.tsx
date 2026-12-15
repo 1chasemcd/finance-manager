@@ -5,15 +5,15 @@ import { Alert, Box, Button, Chip, TextField } from "@mui/material";
 import {
   useEditFormDialogControls,
   type EditFormDialogControls,
-} from "@/components/EditFormDialog/useEditFormDialogControls";
+} from "@/components/AppFormDialog/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
-import { updateSourceSchema } from "@finapp/schema";
+import { updateSourceSchema, type UpdateSourceRequest } from "@finapp/schema";
 import { useWatch } from "react-hook-form";
-import { EditFormDialog } from "@/components/EditFormDialog/EditFormDialog";
+import { EditFormDialog } from "@/components/AppFormDialog/AppFormDialog";
 import AppAutocomplete from "@/components/AppAutocomplete";
 import { userAutocomplete } from "@/lib/autocompletePoviders";
 
-function SourceEdit({ controls }: { controls: EditFormDialogControls<Source> }) {
+function SourceEdit({ controls }: { controls: EditFormDialogControls<UpdateSourceRequest> }) {
   const form = useAppForm({
     schema: updateSourceSchema,
   });
@@ -73,13 +73,13 @@ const sourceColumns: GridColDef<Source>[] = [
 
 export default function SourcesGrid() {
   const { data, isPending } = useQuerySources();
-  const { startEdit, controls } = useEditFormDialogControls<Source>();
+  const { openEdit, controls } = useEditFormDialogControls<UpdateSourceRequest>();
 
   return (
     <>
       <DataGrid
         onRowDoubleClick={(e: GridRowParams<Source>) => {
-          startEdit(e.id as number, e.row);
+          openEdit(e.row);
         }}
         loading={isPending}
         rows={data ?? []}
