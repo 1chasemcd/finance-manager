@@ -1,0 +1,29 @@
+import { AppQuickFilter } from "@/components/AppQuickFilter";
+import { Add } from "@mui/icons-material";
+import { Box, Tooltip, Typography } from "@mui/material";
+import { Toolbar, ToolbarButton } from "@mui/x-data-grid";
+
+export default function SourcesToolbar({ title }: { title: string }) {
+  return (
+    <Toolbar
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "100%",
+      }}
+    >
+      <Typography variant="h6" sx={{ mx: 0.75 }}>
+        {title}
+      </Typography>
+      <Box sx={{ display: "flex", gap: 1 }}>
+        <Tooltip title="Add">
+          <ToolbarButton>
+            <Add fontSize="small" />
+          </ToolbarButton>
+        </Tooltip>
+        <AppQuickFilter />
+      </Box>
+    </Toolbar>
+  );
+}

@@ -10,16 +10,13 @@ import {
 import { ConfirmationButton } from "../ConfirmationButton";
 import type { EditFormDialogControls } from "./useEditFormDialogControls";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { useEffect } from "react";
-import PageSpinner from "../PageSpinner";
-import Remount from "../Remount";
 
 interface EditFormDialogProps<TInput extends FieldValues, TContext, TOutput extends FieldValues> {
   children: React.ReactNode;
-  controls: EditFormDialogControls;
+  controls: EditFormDialogControls<TInput>;
   form: UseFormReturn<TInput, TContext, TOutput>;
-  useQueryEntity: (id: number | null | undefined) => UseQueryResult<TInput>;
   useUpdateEntity?: () => UseMutationResult<
     unknown,
     Error,
@@ -37,37 +34,32 @@ export function EditFormDialog<
   TOutput extends FieldValues = TInput,
 >({
   children,
-  controls: { closeEdit, currentEditId },
+  controls: { closeEdit, currentEditId, currentFormValues, isOpen },
   form,
-  useQueryEntity,
   useUpdateEntity,
   useDeleteEntity,
 }: EditFormDialogProps<TInput, TContext, TOutput>) {
-  const { data, isSuccess, isFetching } = useQueryEntity(currentEditId);
   const updateEntity = useUpdateEntity?.();
   const deleteEntity = useDeleteEntity?.();
 
-  const open = currentEditId !== undefined;
   const { reset, handleSubmit } = form;
 
   useEffect(() => {
-    if (isSuccess) reset(data, { keepDefaultValues: true });
-    else if (open) reset();
-  }, [isSuccess, data, reset, open]);
+    reset(currentFormValues, { keepDefaultValues: true });
+  }, [currentFormValues, reset, isOpen]);
 
   const onSubmit = (json: TOutput) => {
-    if (!currentEditId || !updateEntity) return;
+    if (!updateEntity) return;
     updateEntity.mutate({ id: currentEditId, json }, { onSuccess: closeEdit });
   };
 
   const onDelete = () => {
-    if (!currentEditId || !deleteEntity) return;
+    if (!deleteEntity) return;
     deleteEntity.mutate(currentEditId, { onSuccess: closeEdit });
   };
 
   return (
-    <Dialog open={open} onClose={closeEdit} fullWidth maxWidth="sm">
-      <PageSpinner visible={open && isFetching} />
+    <Dialog open={isOpen} onClose={closeEdit} fullWidth maxWidth="sm">
       <DialogTitle>Edit</DialogTitle>
       <DialogContent>
         <Box
@@ -79,7 +71,7 @@ export function EditFormDialog<
           sx={{ mt: 1 }}
           noValidate
         >
-          <Remount watch={isFetching}>{children}</Remount>
+          {children}
         </Box>
       </DialogContent>
       <Divider />

@@ -1,4 +1,4 @@
-import { Box, Divider, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 import AppPaper from "./AppPaper";
 
@@ -11,12 +11,20 @@ interface PageSectionProps {
 export default function PageSection({ title, children, noMargin }: PageSectionProps) {
   return (
     <AppPaper>
-      <Box>
-        <Typography variant="h6" sx={{ px: 2, py: 1 }}>
+      <Box
+        sx={{
+          minHeight: 52,
+          display: "flex",
+          alignItems: "center",
+          p: 0.75,
+          borderBottom: 1,
+          borderColor: "divider",
+        }}
+      >
+        <Typography variant="h6" sx={{ mx: 0.75 }}>
           {title}
         </Typography>
       </Box>
-      <Divider />
       <Box sx={{ p: noMargin ? 0 : 2 }}>{children}</Box>
     </AppPaper>
   );

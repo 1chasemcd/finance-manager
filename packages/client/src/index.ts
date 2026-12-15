@@ -7,3 +7,5 @@ export function createApiClient(
 ) {
   return hc<AppType>(baseUrl, options);
 }
+
+export type { InferResponseType, InferRequestType } from "hono/client";

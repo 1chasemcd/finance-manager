@@ -1,13 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, handleResponse } from ".";
 import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
+import type { InferResponseType } from "@finapp/client";
 
 export const sourceQueryKey = ["source"] as const;
 
-type QuerySourcesResponse = Awaited<ReturnType<typeof api.source.$get>>;
-export type Source = Awaited<
-  ReturnType<Extract<QuerySourcesResponse, { status: 200 }>["json"]>
->[number];
+export type Source = InferResponseType<typeof api.source.$get>[number];
 
 export function useQuerySources() {
   return useQuery({
@@ -19,7 +17,7 @@ export function useQuerySources() {
 export function useCreateSource() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (json: CreateSourceRequest) => handleResponse<Source>(api.source.$post({ json })),
+    mutationFn: (json: CreateSourceRequest) => handleResponse(api.source.$post({ json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: sourceQueryKey });
       queryClient.setQueryData([...sourceQueryKey, data.id], { canDelete: true, ...data });

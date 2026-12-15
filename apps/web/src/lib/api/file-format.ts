@@ -1,0 +1,62 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, handleResponse } from ".";
+import type { WriteFileFormatRequest } from "@finapp/schema";
+import type { InferResponseType } from "@finapp/client";
+
+export const fileFormatQueryKey = ["fileFormat"] as const;
+
+export type FileFormat = InferResponseType<typeof api.fileformat.$get>[number];
+
+export function useQueryFileFormats() {
+  return useQuery({
+    queryKey: fileFormatQueryKey,
+    queryFn: () => handleResponse(api.fileformat.$get()),
+  });
+}
+
+export function useCreateFileFormat() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (json: WriteFileFormatRequest) => handleResponse(api.fileformat.$post({ json })),
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({ queryKey: fileFormatQueryKey });
+      queryClient.setQueryData([...fileFormatQueryKey, data.id], { canDelete: true, ...data });
+      queryClient.setQueryData(fileFormatQueryKey, (old: FileFormat[] | undefined) =>
+        old ? [...old, data] : old,
+      );
+    },
+  });
+}
+
+export function useUpdateFileFormat() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, json }: { id: number; json: WriteFileFormatRequest }) =>
+      handleResponse(api.fileformat[":id"].$put({ param: { id: id.toString() }, json })),
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({ queryKey: fileFormatQueryKey });
+
+      queryClient.setQueryData([...fileFormatQueryKey, data.id], (old: FileFormat | undefined) =>
+        old ? { ...old, ...data } : undefined,
+      );
+      queryClient.setQueryData(fileFormatQueryKey, (old: FileFormat[] | undefined) =>
+        old ? old.map((cat) => (cat.id === data.id ? data : cat)) : old,
+      );
+    },
+  });
+}
+
+export function useDeleteFileFormat() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      handleResponse(api.fileformat[":id"].$delete({ param: { id: id.toString() } })),
+    onSuccess: async (_, id) => {
+      await queryClient.cancelQueries({ queryKey: fileFormatQueryKey });
+      queryClient.removeQueries({ queryKey: [...fileFormatQueryKey, id] });
+      queryClient.setQueryData(fileFormatQueryKey, (old: FileFormat[] | undefined) =>
+        old ? old.filter((cat) => cat.id !== id) : old,
+      );
+    },
+  });
+}

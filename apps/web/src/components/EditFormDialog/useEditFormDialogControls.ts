@@ -1,23 +1,32 @@
 import { useState } from "react";
-export interface EditFormDialogControls {
+export interface EditFormDialogControls<T> {
   closeEdit: () => void;
-  currentEditId: number | undefined;
+  currentEditId: number;
+  currentFormValues: T;
+  isOpen: boolean;
 }
 
-export function useEditFormDialogControls(): {
-  startEdit: (id: number) => void;
-  controls: EditFormDialogControls;
+export function useEditFormDialogControls<T>(): {
+  startEdit: (id: number, startingValues: T) => void;
+  controls: EditFormDialogControls<T>;
 } {
-  const [currentEditId, setCurrentEditId] = useState<number | undefined>();
+  const [currentEditId, setCurrentEditId] = useState<number>();
+  const [currentFormValues, setCurrentFormValues] = useState<T>();
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+
   return {
-    startEdit: (id) => {
+    startEdit: (id, values) => {
       setCurrentEditId(id);
+      setCurrentFormValues(values);
+      setIsOpen(true);
     },
     controls: {
       closeEdit: () => {
-        setCurrentEditId(undefined);
+        setIsOpen(false);
       },
-      currentEditId,
+      currentEditId: currentEditId as unknown as number,
+      currentFormValues: currentFormValues as unknown as T,
+      isOpen,
     },
   };
 }

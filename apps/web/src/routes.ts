@@ -6,13 +6,11 @@ import {
   Category,
   CloudUpload,
   Dashboard as DashboardIcon,
-  Description,
   People,
   Payments,
   Rule,
 } from "@mui/icons-material";
 import type React from "react";
-import FileFormats from "@/pages/FileFormats";
 import Sources from "@/pages/Sources";
 import Dashboard from "@/pages/Dashboard";
 import Transactions from "@/pages/Transactions";
@@ -77,12 +75,6 @@ export const navEntries: RouteEntry[] = [
     label: "Sources",
     Icon: AccountBalance,
     Component: Sources,
-  }),
-  route({
-    path: paths.fileFormats,
-    label: "File Formats",
-    Icon: Description,
-    Component: FileFormats,
   }),
   route({
     path: paths.categoryPatterns,
