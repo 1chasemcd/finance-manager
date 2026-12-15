@@ -25,7 +25,7 @@ export default function FileFormatsGrid() {
         columnHeaderHeight={0}
         slots={{
           columnHeaders: () => <></>,
-          toolbar: () => <SourcesToolbar title="File Formats" />,
+          toolbar: () => <SourcesToolbar title="File Formats" onAdd={() => {}} />,
         }}
         sortModel={[{ field: "name", sort: "asc" }]}
       />

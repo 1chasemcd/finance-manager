@@ -3,7 +3,7 @@ import { Add } from "@mui/icons-material";
 import { Box, Tooltip, Typography } from "@mui/material";
 import { Toolbar, ToolbarButton } from "@mui/x-data-grid";
 
-export default function SourcesToolbar({ title }: { title: string }) {
+export default function SourcesToolbar({ title, onAdd }: { title: string; onAdd: () => void }) {
   return (
     <Toolbar
       style={{
@@ -18,7 +18,7 @@ export default function SourcesToolbar({ title }: { title: string }) {
       </Typography>
       <Box sx={{ display: "flex", gap: 1 }}>
         <Tooltip title="Add">
-          <ToolbarButton>
+          <ToolbarButton onClick={onAdd}>
             <Add fontSize="small" />
           </ToolbarButton>
         </Tooltip>

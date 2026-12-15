@@ -1,19 +1,30 @@
-import { useDeleteSource, useQuerySources, useUpdateSource, type Source } from "@/lib/api/source";
+import {
+  useCreateSource,
+  useDeleteSource,
+  useQuerySources,
+  useUpdateSource,
+  type Source,
+} from "@/lib/api/source";
 import { DataGrid, type GridColDef, type GridRowParams } from "@mui/x-data-grid";
 import SourcesToolbar from "./SourcesToolbar";
 import { Alert, Box, Button, Chip, TextField } from "@mui/material";
-import {
-  useEditFormDialogControls,
-  type EditFormDialogControls,
-} from "@/components/AppFormDialog/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
-import { updateSourceSchema, type UpdateSourceRequest } from "@finapp/schema";
+import {
+  createSourceSchema,
+  updateSourceSchema,
+  type CreateSourceRequest,
+  type UpdateSourceRequest,
+} from "@finapp/schema";
 import { useWatch } from "react-hook-form";
 import { EditFormDialog } from "@/components/AppFormDialog/AppFormDialog";
 import AppAutocomplete from "@/components/AppAutocomplete";
 import { userAutocomplete } from "@/lib/autocompletePoviders";
+import {
+  useAppFormDialogControls,
+  type AppFormDialogControls,
+} from "@/components/AppFormDialog/useAppFormDialogControls";
 
-function SourceEdit({ controls }: { controls: EditFormDialogControls<UpdateSourceRequest> }) {
+function SourceEdit({ controls }: { controls: AppFormDialogControls<UpdateSourceRequest> }) {
   const form = useAppForm({
     schema: updateSourceSchema,
   });
@@ -23,12 +34,7 @@ function SourceEdit({ controls }: { controls: EditFormDialogControls<UpdateSourc
     name: "archived",
   });
   return (
-    <EditFormDialog
-      form={form}
-      controls={controls}
-      useUpdateEntity={useUpdateSource}
-      useDeleteEntity={useDeleteSource}
-    >
+    <EditFormDialog form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
       <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
       <Alert
@@ -47,6 +53,19 @@ function SourceEdit({ controls }: { controls: EditFormDialogControls<UpdateSourc
       >
         Source is {isArchived ? "archived" : "active"}.
       </Alert>
+    </EditFormDialog>
+  );
+}
+
+function SourceAdd({ controls }: { controls: AppFormDialogControls<CreateSourceRequest> }) {
+  const form = useAppForm({
+    schema: createSourceSchema,
+  });
+  const { register, registerAutocomplete } = form;
+  return (
+    <EditFormDialog form={form} controls={controls}>
+      <TextField {...register("name")} fullWidth />
+      <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
     </EditFormDialog>
   );
 }
@@ -73,7 +92,14 @@ const sourceColumns: GridColDef<Source>[] = [
 
 export default function SourcesGrid() {
   const { data, isPending } = useQuerySources();
-  const { openEdit, controls } = useEditFormDialogControls<UpdateSourceRequest>();
+  const { openEdit, controls: editControls } = useAppFormDialogControls<UpdateSourceRequest>({
+    updateMutation: useUpdateSource,
+    deleteMutation: useDeleteSource,
+  });
+
+  const { openAdd, controls: addControls } = useAppFormDialogControls<CreateSourceRequest>({
+    createMutation: useCreateSource,
+  });
 
   return (
     <>
@@ -90,11 +116,12 @@ export default function SourcesGrid() {
         columnHeaderHeight={0}
         slots={{
           columnHeaders: () => <></>,
-          toolbar: () => <SourcesToolbar title="Sources" />,
+          toolbar: () => <SourcesToolbar title="Sources" onAdd={openAdd} />,
         }}
         sortModel={[{ field: "name", sort: "asc" }]}
       />
-      <SourceEdit controls={controls} />
+      <SourceEdit controls={editControls} />
+      <SourceAdd controls={addControls} />
     </>
   );
 }

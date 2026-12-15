@@ -15,9 +15,8 @@ import { ApiError } from "./api/error";
 
 interface UseAppFormProps<
   TFieldValues extends FieldValues,
-  TContext,
   TTransformedValues extends FieldValues,
-> extends Omit<UseFormProps<TFieldValues, TContext, TTransformedValues>, "resolver"> {
+> extends Omit<UseFormProps<TFieldValues, unknown, TTransformedValues>, "resolver"> {
   schema: z.ZodType<TTransformedValues, TFieldValues>;
 }
 
@@ -33,41 +32,37 @@ type NumberKeys<T> = {
 
 interface RegisterAutocompleteReturn<
   TFieldValues extends FieldValues,
-  TContext,
   TTransformedValues,
   TFieldName extends FieldPath<NumberKeys<TFieldValues>>,
 > extends AdditionalRegisterReturn {
   name: TFieldName;
-  control: Control<TFieldValues, TContext, TTransformedValues>;
+  control: Control<TFieldValues, unknown, TTransformedValues>;
 }
 
 interface UseAppFormReturn<
   TFieldValues extends FieldValues,
-  TContext,
   TTransformedValues extends FieldValues,
-> extends Omit<UseFormReturn<TFieldValues, TContext, TTransformedValues>, "register"> {
+> extends Omit<UseFormReturn<TFieldValues, unknown, TTransformedValues>, "register"> {
   register: <TFieldName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>(
     name: TFieldName,
     options?: RegisterOptions<TFieldValues, TFieldName>,
   ) => UseFormRegisterReturn<TFieldName> & AdditionalRegisterReturn;
   registerAutocomplete: <TFieldName extends FieldPath<NumberKeys<TFieldValues>>>(
     name: TFieldName,
-  ) => RegisterAutocompleteReturn<TFieldValues, TContext, TTransformedValues, TFieldName>;
+  ) => RegisterAutocompleteReturn<TFieldValues, TTransformedValues, TFieldName>;
 }
 
 export function useAppForm<
   TFieldValues extends FieldValues,
-  TContext,
   TTransformedValues extends FieldValues = TFieldValues,
 >({
   schema,
   ...props
-}: UseAppFormProps<TFieldValues, TContext, TTransformedValues>): UseAppFormReturn<
+}: UseAppFormProps<TFieldValues, TTransformedValues>): UseAppFormReturn<
   TFieldValues,
-  TContext,
   TTransformedValues
 > {
-  const { register, ...useFormResult } = useForm<TFieldValues, TContext, TTransformedValues>({
+  const { register, ...useFormResult } = useForm<TFieldValues, unknown, TTransformedValues>({
     resolver: zodResolver(schema),
     ...props,
   });

@@ -1,81 +1,46 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
-import type { FieldValues } from "react-hook-form";
 
-interface UseAppFormDialogProps<TInput extends FieldValues, TOutput extends FieldValues = TInput> {
-  createMutation?: () => UseMutationResult<
-    unknown,
-    Error,
-    {
-      json: TOutput;
-    }
-  >;
-  updateMutation?: () => UseMutationResult<
-    unknown,
-    Error,
-    {
-      id: number;
-      json: TOutput;
-    }
-  >;
-  deleteMutation?: () => UseMutationResult<void, Error, number>;
-}
+type CreateMutation<T> = () => UseMutationResult<unknown, Error, T>;
+type UpdateMutation<T> = () => UseMutationResult<unknown, Error, { id: number; json: T }>;
+type DeleteMutation = () => UseMutationResult<void, Error, number>;
 
 type AppDialogFormStatus = "closed" | "editing" | "adding";
 
-export interface AppFormDialogControls<
-  TInput extends FieldValues,
-  TOutput extends FieldValues = TInput,
-> {
+export interface AppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues> {
   close: () => void;
-  currentId: number | undefined;
-  currentFormValues: T | undefined;
   status: AppDialogFormStatus;
-  createMutation:
-    | (() => UseMutationResult<
-        unknown,
-        Error,
-        {
-          json: T;
-        }
-      >)
-    | undefined;
-  updateMutation:
-    | (() => UseMutationResult<
-        unknown,
-        Error,
-        {
-          id: number;
-          json: T;
-        }
-      >)
-    | undefined;
-  deleteMutation: (() => UseMutationResult<void, Error, number>) | undefined;
+  currentId: number | undefined;
+  currentFormValues: TFieldValues | undefined;
+  createMutation?: CreateMutation<TTransformedValues> | undefined;
+  updateMutation?: UpdateMutation<TTransformedValues> | undefined;
+  deleteMutation?: DeleteMutation | undefined;
 }
 
-export function useAppFormDialogControls<T>(
-  props: Omit<UseAppFormDialogProps<T>, "updateMutation" | "deleteMutation">,
-): {
-  openAdd: (values?: T) => void;
-  controls: AppFormDialogControls<T>;
+export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
+  createMutation: CreateMutation<TTransformedValues>;
+}): {
+  openAdd: (values?: TFieldValues) => void;
+  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
 };
-export function useAppFormDialogControls<T>(
-  props: Omit<UseAppFormDialogProps<T>, "createMutation">,
-): {
-  openEdit: (values: T & { id: number }) => void;
-  controls: AppFormDialogControls<T>;
+export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
+  updateMutation: UpdateMutation<TTransformedValues>;
+  deleteMutation?: DeleteMutation;
+}): {
+  openEdit: (values: TFieldValues & { id: number }) => void;
+  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
 };
-export function useAppFormDialogControls<T>({
-  createMutation,
-  updateMutation,
-  deleteMutation,
-}: UseAppFormDialogProps<T>): {
-  openAdd?: (values?: T) => void;
-  openEdit?: (values: T & { id: number }) => void;
-  controls: AppFormDialogControls<T>;
+export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
+  createMutation?: CreateMutation<TTransformedValues>;
+  updateMutation?: UpdateMutation<TTransformedValues>;
+  deleteMutation?: DeleteMutation;
+}): {
+  openAdd?: (values?: TFieldValues) => void;
+  openEdit?: (values: TFieldValues & { id: number }) => void;
+  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
 } {
   const [currentId, setCurrentId] = useState<number>();
-  const [currentFormValues, setCurrentFormValues] = useState<T>();
+  const [currentFormValues, setCurrentFormValues] = useState<TFieldValues>();
   const [status, setStatus] = useState<AppDialogFormStatus>("closed");
 
   return {
@@ -85,7 +50,7 @@ export function useAppFormDialogControls<T>({
     },
     openEdit: ({ id, ...values }) => {
       setCurrentId(id);
-      setCurrentFormValues(values as T);
+      setCurrentFormValues(values as TFieldValues);
       setStatus("editing");
     },
     controls: {
@@ -95,9 +60,7 @@ export function useAppFormDialogControls<T>({
       currentId,
       currentFormValues,
       status,
-      createMutation,
-      updateMutation,
-      deleteMutation,
+      ...options,
     },
   };
 }

@@ -12,16 +12,18 @@ import type { AppFormDialogControls } from "./useAppFormDialogControls";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
 import { useEffect } from "react";
 
-interface EditFormDialogProps<TInput extends FieldValues, TContext, TOutput extends FieldValues> {
+interface EditFormDialogProps<
+  TFieldValues extends FieldValues,
+  TTransformedValues extends FieldValues,
+> {
   children: React.ReactNode;
-  controls: AppFormDialogControls<TOutput>;
-  form: UseFormReturn<TInput, TContext, TOutput>;
+  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
+  form: UseFormReturn<TFieldValues, unknown, TTransformedValues>;
 }
 
 export function EditFormDialog<
-  TInput extends FieldValues,
-  TContext,
-  TOutput extends FieldValues = TInput,
+  TFieldValues extends FieldValues,
+  TTransformedValues extends FieldValues = TFieldValues,
 >({
   children,
   controls: {
@@ -34,7 +36,7 @@ export function EditFormDialog<
     deleteMutation,
   },
   form,
-}: EditFormDialogProps<TInput, TContext, TOutput>) {
+}: EditFormDialogProps<TFieldValues, TTransformedValues>) {
   const createEntity = createMutation?.();
   const updateEntity = updateMutation?.();
   const deleteEntity = deleteMutation?.();
@@ -46,8 +48,8 @@ export function EditFormDialog<
       reset(currentFormValues, { keepDefaultValues: true });
   }, [currentFormValues, reset, status]);
 
-  const onSubmit = (json: TOutput) => {
-    if (status === "adding") createEntity?.mutate({ json }, { onSuccess: close });
+  const onSubmit = (json: TTransformedValues) => {
+    if (status === "adding") createEntity?.mutate(json, { onSuccess: close });
     else if (status === "editing" && currentId)
       updateEntity?.mutate({ id: currentId, json }, { onSuccess: close });
   };
@@ -59,7 +61,7 @@ export function EditFormDialog<
 
   return (
     <Dialog open={status !== "closed"} onClose={close} fullWidth maxWidth="sm">
-      <DialogTitle>Edit</DialogTitle>
+      <DialogTitle>{status === "adding" ? "Add" : "Edit"}</DialogTitle>
       <DialogContent>
         <Box
           component="form"
@@ -77,12 +79,10 @@ export function EditFormDialog<
       <DialogActions>
         {deleteEntity && <ConfirmationButton onClick={onDelete}>Delete</ConfirmationButton>}
         <Box sx={{ flexGrow: 1 }} />
-        <Button onClick={close}>{updateEntity ? "Cancel" : "Close"}</Button>
-        {updateEntity && (
-          <Button variant="contained" type="submit" form="app-form">
-            Save
-          </Button>
-        )}
+        <Button onClick={close}>Cancel</Button>
+        <Button variant="contained" type="submit" form="app-form">
+          Save
+        </Button>
       </DialogActions>
     </Dialog>
   );
