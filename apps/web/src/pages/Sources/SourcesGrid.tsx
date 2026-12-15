@@ -29,7 +29,7 @@ function SourceEdit({ controls }: { controls: EditFormDialogControls<Source> }) 
       useUpdateEntity={useUpdateSource}
       useDeleteEntity={useDeleteSource}
     >
-      <TextField {...register("name")} fullWidth disabled={isArchived} />
+      <TextField {...register("name")} fullWidth />
       <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
       <Alert
         severity="info"

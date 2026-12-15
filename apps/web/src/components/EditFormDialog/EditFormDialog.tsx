@@ -45,7 +45,7 @@ export function EditFormDialog<
   const { reset, handleSubmit } = form;
 
   useEffect(() => {
-    reset(currentFormValues, { keepDefaultValues: true });
+    if (isOpen) reset(currentFormValues, { keepDefaultValues: true });
   }, [currentFormValues, reset, isOpen]);
 
   const onSubmit = (json: TOutput) => {
