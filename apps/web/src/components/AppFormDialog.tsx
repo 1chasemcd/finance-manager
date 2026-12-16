@@ -38,13 +38,20 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
   const updateEntity = updateMutation?.();
   const deleteEntity = deleteMutation?.();
 
-  const { reset, handleSubmit } = form;
+  const {
+    reset,
+    handleSubmit,
+    formState: { defaultValues },
+  } = form;
   const [scrolled, setScrolled] = useState(false);
   const id = useId();
 
   useEffect(() => {
-    if (open) reset(currentFormValues as DefaultValues<TInput>, { keepDefaultValues: true });
-  }, [currentFormValues, reset, open]);
+    if (open)
+      reset({ ...defaultValues, ...currentFormValues } as DefaultValues<TInput>, {
+        keepDefaultValues: true,
+      });
+  }, [currentFormValues, defaultValues, reset, open]);
 
   const handleClose = () => {
     setScrolled(false);

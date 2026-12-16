@@ -16,7 +16,7 @@ import {
   TextField,
 } from "@mui/material";
 import { Controller, useWatch, type Control } from "react-hook-form";
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import z from "zod";
 
 const writeSourceFormSchema = writeSourceSchema
@@ -53,8 +53,10 @@ function ArchivedAlert({
 
 function SourceTypeSelect({
   control,
+  disabled,
 }: {
   control: Control<WriteSourceFormData, unknown, WriteSourceRequest>;
+  disabled?: boolean | undefined;
 }) {
   const labelId = useId();
   const selectId = useId();
@@ -64,7 +66,7 @@ function SourceTypeSelect({
       name="sourceType"
       control={control}
       render={({ field: { onChange, value, ref, onBlur } }) => (
-        <FormControl sx={{ flexGrow: 1 }}>
+        <FormControl sx={{ flexGrow: 1 }} disabled={disabled}>
           <InputLabel id={labelId}>Type</InputLabel>
           <Select
             labelId={labelId}
@@ -119,11 +121,17 @@ export default function SourceForm({
     name: "sourceType",
   });
 
+  useEffect(() => {
+    if (sourceType === "manual") {
+      setValue("fileFormatId", null);
+    }
+  }, [sourceType, setValue]);
+
   return (
     <AppFormDialog title="Source" form={form} controls={controls}>
       <HorizontalFieldBox>
         <TextField {...register("name")} disabled={isArchived} />
-        <SourceTypeSelect control={control} />
+        <SourceTypeSelect control={control} disabled={isArchived} />
       </HorizontalFieldBox>
 
       <AppAutocomplete

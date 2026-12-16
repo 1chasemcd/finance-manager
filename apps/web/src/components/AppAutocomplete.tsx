@@ -61,7 +61,7 @@ export default function AppAutocomplete<
           onChange={(_, v) => {
             onChange(v);
           }}
-          value={value}
+          value={value ?? null}
           onBlur={onBlur}
           onOpen={() => {
             setHasBeenFocused(true);
