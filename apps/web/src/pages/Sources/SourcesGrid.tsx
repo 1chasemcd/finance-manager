@@ -5,12 +5,13 @@ import {
   useUpdateSource,
   type Source,
 } from "@/lib/api/source";
-import { DataGrid, type GridColDef, type GridRowParams } from "@mui/x-data-grid";
+import { type GridColDef, type GridRowParams, type GridRowSelectionModel } from "@mui/x-data-grid";
 import SourcesToolbar from "./SourcesToolbar";
 import { Box, Chip } from "@mui/material";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import SourceForm, { type WriteSourceFormData } from "./SourceForm";
 import type { WriteSourceRequest } from "@finapp/schema";
+import { HighlightableDataGrid, highlightClass } from "./HighlightableDataGrid";
 
 const sourceColumns: GridColDef<Source>[] = [
   {
@@ -32,7 +33,17 @@ const sourceColumns: GridColDef<Source>[] = [
   },
 ];
 
-export default function SourcesGrid() {
+interface SourcesGridProps {
+  rowSelectionModel: GridRowSelectionModel;
+  handleRowSelectionChange: (rowSelectionModel: GridRowSelectionModel) => void;
+  selectedFileFormatId: number | undefined;
+}
+
+export default function SourcesGrid({
+  rowSelectionModel,
+  handleRowSelectionChange,
+  selectedFileFormatId,
+}: SourcesGridProps) {
   const { data, isPending } = useQuerySources();
   const { openAdd, openEdit, controls } = useAppFormDialogControls<
     WriteSourceRequest,
@@ -42,10 +53,12 @@ export default function SourcesGrid() {
     updateMutation: useUpdateSource,
     deleteMutation: useDeleteSource,
   });
-
   return (
     <>
-      <DataGrid
+      <HighlightableDataGrid
+        getRowClassName={(params) =>
+          params.row.fileFormatId === selectedFileFormatId ? highlightClass : ""
+        }
         onRowDoubleClick={({ row }: GridRowParams<Source>) => {
           openEdit({ sourceType: row.fileFormatId ? "import" : "manual", ...row });
         }}
@@ -61,6 +74,8 @@ export default function SourcesGrid() {
           toolbar: () => <SourcesToolbar title="Sources" onAdd={openAdd} />,
         }}
         sortModel={[{ field: "name", sort: "asc" }]}
+        rowSelectionModel={rowSelectionModel}
+        onRowSelectionModelChange={handleRowSelectionChange}
       />
       <SourceForm controls={controls} />
     </>
