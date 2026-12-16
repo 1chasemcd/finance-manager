@@ -53,24 +53,6 @@ describe("FileFormatService.create", () => {
     const [created] = await sut.all();
     expect(created).toEqual(returned);
   });
-
-  it("defaults rowPattern and dateFormat to null when omitted", async () => {
-    const { sut } = setup();
-
-    const returned = await unwrap(
-      sut.create({
-        name: "Test File Format",
-        positiveIsSpending: true,
-        skipRows: 0,
-        summaryIndex: 0,
-        dateIndex: 0,
-        amountIndex: 0,
-      }),
-    );
-
-    expect(returned.rowPattern).toBeNull();
-    expect(returned.dateFormat).toBeNull();
-  });
 });
 
 describe("FileFormatService.update", () => {

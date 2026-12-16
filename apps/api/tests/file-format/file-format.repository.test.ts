@@ -21,11 +21,10 @@ describe("FileFormatDrizzleRepository.byId", () => {
       id: fileFormat.id,
       name: fileFormat.name,
       skipRows: 0,
-      rowPattern: null,
       dateIndex: 0,
       summaryIndex: 0,
       amountIndex: 0,
-      dateFormat: null,
+      dateFormat: fileFormat.dateFormat,
       positiveIsSpending: false,
     });
   });
@@ -46,11 +45,10 @@ describe("FileFormatDrizzleRepository.all", () => {
         id: fileFormat.id,
         name: fileFormat.name,
         skipRows: 0,
-        rowPattern: null,
         dateIndex: 0,
         summaryIndex: 0,
         amountIndex: 0,
-        dateFormat: null,
+        dateFormat: fileFormat.dateFormat,
         positiveIsSpending: false,
       },
     ]);
@@ -68,7 +66,6 @@ describe("FileFormatDrizzleRepository.create", () => {
     const fileFormatData = {
       name: "Test",
       skipRows: 1,
-      rowPattern: "xxx",
       dateIndex: 1,
       summaryIndex: 2,
       amountIndex: 3,
@@ -108,7 +105,6 @@ describe("FileFormatDrizzleRepository.update", () => {
     const fileFormatData = {
       name: "Test",
       skipRows: 1,
-      rowPattern: "xxx",
       dateIndex: 1,
       summaryIndex: 2,
       amountIndex: 3,

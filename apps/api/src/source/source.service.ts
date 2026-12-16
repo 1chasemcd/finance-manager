@@ -1,6 +1,6 @@
 import { ok } from "@finapp/result";
 import type { SourceRepository } from "./source.repository";
-import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
+import type { WriteSourceRequest } from "@finapp/schema";
 import { normalizeProp } from "@/core/helpers";
 
 export class SourceService {
@@ -14,12 +14,12 @@ export class SourceService {
     return this.sources.byId(id);
   }
 
-  create(request: CreateSourceRequest) {
+  create(request: WriteSourceRequest) {
     normalizeProp(request, "fileFormatId");
     return this.sources.create(request);
   }
 
-  async update(id: number, request: UpdateSourceRequest) {
+  async update(id: number, request: WriteSourceRequest) {
     normalizeProp(request, "fileFormatId");
     const result = await this.sources.update(id, request);
     if (result.isErr) return result;

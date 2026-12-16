@@ -1,4 +1,4 @@
-import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
+import type { WriteSourceRequest } from "@finapp/schema";
 import { type DuplicateNameErr, type InUseErr, type Source } from "./source.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import type { Db } from "@/db/client";
@@ -16,11 +16,11 @@ export interface SourceRepository {
   byId(id: number): Promise<Source | undefined>;
   all(): Promise<Source[]>;
   create(
-    input: CreateSourceRequest,
+    input: WriteSourceRequest,
   ): Promise<Result<Source, DuplicateNameErr | InvalidOperationErr>>;
   update(
     id: number,
-    input: UpdateSourceRequest,
+    input: WriteSourceRequest,
   ): Promise<Result<void, DuplicateNameErr | InvalidOperationErr>>;
   delete(id: number): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
@@ -45,7 +45,7 @@ export class SourceDrizzleRepository implements SourceRepository {
     });
   }
 
-  async create(input: CreateSourceRequest) {
+  async create(input: WriteSourceRequest) {
     const { groupId: _, ...returningColumns } = getColumns(sources);
 
     const result = await handleSqliteConstraintError(() =>
@@ -63,7 +63,7 @@ export class SourceDrizzleRepository implements SourceRepository {
     });
   }
 
-  async update(id: number, input: UpdateSourceRequest) {
+  async update(id: number, input: WriteSourceRequest) {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .update(sources)

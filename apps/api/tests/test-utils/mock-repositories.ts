@@ -19,8 +19,7 @@ import type {
 } from "@/transaction/transaction.types";
 import type {
   WriteCategoryRequest,
-  CreateSourceRequest,
-  UpdateSourceRequest,
+  WriteSourceRequest,
   WriteCategoryPatternRequest,
   WriteFileFormatRequest,
 } from "@finapp/schema";
@@ -211,11 +210,7 @@ type MockFileFormatRepository = FileFormatRepository & MockRepository<FileFormat
 export function createMockFileFormatRepository(): MockFileFormatRepository {
   const records: FileFormat[] = [];
 
-  const mapper = (input: WriteFileFormatRequest) => ({
-    ...input,
-    rowPattern: input.rowPattern ?? null,
-    dateFormat: input.dateFormat ?? null,
-  });
+  const mapper = (input: WriteFileFormatRequest) => input;
 
   return {
     records,
@@ -314,10 +309,9 @@ type MockSourceRepository = SourceRepository & MockRepository<Source>;
 export function createMockSourceRepository(): MockSourceRepository {
   const records: Source[] = [];
 
-  const mapper = (input: CreateSourceRequest | UpdateSourceRequest) => ({
+  const mapper = (input: WriteSourceRequest) => ({
     ...input,
     fileFormatId: input.fileFormatId ?? null,
-    archived: "archived" in input ? input.archived : false,
   });
 
   return {

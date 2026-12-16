@@ -2,7 +2,7 @@ import { beforeEach } from "vitest";
 import type { CreateUserInput, User } from "@/user/user.types";
 import { unwrap } from "./unwrap";
 import type {
-  CreateSourceRequest,
+  WriteSourceRequest,
   WriteCategoryPatternRequest,
   WriteCategoryRequest,
   WriteFileFormatRequest,
@@ -68,17 +68,14 @@ export function createDataSeeds(deps: DataSeedDeps) {
           summaryIndex: data.summaryIndex ?? 0,
           amountIndex: data.amountIndex ?? 0,
           positiveIsSpending: data.positiveIsSpending ?? false,
-          dateFormat: data.dateFormat,
-          rowPattern: data.rowPattern,
+          dateFormat: data.dateFormat ?? "mm/dd/yyyy",
         }),
       );
     },
     seedSource: async (
       data: { user?: User; fileFormat?: FileFormat } & Partial<
-        Omit<CreateSourceRequest, "ownerId" | "fileFormatId">
-      > & {
-          archived?: boolean;
-        } = {},
+        Omit<WriteSourceRequest, "ownerId" | "fileFormatId">
+      > = {},
     ) => {
       const user = data.user ?? (await seeds.seedUser());
 
@@ -87,6 +84,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
           name: data.name ?? `source-${(counter++).toString()}`,
           ownerId: user.id,
           fileFormatId: data.fileFormat?.id,
+          archived: data.archived ?? false,
         }),
       );
 

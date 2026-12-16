@@ -103,6 +103,7 @@ async function main() {
       const created = await unwrap(
         sourceRepository.create({
           ownerId: requireMappedId("users", ownerId),
+          archived: false,
           ...seed,
         }),
       );

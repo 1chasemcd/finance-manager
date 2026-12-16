@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, handleResponse } from ".";
-import type { CreateSourceRequest, UpdateSourceRequest } from "@finapp/schema";
+import type { WriteSourceRequest } from "@finapp/schema";
 import type { InferResponseType } from "@finapp/client";
 
 export const sourceQueryKey = ["source"] as const;
@@ -17,7 +17,7 @@ export function useQuerySources() {
 export function useCreateSource() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (json: CreateSourceRequest) => handleResponse(api.source.$post({ json })),
+    mutationFn: (json: WriteSourceRequest) => handleResponse(api.source.$post({ json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: sourceQueryKey });
       queryClient.setQueryData([...sourceQueryKey, data.id], { canDelete: true, ...data });
@@ -31,7 +31,7 @@ export function useCreateSource() {
 export function useUpdateSource() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, json }: { id: number; json: UpdateSourceRequest }) =>
+    mutationFn: ({ id, json }: { id: number; json: WriteSourceRequest }) =>
       handleResponse(api.source[":id"].$put({ param: { id: id.toString() }, json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: sourceQueryKey });

@@ -7,7 +7,6 @@ import {
 } from "@/lib/api/fileFormat";
 import { DataGrid, type GridColDef, type GridRowParams } from "@mui/x-data-grid";
 import SourcesToolbar from "./SourcesToolbar";
-import { type WriteFileFormatRequest } from "@finapp/schema";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import FileFormatForm from "./FileFormatForm";
 
@@ -18,11 +17,6 @@ const fileFormatColumns: GridColDef<FileFormat>[] = [
     flex: 1,
   },
 ];
-
-const defaultValues: Partial<WriteFileFormatRequest> = {
-  positiveIsSpending: true,
-  skipRows: 0,
-};
 
 export default function FileFormatsGrid() {
   const { data, isPending } = useQueryFileFormats();
@@ -51,7 +45,7 @@ export default function FileFormatsGrid() {
             <SourcesToolbar
               title="File Formats"
               onAdd={() => {
-                openAdd(defaultValues);
+                openAdd();
               }}
             />
           ),

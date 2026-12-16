@@ -9,8 +9,8 @@ import { DataGrid, type GridColDef, type GridRowParams } from "@mui/x-data-grid"
 import SourcesToolbar from "./SourcesToolbar";
 import { Box, Chip } from "@mui/material";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
-import SourceEditForm from "./SourceEditForm";
-import SourceAddForm from "./SourceAddForm";
+import SourceForm, { type WriteSourceFormData } from "./SourceForm";
+import type { WriteSourceRequest } from "@finapp/schema";
 
 const sourceColumns: GridColDef<Source>[] = [
   {
@@ -34,20 +34,20 @@ const sourceColumns: GridColDef<Source>[] = [
 
 export default function SourcesGrid() {
   const { data, isPending } = useQuerySources();
-  const { openEdit, controls: editControls } = useAppFormDialogControls({
+  const { openAdd, openEdit, controls } = useAppFormDialogControls<
+    WriteSourceRequest,
+    WriteSourceFormData
+  >({
+    createMutation: useCreateSource,
     updateMutation: useUpdateSource,
     deleteMutation: useDeleteSource,
-  });
-
-  const { openAdd, controls: addControls } = useAppFormDialogControls({
-    createMutation: useCreateSource,
   });
 
   return (
     <>
       <DataGrid
         onRowDoubleClick={({ row }: GridRowParams<Source>) => {
-          openEdit(row);
+          openEdit({ sourceType: row.fileFormatId ? "import" : "manual", ...row });
         }}
         loading={isPending}
         rows={data ?? []}
@@ -62,8 +62,7 @@ export default function SourcesGrid() {
         }}
         sortModel={[{ field: "name", sort: "asc" }]}
       />
-      <SourceEditForm controls={editControls} />
-      <SourceAddForm controls={addControls} />
+      <SourceForm controls={controls} />
     </>
   );
 }

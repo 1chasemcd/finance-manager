@@ -47,7 +47,7 @@ interface UseAppFormReturn<
     name: TFieldName,
     options?: RegisterOptions<TFieldValues, TFieldName>,
   ) => UseFormRegisterReturn<TFieldName> & AdditionalRegisterReturn;
-  registerAutocomplete: <TFieldName extends FieldPath<NumberKeys<TFieldValues>>>(
+  registerAC: <TFieldName extends FieldPath<NumberKeys<TFieldValues>>>(
     name: TFieldName,
   ) => RegisterAutocompleteReturn<TFieldValues, TTransformedValues, TFieldName>;
 }
@@ -103,7 +103,7 @@ export function useAppForm<
         ...(isNumber(schema, name) ? { type: "number" } : {}),
       };
     },
-    registerAutocomplete: (name) => {
+    registerAC: (name) => {
       return {
         name,
         control: useFormResult.control,

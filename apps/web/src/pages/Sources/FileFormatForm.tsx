@@ -77,7 +77,9 @@ export default function FileFormatForm({
 }) {
   const form = useAppForm({
     schema: writeFileFormatSchema,
+    defaultValues: { positiveIsSpending: true, skipRows: 0 },
   });
+
   const { register, control } = form;
 
   return (

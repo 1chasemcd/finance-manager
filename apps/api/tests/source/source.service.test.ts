@@ -66,6 +66,7 @@ describe("SourceService.create", () => {
         name,
         ownerId: owner.id,
         fileFormatId: fileFormat.id,
+        archived: false,
       }),
     );
 
@@ -86,7 +87,9 @@ describe("SourceService.create", () => {
     const { sut, seedUser } = setup();
     const owner = await seedUser();
 
-    const returned = await unwrap(sut.create({ name: "Checking", ownerId: owner.id }));
+    const returned = await unwrap(
+      sut.create({ name: "Checking", ownerId: owner.id, archived: false }),
+    );
 
     expect(returned.fileFormatId).toBeNull();
   });

@@ -18,23 +18,32 @@ export interface AppAutocompleteProvider<T extends Entity> {
   display: (ent: T) => string;
 }
 
-interface AppAutocompleteProps<T extends Entity, TForm extends FieldValues> {
-  name: FieldPath<TForm>;
-  control: Control<TForm>;
+interface AppAutocompleteProps<
+  T extends Entity,
+  TFormInput extends FieldValues,
+  TFormOutput extends FieldValues,
+> {
+  name: FieldPath<TFormInput>;
+  control: Control<TFormInput, unknown, TFormOutput>;
   label: string;
-  error?: boolean;
-  helperText?: string;
+  error?: boolean | undefined;
+  helperText?: string | undefined;
   disabled?: boolean | undefined;
+  required?: boolean | undefined;
   provider: AppAutocompleteProvider<T>;
 }
 
-export default function AppAutocomplete<T extends Entity, TForm extends FieldValues>({
+export default function AppAutocomplete<
+  T extends Entity,
+  TFormInput extends FieldValues,
+  TFormOutput extends FieldValues = TFormInput,
+>({
   name,
   control,
   disabled,
   provider,
   ...inputProps
-}: AppAutocompleteProps<T, TForm>) {
+}: AppAutocompleteProps<T, TFormInput, TFormOutput>) {
   const [hasBeenFocused, setHasBeenFocused] = useState(false);
   const value = useWatch({
     control,
