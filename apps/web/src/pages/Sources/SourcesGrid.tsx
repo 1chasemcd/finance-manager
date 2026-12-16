@@ -34,7 +34,7 @@ function SourceEdit({ controls }: { controls: AppFormDialogControls<UpdateSource
     name: "archived",
   });
   return (
-    <AppFormDialog form={form} controls={controls}>
+    <AppFormDialog title="Source" form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
       <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
       <Alert
@@ -63,7 +63,7 @@ function SourceAdd({ controls }: { controls: AppFormDialogControls<CreateSourceR
   });
   const { register, registerAutocomplete } = form;
   return (
-    <AppFormDialog form={form} controls={controls}>
+    <AppFormDialog title="Source" form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
       <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
     </AppFormDialog>

@@ -15,14 +15,14 @@ import {
 import { useAppForm } from "@/lib/appForm";
 import { AppFormDialog } from "@/components/AppFormDialog/AppFormDialog";
 import {
+  Box,
   FormControl,
   FormHelperText,
-  InputLabel,
   MenuItem,
   Select,
+  styled,
   TextField,
 } from "@mui/material";
-import { useId } from "react";
 import { Controller, type Control } from "react-hook-form";
 
 const fileFormatColumns: GridColDef<FileFormat>[] = [
@@ -35,6 +35,7 @@ const fileFormatColumns: GridColDef<FileFormat>[] = [
 
 const defaultValues: Partial<WriteFileFormatRequest> = {
   positiveIsSpending: true,
+  skipRows: 0,
 };
 
 function AmountSignSelect({
@@ -42,27 +43,22 @@ function AmountSignSelect({
 }: {
   control: Control<WriteFileFormatRequest, unknown, WriteFileFormatRequest>;
 }) {
-  const id = useId();
-
   return (
     <Controller
       name="positiveIsSpending"
       control={control}
       render={({ field, fieldState }) => (
-        <FormControl fullWidth error={!!fieldState.error}>
-          <InputLabel id={id}>Positive Is Spending</InputLabel>
-
+        <FormControl error={!!fieldState.error} fullWidth>
           <Select
             {...field}
-            labelId={id}
-            label="Positive Is Spending"
             value={String(field.value)}
             onChange={(event) => {
               field.onChange(event.target.value === "true");
             }}
+            inputProps={{ "aria-label": "Positive value mapping" }}
           >
-            <MenuItem value="true">Yes</MenuItem>
-            <MenuItem value="false">No</MenuItem>
+            <MenuItem value="true">Positive amounts are expenses</MenuItem>
+            <MenuItem value="false">Negative amounts are expenses</MenuItem>
           </Select>
 
           <FormHelperText>{fieldState.error?.message ?? " "}</FormHelperText>
@@ -72,6 +68,32 @@ function AmountSignSelect({
   );
 }
 
+const HorizontalFieldBox = styled(Box)(({ theme }) => ({
+  display: "flex",
+  flexDirection: "row",
+  gap: 16,
+  width: "100%",
+
+  [theme.breakpoints.down("sm")]: {
+    flexDirection: "column",
+    gap: 0,
+  },
+}));
+
+const IndexField = styled(TextField)({ flexShrink: 0 });
+
+const FormDivider = styled(Box)(({ theme }) => ({
+  width: "100%",
+  borderTop: 1,
+  borderTopStyle: "solid",
+  borderColor: theme.palette.divider,
+  height: 24,
+}));
+
+const numberOption = {
+  setValueAs: (value: string) => (value === "" ? undefined : Number(value)),
+};
+
 function FileFormatForm({ controls }: { controls: AppFormDialogControls<WriteFileFormatRequest> }) {
   const form = useAppForm({
     schema: writeFileFormatSchema,
@@ -79,15 +101,21 @@ function FileFormatForm({ controls }: { controls: AppFormDialogControls<WriteFil
   const { register, control } = form;
 
   return (
-    <AppFormDialog form={form} controls={controls}>
+    <AppFormDialog title="File Format" form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
-      <TextField {...register("skipRows", { valueAsNumber: true })} type="number" fullWidth />
+      <FormDivider />
       <TextField {...register("rowPattern")} fullWidth />
-      <TextField {...register("amountIndex", { valueAsNumber: true })} fullWidth />
-      <AmountSignSelect control={control} />
-      <TextField {...register("summaryIndex", { valueAsNumber: true })} fullWidth />
-      <TextField {...register("dateIndex", { valueAsNumber: true })} fullWidth />
-      <TextField {...register("dateFormat")} fullWidth />
+      <TextField {...register("skipRows", numberOption)} type="number" />
+      <FormDivider />
+      <HorizontalFieldBox>
+        <IndexField {...register("amountIndex", numberOption)} type="number" />
+        <AmountSignSelect control={control} />
+      </HorizontalFieldBox>
+      <HorizontalFieldBox>
+        <IndexField {...register("dateIndex", numberOption)} type="number" />
+        <TextField {...register("dateFormat")} fullWidth />
+      </HorizontalFieldBox>
+      <IndexField {...register("summaryIndex", numberOption)} type="number" />
     </AppFormDialog>
   );
 }

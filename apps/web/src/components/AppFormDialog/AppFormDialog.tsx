@@ -16,20 +16,23 @@ interface AppFormDialogProps<TOutput extends FieldValues, TInput extends FieldVa
   children: React.ReactNode;
   controls: AppFormDialogControls<TOutput, TInput>;
   form: UseFormReturn<TInput, unknown, TOutput>;
+  title: string;
 }
 
 export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldValues = TOutput>({
   children,
   controls: {
     close,
+    open,
+    mode,
     currentId,
     currentFormValues,
-    status,
     createMutation,
     updateMutation,
     deleteMutation,
   },
   form,
+  title,
 }: AppFormDialogProps<TOutput, TInput>) {
   const createEntity = createMutation?.();
   const updateEntity = updateMutation?.();
@@ -38,14 +41,12 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
   const { reset, handleSubmit } = form;
 
   useEffect(() => {
-    if (status !== "closed")
-      reset(currentFormValues as DefaultValues<TInput>, { keepDefaultValues: true });
-  }, [currentFormValues, reset, status]);
+    if (open) reset(currentFormValues as DefaultValues<TInput>, { keepDefaultValues: true });
+  }, [currentFormValues, reset, open]);
 
   const onSubmit = (json: TOutput) => {
-    if (status === "adding") createEntity?.mutate(json, { onSuccess: close });
-    else if (status === "editing" && currentId)
-      updateEntity?.mutate({ id: currentId, json }, { onSuccess: close });
+    if (mode === "add") createEntity?.mutate(json, { onSuccess: close });
+    else if (currentId) updateEntity?.mutate({ id: currentId, json }, { onSuccess: close });
   };
 
   const onDelete = () => {
@@ -54,8 +55,10 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
   };
 
   return (
-    <Dialog open={status !== "closed"} onClose={close} fullWidth maxWidth="sm">
-      <DialogTitle>{status === "adding" ? "Add" : "Edit"}</DialogTitle>
+    <Dialog open={open} onClose={close} fullWidth maxWidth="sm">
+      <DialogTitle>
+        {mode === "edit" ? "Edit" : "Add"} {title}
+      </DialogTitle>
       <DialogContent>
         <Box
           component="form"
@@ -71,7 +74,7 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
       </DialogContent>
       <Divider />
       <DialogActions>
-        {deleteEntity && status === "editing" && (
+        {deleteEntity && mode === "edit" && (
           <ConfirmationButton onClick={onDelete}>Delete</ConfirmationButton>
         )}
         <Box sx={{ flexGrow: 1 }} />

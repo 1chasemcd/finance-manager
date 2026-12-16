@@ -1,16 +1,17 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 type CreateMutation<T> = () => UseMutationResult<unknown, Error, T>;
 type UpdateMutation<T> = () => UseMutationResult<unknown, Error, { id: number; json: T }>;
 type DeleteMutation = () => UseMutationResult<void, Error, number>;
 
-type AppDialogFormStatus = "closed" | "editing" | "adding";
+type AppDialogFormMode = "edit" | "add";
 
 export interface AppFormDialogControls<TOutput, TInput = TOutput> {
   close: () => void;
-  status: AppDialogFormStatus;
-  currentId: number | undefined;
+  mode: AppDialogFormMode;
+  open: boolean;
+  currentId: number | null;
   currentFormValues: Partial<TInput>;
   createMutation?: CreateMutation<TOutput> | undefined;
   updateMutation?: UpdateMutation<TOutput> | undefined;
@@ -48,27 +49,30 @@ export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
   openEdit?: (values: TInput & { id: number }) => void;
   controls: AppFormDialogControls<TOutput, TInput>;
 } {
-  const [currentId, setCurrentId] = useState<number>();
+  const [currentId, setCurrentId] = useState<number | null>(null);
+  const mode = useMemo(() => (currentId === null ? "add" : "edit"), [currentId]);
   const [currentFormValues, setCurrentFormValues] = useState<Partial<TInput>>({});
-  const [status, setStatus] = useState<AppDialogFormStatus>("closed");
+  const [open, setOpen] = useState(false);
 
   return {
     openAdd: (values) => {
+      setCurrentId(null);
       if (values) setCurrentFormValues(values);
-      setStatus("adding");
+      setOpen(true);
     },
     openEdit: ({ id, ...values }) => {
       setCurrentId(id);
       setCurrentFormValues(values as TInput);
-      setStatus("editing");
+      setOpen(true);
     },
     controls: {
       close: () => {
-        setStatus("closed");
+        setOpen(false);
       },
+      mode,
+      open,
       currentId,
       currentFormValues,
-      status,
       ...options,
     },
   };

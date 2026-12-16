@@ -24,5 +24,13 @@ export const theme = createTheme({
         anchorOrigin: { horizontal: "center", vertical: "bottom" },
       },
     },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: {
+          textAlign: "right",
+          // width: "100%",
+        },
+      },
+    },
   },
 });
