@@ -55,6 +55,11 @@ const HorizontalFieldBox = styled(Box)(({ theme }) => ({
   },
 }));
 
+const VerticalFieldBox = styled(Box)({
+  display: "flex",
+  flexDirection: "column",
+});
+
 const IndexField = styled(TextField)({ flexShrink: 0 });
 
 const FormDivider = styled(Box)(({ theme }) => ({
@@ -82,19 +87,16 @@ export default function FileFormatForm({
       <TextField {...register("skipRows")} />
       <FormDivider />
       <HorizontalFieldBox>
-        <IndexField {...register("amountIndex")} />
-        <AmountSignSelect control={control} />
+        <VerticalFieldBox>
+          <IndexField {...register("amountIndex")} />
+          <IndexField {...register("dateIndex")} />
+          <IndexField {...register("summaryIndex")} />
+        </VerticalFieldBox>
+        <VerticalFieldBox sx={{ flexGrow: 1 }}>
+          <AmountSignSelect control={control} />
+          <TextField {...register("dateFormat")} fullWidth />
+        </VerticalFieldBox>
       </HorizontalFieldBox>
-      <HorizontalFieldBox>
-        <IndexField {...register("dateIndex")} />
-        <TextField {...register("dateFormat")} fullWidth />
-      </HorizontalFieldBox>
-      <IndexField
-        {...register("summaryIndex")}
-        sx={{
-          width: { xs: "100%", sm: "auto" },
-        }}
-      />
     </AppFormDialog>
   );
 }
