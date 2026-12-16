@@ -12,19 +12,13 @@ import type { AppFormDialogControls } from "./useAppFormDialogControls";
 import type { DefaultValues, FieldValues, UseFormReturn } from "react-hook-form";
 import { useEffect } from "react";
 
-interface AppFormDialogProps<
-  TFieldValues extends FieldValues,
-  TTransformedValues extends FieldValues,
-> {
+interface AppFormDialogProps<TOutput extends FieldValues, TInput extends FieldValues = TOutput> {
   children: React.ReactNode;
-  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
-  form: UseFormReturn<TFieldValues, unknown, TTransformedValues>;
+  controls: AppFormDialogControls<TOutput, TInput>;
+  form: UseFormReturn<TInput, unknown, TOutput>;
 }
 
-export function AppFormDialog<
-  TFieldValues extends FieldValues,
-  TTransformedValues extends FieldValues = TFieldValues,
->({
+export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldValues = TOutput>({
   children,
   controls: {
     close,
@@ -36,7 +30,7 @@ export function AppFormDialog<
     deleteMutation,
   },
   form,
-}: AppFormDialogProps<TFieldValues, TTransformedValues>) {
+}: AppFormDialogProps<TOutput, TInput>) {
   const createEntity = createMutation?.();
   const updateEntity = updateMutation?.();
   const deleteEntity = deleteMutation?.();
@@ -45,10 +39,10 @@ export function AppFormDialog<
 
   useEffect(() => {
     if (status !== "closed")
-      reset(currentFormValues as DefaultValues<TFieldValues>, { keepDefaultValues: true });
+      reset(currentFormValues as DefaultValues<TInput>, { keepDefaultValues: true });
   }, [currentFormValues, reset, status]);
 
-  const onSubmit = (json: TTransformedValues) => {
+  const onSubmit = (json: TOutput) => {
     if (status === "adding") createEntity?.mutate(json, { onSuccess: close });
     else if (status === "editing" && currentId)
       updateEntity?.mutate({ id: currentId, json }, { onSuccess: close });

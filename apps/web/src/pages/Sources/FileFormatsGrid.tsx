@@ -94,7 +94,7 @@ function FileFormatForm({ controls }: { controls: AppFormDialogControls<WriteFil
 
 export default function FileFormatsGrid() {
   const { data, isPending } = useQueryFileFormats();
-  const { openAdd, openEdit, controls } = useAppFormDialogControls<WriteFileFormatRequest>({
+  const { openAdd, openEdit, controls } = useAppFormDialogControls({
     createMutation: useCreateFileFormat,
     updateMutation: useUpdateFileFormat,
     deleteMutation: useDeleteFileFormat,

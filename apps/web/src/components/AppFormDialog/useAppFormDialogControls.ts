@@ -7,49 +7,49 @@ type DeleteMutation = () => UseMutationResult<void, Error, number>;
 
 type AppDialogFormStatus = "closed" | "editing" | "adding";
 
-export interface AppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues> {
+export interface AppFormDialogControls<TOutput, TInput = TOutput> {
   close: () => void;
   status: AppDialogFormStatus;
   currentId: number | undefined;
-  currentFormValues: TFieldValues | undefined;
-  createMutation?: CreateMutation<TTransformedValues> | undefined;
-  updateMutation?: UpdateMutation<TTransformedValues> | undefined;
+  currentFormValues: Partial<TInput>;
+  createMutation?: CreateMutation<TOutput> | undefined;
+  updateMutation?: UpdateMutation<TOutput> | undefined;
   deleteMutation?: DeleteMutation | undefined;
 }
 
-export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
-  createMutation: CreateMutation<TTransformedValues>;
+export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
+  createMutation: CreateMutation<TOutput>;
 }): {
-  openAdd: (values?: TFieldValues) => void;
-  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
+  openAdd: (values?: Partial<TInput>) => void;
+  controls: AppFormDialogControls<TOutput, TInput>;
 };
-export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
-  updateMutation: UpdateMutation<TTransformedValues>;
+export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
+  updateMutation: UpdateMutation<TOutput>;
   deleteMutation?: DeleteMutation;
 }): {
-  openEdit: (values: TFieldValues & { id: number }) => void;
-  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
+  openEdit: (values: TInput & { id: number }) => void;
+  controls: AppFormDialogControls<TOutput, TInput>;
 };
-export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
-  createMutation: CreateMutation<TTransformedValues>;
-  updateMutation: UpdateMutation<TTransformedValues>;
+export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
+  createMutation: CreateMutation<TOutput>;
+  updateMutation: UpdateMutation<TOutput>;
   deleteMutation: DeleteMutation;
 }): {
-  openAdd: (values?: TFieldValues) => void;
-  openEdit: (values: TFieldValues & { id: number }) => void;
-  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
+  openAdd: (values?: Partial<TInput>) => void;
+  openEdit: (values: TInput & { id: number }) => void;
+  controls: AppFormDialogControls<TOutput, TInput>;
 };
-export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
-  createMutation?: CreateMutation<TTransformedValues>;
-  updateMutation?: UpdateMutation<TTransformedValues>;
+export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
+  createMutation?: CreateMutation<TOutput>;
+  updateMutation?: UpdateMutation<TOutput>;
   deleteMutation?: DeleteMutation;
 }): {
-  openAdd?: (values?: TFieldValues) => void;
-  openEdit?: (values: TFieldValues & { id: number }) => void;
-  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
+  openAdd?: (values?: Partial<TInput>) => void;
+  openEdit?: (values: TInput & { id: number }) => void;
+  controls: AppFormDialogControls<TOutput, TInput>;
 } {
   const [currentId, setCurrentId] = useState<number>();
-  const [currentFormValues, setCurrentFormValues] = useState<TFieldValues>();
+  const [currentFormValues, setCurrentFormValues] = useState<Partial<TInput>>({});
   const [status, setStatus] = useState<AppDialogFormStatus>("closed");
 
   return {
@@ -59,7 +59,7 @@ export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFie
     },
     openEdit: ({ id, ...values }) => {
       setCurrentId(id);
-      setCurrentFormValues(values as TFieldValues);
+      setCurrentFormValues(values as TInput);
       setStatus("editing");
     },
     controls: {

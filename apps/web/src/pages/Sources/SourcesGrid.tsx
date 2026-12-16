@@ -92,12 +92,12 @@ const sourceColumns: GridColDef<Source>[] = [
 
 export default function SourcesGrid() {
   const { data, isPending } = useQuerySources();
-  const { openEdit, controls: editControls } = useAppFormDialogControls<UpdateSourceRequest>({
+  const { openEdit, controls: editControls } = useAppFormDialogControls({
     updateMutation: useUpdateSource,
     deleteMutation: useDeleteSource,
   });
 
-  const { openAdd, controls: addControls } = useAppFormDialogControls<CreateSourceRequest>({
+  const { openAdd, controls: addControls } = useAppFormDialogControls({
     createMutation: useCreateSource,
   });
 
