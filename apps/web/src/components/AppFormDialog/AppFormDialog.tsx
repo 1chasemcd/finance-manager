@@ -55,7 +55,7 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
   };
 
   return (
-    <Dialog open={open} onClose={close} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={close} disableRestoreFocus fullWidth maxWidth="sm">
       <DialogTitle>
         {mode === "edit" ? "Edit" : "Add"} {title}
       </DialogTitle>

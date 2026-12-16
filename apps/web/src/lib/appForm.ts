@@ -90,7 +90,6 @@ export function useAppForm<
     helperText: (useFormResult.formState.errors[name]?.message ?? " ") as string,
     label: camelCaseToWords(name),
     required: isFieldRequired(schema, name),
-    ...(isNumber(schema, name) ? { type: "number" } : {}),
   });
   return {
     register: (name, options) => {
@@ -101,6 +100,7 @@ export function useAppForm<
       return {
         ...register(name, options),
         ...buildAdditional(name),
+        ...(isNumber(schema, name) ? { type: "number" } : {}),
       };
     },
     registerAutocomplete: (name) => {
