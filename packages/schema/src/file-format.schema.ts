@@ -2,7 +2,7 @@ import z from "zod";
 
 export const writeFileFormatSchema = z.object({
   name: z.string().nonempty().max(100),
-  skipRows: z.int().min(0).default(0),
+  skipRows: z.int().min(0),
   rowPattern: z.string().max(500).nullish(),
   dateIndex: z.int().min(0),
   summaryIndex: z.int().min(0),

@@ -9,10 +9,10 @@ import {
 } from "@mui/material";
 import { ConfirmationButton } from "../ConfirmationButton";
 import type { AppFormDialogControls } from "./useAppFormDialogControls";
-import type { FieldValues, UseFormReturn } from "react-hook-form";
+import type { DefaultValues, FieldValues, UseFormReturn } from "react-hook-form";
 import { useEffect } from "react";
 
-interface EditFormDialogProps<
+interface AppFormDialogProps<
   TFieldValues extends FieldValues,
   TTransformedValues extends FieldValues,
 > {
@@ -21,7 +21,7 @@ interface EditFormDialogProps<
   form: UseFormReturn<TFieldValues, unknown, TTransformedValues>;
 }
 
-export function EditFormDialog<
+export function AppFormDialog<
   TFieldValues extends FieldValues,
   TTransformedValues extends FieldValues = TFieldValues,
 >({
@@ -36,7 +36,7 @@ export function EditFormDialog<
     deleteMutation,
   },
   form,
-}: EditFormDialogProps<TFieldValues, TTransformedValues>) {
+}: AppFormDialogProps<TFieldValues, TTransformedValues>) {
   const createEntity = createMutation?.();
   const updateEntity = updateMutation?.();
   const deleteEntity = deleteMutation?.();
@@ -44,8 +44,8 @@ export function EditFormDialog<
   const { reset, handleSubmit } = form;
 
   useEffect(() => {
-    if (status !== "closed" && currentFormValues)
-      reset(currentFormValues, { keepDefaultValues: true });
+    if (status !== "closed")
+      reset(currentFormValues as DefaultValues<TFieldValues>, { keepDefaultValues: true });
   }, [currentFormValues, reset, status]);
 
   const onSubmit = (json: TTransformedValues) => {
@@ -77,7 +77,9 @@ export function EditFormDialog<
       </DialogContent>
       <Divider />
       <DialogActions>
-        {deleteEntity && <ConfirmationButton onClick={onDelete}>Delete</ConfirmationButton>}
+        {deleteEntity && status === "editing" && (
+          <ConfirmationButton onClick={onDelete}>Delete</ConfirmationButton>
+        )}
         <Box sx={{ flexGrow: 1 }} />
         <Button onClick={close}>Cancel</Button>
         <Button variant="contained" type="submit" form="app-form">

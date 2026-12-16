@@ -12,6 +12,14 @@
       "sourceMaps": true
     },
     {
+      "name": "Attach Debugger to Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}",
+      "sourceMaps": true
+    },
+    {
       "name": "Open Inspector with Vitest",
       "type": "node",
       "request": "launch",

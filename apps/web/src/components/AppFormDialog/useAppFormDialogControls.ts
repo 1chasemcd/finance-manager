@@ -31,6 +31,15 @@ export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFie
   controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
 };
 export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
+  createMutation: CreateMutation<TTransformedValues>;
+  updateMutation: UpdateMutation<TTransformedValues>;
+  deleteMutation: DeleteMutation;
+}): {
+  openAdd: (values?: TFieldValues) => void;
+  openEdit: (values: TFieldValues & { id: number }) => void;
+  controls: AppFormDialogControls<TFieldValues, TTransformedValues>;
+};
+export function useAppFormDialogControls<TFieldValues, TTransformedValues = TFieldValues>(options: {
   createMutation?: CreateMutation<TTransformedValues>;
   updateMutation?: UpdateMutation<TTransformedValues>;
   deleteMutation?: DeleteMutation;

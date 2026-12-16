@@ -16,7 +16,7 @@ import {
   type UpdateSourceRequest,
 } from "@finapp/schema";
 import { useWatch } from "react-hook-form";
-import { EditFormDialog } from "@/components/AppFormDialog/AppFormDialog";
+import { AppFormDialog } from "@/components/AppFormDialog/AppFormDialog";
 import AppAutocomplete from "@/components/AppAutocomplete";
 import { userAutocomplete } from "@/lib/autocompletePoviders";
 import {
@@ -34,7 +34,7 @@ function SourceEdit({ controls }: { controls: AppFormDialogControls<UpdateSource
     name: "archived",
   });
   return (
-    <EditFormDialog form={form} controls={controls}>
+    <AppFormDialog form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
       <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
       <Alert
@@ -53,7 +53,7 @@ function SourceEdit({ controls }: { controls: AppFormDialogControls<UpdateSource
       >
         Source is {isArchived ? "archived" : "active"}.
       </Alert>
-    </EditFormDialog>
+    </AppFormDialog>
   );
 }
 
@@ -63,10 +63,10 @@ function SourceAdd({ controls }: { controls: AppFormDialogControls<CreateSourceR
   });
   const { register, registerAutocomplete } = form;
   return (
-    <EditFormDialog form={form} controls={controls}>
+    <AppFormDialog form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
       <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
-    </EditFormDialog>
+    </AppFormDialog>
   );
 }
 
@@ -104,8 +104,8 @@ export default function SourcesGrid() {
   return (
     <>
       <DataGrid
-        onRowDoubleClick={(e: GridRowParams<Source>) => {
-          openEdit(e.row);
+        onRowDoubleClick={({ row }: GridRowParams<Source>) => {
+          openEdit(row);
         }}
         loading={isPending}
         rows={data ?? []}
