@@ -5,7 +5,12 @@ import {
   useUpdateSource,
   type Source,
 } from "@/lib/api/source";
-import { type GridColDef, type GridRowParams, type GridRowSelectionModel } from "@mui/x-data-grid";
+import {
+  type GridColDef,
+  type GridRowParams,
+  type GridRowSelectionModel,
+  type GridSortModel,
+} from "@mui/x-data-grid";
 import SourcesToolbar from "./SourcesToolbar";
 import { Box, Chip } from "@mui/material";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
@@ -32,6 +37,8 @@ const sourceColumns: GridColDef<Source>[] = [
     ),
   },
 ];
+
+const sourceSortModel: GridSortModel = [{ field: "name", sort: "asc" }];
 
 interface SourcesGridProps {
   rowSelectionModel: GridRowSelectionModel;
@@ -73,7 +80,7 @@ export default function SourcesGrid({
           columnHeaders: () => <></>,
           toolbar: () => <SourcesToolbar title="Sources" onAdd={openAdd} />,
         }}
-        sortModel={[{ field: "name", sort: "asc" }]}
+        sortModel={sourceSortModel}
         rowSelectionModel={rowSelectionModel}
         onRowSelectionModelChange={handleRowSelectionChange}
       />

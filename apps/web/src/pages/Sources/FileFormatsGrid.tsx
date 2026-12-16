@@ -5,7 +5,12 @@ import {
   useUpdateFileFormat,
   type FileFormat,
 } from "@/lib/api/fileFormat";
-import { type GridColDef, type GridRowParams, type GridRowSelectionModel } from "@mui/x-data-grid";
+import {
+  type GridColDef,
+  type GridRowParams,
+  type GridRowSelectionModel,
+  type GridSortModel,
+} from "@mui/x-data-grid";
 import SourcesToolbar from "./SourcesToolbar";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import FileFormatForm from "./FileFormatForm";
@@ -20,6 +25,8 @@ const fileFormatColumns: GridColDef<FileFormat>[] = [
     flex: 1,
   },
 ];
+
+const fileFormatSortModel: GridSortModel = [{ field: "name", sort: "asc" }];
 
 interface FileFormatGridProps {
   rowSelectionModel: GridRowSelectionModel;
@@ -70,7 +77,7 @@ export default function FileFormatsGrid({
             />
           ),
         }}
-        sortModel={[{ field: "name", sort: "asc" }]}
+        sortModel={fileFormatSortModel}
         rowSelectionModel={rowSelectionModel}
         onRowSelectionModelChange={handleRowSelectionChange}
       />
