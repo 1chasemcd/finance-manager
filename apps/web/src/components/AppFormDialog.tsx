@@ -7,8 +7,8 @@ import {
   DialogTitle,
   Divider,
 } from "@mui/material";
-import { ConfirmationButton } from "../ConfirmationButton";
-import type { AppFormDialogControls } from "./useAppFormDialogControls";
+import { ConfirmationButton } from "./ConfirmationButton";
+import type { AppFormDialogControls } from "../lib/useAppFormDialogControls";
 import type { DefaultValues, FieldValues, UseFormReturn } from "react-hook-form";
 import { useEffect } from "react";
 

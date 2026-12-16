@@ -1,5 +1,5 @@
-import { AppFormDialog } from "@/components/AppFormDialog/AppFormDialog";
-import type { AppFormDialogControls } from "@/components/AppFormDialog/useAppFormDialogControls";
+import { AppFormDialog } from "@/components/AppFormDialog";
+import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
 import { writeFileFormatSchema, type WriteFileFormatRequest } from "@finapp/schema";
 import {

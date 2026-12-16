@@ -8,7 +8,7 @@ import {
 import { DataGrid, type GridColDef, type GridRowParams } from "@mui/x-data-grid";
 import SourcesToolbar from "./SourcesToolbar";
 import { Box, Chip } from "@mui/material";
-import { useAppFormDialogControls } from "@/components/AppFormDialog/useAppFormDialogControls";
+import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import SourceEditForm from "./SourceEditForm";
 import SourceAddForm from "./SourceAddForm";
 

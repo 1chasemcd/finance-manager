@@ -1,6 +1,6 @@
 import AppAutocomplete from "@/components/AppAutocomplete";
-import { AppFormDialog } from "@/components/AppFormDialog/AppFormDialog";
-import type { AppFormDialogControls } from "@/components/AppFormDialog/useAppFormDialogControls";
+import { AppFormDialog } from "@/components/AppFormDialog";
+import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
 import { userAutocomplete } from "@/lib/autocompletePoviders";
 import { updateSourceSchema, type UpdateSourceRequest } from "@finapp/schema";

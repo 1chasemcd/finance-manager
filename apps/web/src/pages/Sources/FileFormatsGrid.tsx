@@ -8,7 +8,7 @@ import {
 import { DataGrid, type GridColDef, type GridRowParams } from "@mui/x-data-grid";
 import SourcesToolbar from "./SourcesToolbar";
 import { type WriteFileFormatRequest } from "@finapp/schema";
-import { useAppFormDialogControls } from "@/components/AppFormDialog/useAppFormDialogControls";
+import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import FileFormatForm from "./FileFormatForm";
 
 const fileFormatColumns: GridColDef<FileFormat>[] = [
