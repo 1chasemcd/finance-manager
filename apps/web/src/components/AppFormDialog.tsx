@@ -6,11 +6,12 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
+  styled,
 } from "@mui/material";
 import { ConfirmationButton } from "./ConfirmationButton";
 import type { AppFormDialogControls } from "../lib/useAppFormDialogControls";
 import type { DefaultValues, FieldValues, UseFormReturn } from "react-hook-form";
-import { useEffect } from "react";
+import { useEffect, useId, useState } from "react";
 
 interface AppFormDialogProps<TOutput extends FieldValues, TInput extends FieldValues = TOutput> {
   children: React.ReactNode;
@@ -18,6 +19,12 @@ interface AppFormDialogProps<TOutput extends FieldValues, TInput extends FieldVa
   form: UseFormReturn<TInput, unknown, TOutput>;
   title: string;
 }
+
+const StyledDialogTitle = styled(DialogTitle)<{ showBorder: boolean }>(({ theme, showBorder }) => ({
+  borderBottom: "1px solid",
+  borderColor: showBorder ? theme.palette.divider : "transparent",
+  transition: theme.transitions.create("border-color"),
+}));
 
 export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldValues = TOutput>({
   children,
@@ -39,33 +46,45 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
   const deleteEntity = deleteMutation?.();
 
   const { reset, handleSubmit } = form;
+  const [scrolled, setScrolled] = useState(false);
+  const id = useId();
 
   useEffect(() => {
     if (open) reset(currentFormValues as DefaultValues<TInput>, { keepDefaultValues: true });
   }, [currentFormValues, reset, open]);
 
+  const handleClose = () => {
+    setScrolled(false);
+    close();
+  };
+
   const onSubmit = (json: TOutput) => {
-    if (mode === "add") createEntity?.mutate(json, { onSuccess: close });
-    else if (currentId) updateEntity?.mutate({ id: currentId, json }, { onSuccess: close });
+    if (mode === "add") createEntity?.mutate(json, { onSuccess: handleClose });
+    else if (currentId) updateEntity?.mutate({ id: currentId, json }, { onSuccess: handleClose });
   };
 
   const onDelete = () => {
     if (!currentId) return;
-    deleteEntity?.mutate(currentId, { onSuccess: close });
+    deleteEntity?.mutate(currentId, { onSuccess: handleClose });
   };
 
   return (
-    <Dialog open={open} onClose={close} disableRestoreFocus fullWidth maxWidth="sm">
-      <DialogTitle>
+    <Dialog open={open} onClose={handleClose} disableRestoreFocus fullWidth maxWidth="sm">
+      <StyledDialogTitle showBorder={scrolled}>
         {mode === "edit" ? "Edit" : "Add"} {title}
-      </DialogTitle>
-      <DialogContent sx={{ pb: 0 }}>
+      </StyledDialogTitle>
+      <DialogContent
+        sx={{ pb: 0 }}
+        onScroll={(event) => {
+          setScrolled(event.currentTarget.scrollTop > 0);
+        }}
+      >
         <Box
           component="form"
           onSubmit={(event) => {
             void handleSubmit(onSubmit)(event);
           }}
-          id="app-form"
+          id={id}
           sx={{ mt: 1 }}
           noValidate
         >
@@ -78,8 +97,8 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
           <ConfirmationButton onClick={onDelete}>Delete</ConfirmationButton>
         )}
         <Box sx={{ flexGrow: 1 }} />
-        <Button onClick={close}>Cancel</Button>
-        <Button variant="contained" type="submit" form="app-form">
+        <Button onClick={handleClose}>Cancel</Button>
+        <Button variant="contained" type="submit" form={id}>
           Save
         </Button>
       </DialogActions>
