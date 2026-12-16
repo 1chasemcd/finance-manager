@@ -2,7 +2,7 @@ import { usePageHeader } from "@/lib/pageHeader";
 
 function Categories() {
   usePageHeader({ title: "Categories" });
-  return <>Category Rules Works!</>;
+  return <>Categories Works!</>;
 }
 
 export default Categories;

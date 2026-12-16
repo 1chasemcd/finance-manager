@@ -8,7 +8,6 @@ import {
   Dashboard as DashboardIcon,
   People,
   Payments,
-  Rule,
 } from "@mui/icons-material";
 import type React from "react";
 import Sources from "@/pages/Sources";
@@ -18,7 +17,6 @@ import ImportBatch from "@/pages/ImportBatch";
 import Categories from "@/pages/Categories";
 import Account from "@/pages/Account";
 import NotFound from "@/pages/NotFound";
-import CategoryPatterns from "@/pages/CategoryPatterns";
 
 export const paths = {
   dashboard: "/",
@@ -75,12 +73,6 @@ export const navEntries: RouteEntry[] = [
     label: "Sources",
     Icon: AccountBalance,
     Component: Sources,
-  }),
-  route({
-    path: paths.categoryPatterns,
-    label: "Category Patterns",
-    Icon: Rule,
-    Component: CategoryPatterns,
   }),
   route({
     path: paths.account,
