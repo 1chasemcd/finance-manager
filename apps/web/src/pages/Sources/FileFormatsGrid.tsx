@@ -104,7 +104,6 @@ function FileFormatForm({ controls }: { controls: AppFormDialogControls<WriteFil
     <AppFormDialog title="File Format" form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
       <FormDivider />
-      <TextField {...register("rowPattern")} fullWidth />
       <TextField {...register("skipRows", numberOption)} type="number" />
       <FormDivider />
       <HorizontalFieldBox>

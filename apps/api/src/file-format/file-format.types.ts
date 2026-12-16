@@ -2,11 +2,10 @@ export interface FileFormat {
   id: number;
   name: string;
   skipRows: number;
-  rowPattern: string | null;
   dateIndex: number;
   summaryIndex: number;
   amountIndex: number;
-  dateFormat: string | null;
+  dateFormat: string;
   positiveIsSpending: boolean;
 }
 

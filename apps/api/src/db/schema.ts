@@ -45,13 +45,12 @@ export const fileFormats = table(
     name: text().notNull(),
 
     skipRows: integer().notNull(),
-    rowPattern: text(),
 
     dateIndex: integer().notNull(),
     summaryIndex: integer().notNull(),
     amountIndex: integer().notNull(),
 
-    dateFormat: text(),
+    dateFormat: text().notNull(),
     positiveIsSpending: integer({ mode: "boolean" }).notNull(),
   },
   (table) => [

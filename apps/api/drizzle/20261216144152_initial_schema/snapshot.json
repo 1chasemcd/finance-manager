@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "d43a0c95-63a1-430e-aa13-cf1997cc1051",
+  "id": "3536859c-0d6c-4a0c-9841-d6c8d55f8825",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -325,16 +325,6 @@
       "table": "fileformats"
     },
     {
-      "type": "text",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "name": "row_pattern",
-      "entityType": "columns",
-      "table": "fileformats"
-    },
-    {
       "type": "integer",
       "notNull": true,
       "autoincrement": false,
@@ -366,7 +356,7 @@
     },
     {
       "type": "text",
-      "notNull": false,
+      "notNull": true,
       "autoincrement": false,
       "default": null,
       "generated": null,
