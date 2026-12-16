@@ -67,7 +67,7 @@ function SourceTypeSelect({
       name="sourceType"
       control={control}
       render={({ field: { onChange, value, ref, onBlur } }) => (
-        <FormControl sx={{ flexGrow: 1 }} disabled={disabled}>
+        <FormControl sx={{ flexGrow: 1 }} disabled={disabled} required>
           <InputLabel id={labelId}>Type</InputLabel>
           <Select
             labelId={labelId}
