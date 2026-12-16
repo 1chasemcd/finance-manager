@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createAppHarness } from "../test-utils/app-harness";
 import { unwrapResponse } from "../test-utils/unwrap";
-import type { Source } from "@/source/source.types";
 import type { FileFormat } from "@/file-format/file-format.types";
 
 const { app, register } = createAppHarness();
@@ -12,8 +11,9 @@ describe("/api/fileformat", () => {
   it("enables crud operations on file format", async () => {
     const token = await register(user);
     const authedApp = app.auth(token);
+    const getAll = () => unwrapResponse<FileFormat[]>(authedApp.get("/api/fileformat"));
 
-    expect(await unwrapResponse<FileFormat[]>(authedApp.get("/api/fileformat"))).toEqual([]);
+    expect(await getAll()).toEqual([]);
 
     const added = await unwrapResponse<FileFormat>(
       authedApp.post("/api/fileformat", {
@@ -38,7 +38,7 @@ describe("/api/fileformat", () => {
       dateFormat: "yyyymmdd",
     });
 
-    expect(await unwrapResponse<FileFormat[]>(authedApp.get("/api/fileformat"))).toEqual([added]);
+    expect(await getAll()).toEqual([added]);
 
     const updateResponse = await authedApp.put(`/api/fileformat/${added.id.toString()}`, {
       name: "Name Updated",
@@ -62,19 +62,20 @@ describe("/api/fileformat", () => {
       dateFormat: "mmddyyyy",
     });
 
-    const [updated] = await unwrapResponse<FileFormat[]>(authedApp.get(`/api/fileformat`));
-    expect(updated).toEqual({
-      id: added.id,
-      name: "Name Updated",
-      positiveIsSpending: false,
-      skipRows: 3,
-      summaryIndex: 3,
-      dateIndex: 1,
-      amountIndex: 2,
-      dateFormat: "mmddyyyy",
-    });
+    expect(await getAll()).toEqual([
+      {
+        id: added.id,
+        name: "Name Updated",
+        positiveIsSpending: false,
+        skipRows: 3,
+        summaryIndex: 3,
+        dateIndex: 1,
+        amountIndex: 2,
+        dateFormat: "mmddyyyy",
+      },
+    ]);
 
     expect((await authedApp.delete(`/api/fileformat/${added.id.toString()}`)).status).toBe(204);
-    expect(await unwrapResponse<Source[]>(authedApp.get("/api/fileformat"))).toEqual([]);
+    expect(await getAll()).toEqual([]);
   });
 });

@@ -9,10 +9,18 @@ export class CategoryService {
     return this.categories.all();
   }
 
+  create(request: WriteCategoryRequest) {
+    return this.categories.create(request);
+  }
+
   async update(id: number, request: WriteCategoryRequest) {
     const result = await this.categories.update(id, request);
     if (result.isErr) return result;
 
     return ok({ id, ...request });
+  }
+
+  delete(id: number) {
+    return this.categories.delete(id);
   }
 }

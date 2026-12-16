@@ -83,7 +83,7 @@ describe("SourceService.create", () => {
     expect(created).toEqual(returned);
   });
 
-  it("defaults description and fileFormatId to null when omitted", async () => {
+  it("defaults fileFormatId to null when omitted", async () => {
     const { sut, seedUser } = setup();
     const owner = await seedUser();
 

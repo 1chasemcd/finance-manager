@@ -32,6 +32,21 @@ describe("CategoryService.all", () => {
   });
 });
 
+describe("CategoryService.create", () => {
+  it("adds category to db and returns same source", async () => {
+    const { sut } = setup();
+    const name = "Groceries";
+
+    const returned = await unwrap(sut.create({ name }));
+
+    expect(returned.id).greaterThan(0);
+    expect(returned).toEqual({ id: returned.id, name });
+
+    const [created] = await sut.all();
+    expect(created).toEqual(returned);
+  });
+});
+
 describe("CategoryService.update", () => {
   it("updates category and returns result", async () => {
     const { sut, seedCategory, categories } = setup();
@@ -49,5 +64,25 @@ describe("CategoryService.update", () => {
     });
 
     expect(categories.records[0]?.name).toBe("New name");
+  });
+});
+
+describe("CategoryService.delete", () => {
+  it("removes source", async () => {
+    const { sut, seedCategory } = setup();
+    const category = await seedCategory();
+
+    const result = await sut.delete(category.id);
+    expect(result.isOk).toBe(true);
+
+    const list = await sut.all();
+    expect(list).toEqual([]);
+  });
+
+  it("returns err when category does not exist", async () => {
+    const { sut } = setup();
+
+    const result = await sut.delete(-1);
+    expect(result.isErr).toBe(true);
   });
 });
