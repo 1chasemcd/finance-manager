@@ -6,7 +6,6 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-  styled,
 } from "@mui/material";
 import { ConfirmationButton } from "./ConfirmationButton";
 import type { AppFormDialogControls } from "../lib/useAppFormDialogControls";
@@ -19,12 +18,6 @@ interface AppFormDialogProps<TOutput extends FieldValues, TInput extends FieldVa
   form: UseFormReturn<TInput, unknown, TOutput>;
   title: string;
 }
-
-const StyledDialogTitle = styled(DialogTitle)<{ showBorder: boolean }>(({ theme, showBorder }) => ({
-  borderBottom: "1px solid",
-  borderColor: showBorder ? theme.palette.divider : "transparent",
-  transition: theme.transitions.create("border-color"),
-}));
 
 export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldValues = TOutput>({
   children,
@@ -70,9 +63,15 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
 
   return (
     <Dialog open={open} onClose={handleClose} disableRestoreFocus fullWidth maxWidth="sm">
-      <StyledDialogTitle showBorder={scrolled}>
+      <DialogTitle
+        sx={{
+          borderBottom: "1px solid",
+          borderColor: scrolled ? "divider" : "transparent",
+          transition: (theme) => theme.transitions.create("border-color"),
+        }}
+      >
         {mode === "edit" ? "Edit" : "Add"} {title}
-      </StyledDialogTitle>
+      </DialogTitle>
       <DialogContent
         sx={{ pb: 0 }}
         onScroll={(event) => {
