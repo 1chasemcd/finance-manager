@@ -9,6 +9,7 @@ import {
   Box,
   Button,
   FormControl,
+  FormHelperText,
   InputLabel,
   MenuItem,
   Select,
@@ -82,6 +83,7 @@ function SourceTypeSelect({
             <MenuItem value={"manual"}>Manual</MenuItem>
             <MenuItem value={"import"}>Import</MenuItem>
           </Select>
+          <FormHelperText> </FormHelperText>
         </FormControl>
       )}
     />
