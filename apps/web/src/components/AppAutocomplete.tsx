@@ -24,7 +24,7 @@ interface AppAutocompleteProps<T extends Entity, TForm extends FieldValues> {
   label: string;
   error?: boolean;
   helperText?: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   provider: AppAutocompleteProvider<T>;
 }
 

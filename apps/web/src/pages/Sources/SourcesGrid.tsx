@@ -35,9 +35,14 @@ function SourceEdit({ controls }: { controls: AppFormDialogControls<UpdateSource
   });
   return (
     <AppFormDialog title="Source" form={form} controls={controls}>
-      <TextField {...register("name")} fullWidth />
-      <AppAutocomplete {...registerAutocomplete("ownerId")} provider={userAutocomplete} />
+      <TextField {...register("name")} fullWidth disabled={isArchived} />
+      <AppAutocomplete
+        {...registerAutocomplete("ownerId")}
+        provider={userAutocomplete}
+        disabled={isArchived}
+      />
       <Alert
+        sx={{ mb: 3 }}
         severity="info"
         action={
           <Button

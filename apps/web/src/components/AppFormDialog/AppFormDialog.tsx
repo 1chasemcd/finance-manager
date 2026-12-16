@@ -59,7 +59,7 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
       <DialogTitle>
         {mode === "edit" ? "Edit" : "Add"} {title}
       </DialogTitle>
-      <DialogContent>
+      <DialogContent sx={{ pb: 0 }}>
         <Box
           component="form"
           onSubmit={(event) => {

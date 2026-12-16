@@ -90,10 +90,6 @@ const FormDivider = styled(Box)(({ theme }) => ({
   height: 24,
 }));
 
-const numberOption = {
-  setValueAs: (value: string) => (value === "" ? undefined : Number(value)),
-};
-
 function FileFormatForm({ controls }: { controls: AppFormDialogControls<WriteFileFormatRequest> }) {
   const form = useAppForm({
     schema: writeFileFormatSchema,
@@ -104,17 +100,22 @@ function FileFormatForm({ controls }: { controls: AppFormDialogControls<WriteFil
     <AppFormDialog title="File Format" form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
       <FormDivider />
-      <TextField {...register("skipRows", numberOption)} type="number" />
+      <TextField {...register("skipRows")} />
       <FormDivider />
       <HorizontalFieldBox>
-        <IndexField {...register("amountIndex", numberOption)} type="number" />
+        <IndexField {...register("amountIndex")} />
         <AmountSignSelect control={control} />
       </HorizontalFieldBox>
       <HorizontalFieldBox>
-        <IndexField {...register("dateIndex", numberOption)} type="number" />
+        <IndexField {...register("dateIndex")} />
         <TextField {...register("dateFormat")} fullWidth />
       </HorizontalFieldBox>
-      <IndexField {...register("summaryIndex", numberOption)} type="number" />
+      <IndexField
+        {...register("summaryIndex")}
+        sx={{
+          width: { xs: "100%", sm: "auto" },
+        }}
+      />
     </AppFormDialog>
   );
 }

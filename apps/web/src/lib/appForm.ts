@@ -10,7 +10,7 @@ import {
   type UseFormReturn,
   type UseFormSetError,
 } from "react-hook-form";
-import type z from "zod";
+import z from "zod";
 import { ApiError } from "./api/error";
 
 interface UseAppFormProps<
@@ -52,6 +52,25 @@ interface UseAppFormReturn<
   ) => RegisterAutocompleteReturn<TFieldValues, TTransformedValues, TFieldName>;
 }
 
+function isFieldRequired<TFieldValues extends FieldValues, TTransformedValues extends FieldValues>(
+  schema: z.ZodType<TTransformedValues, TFieldValues>,
+  fieldName: string,
+): boolean {
+  if (!(schema instanceof z.ZodObject)) return false;
+  const field = schema.shape[fieldName] as z.ZodType;
+  if (field.safeParse(undefined).success && field.safeParse("").success) return false;
+  return true;
+}
+
+function isNumber<TFieldValues extends FieldValues, TTransformedValues extends FieldValues>(
+  schema: z.ZodType<TTransformedValues, TFieldValues>,
+  fieldName: string,
+): boolean {
+  if (!(schema instanceof z.ZodObject)) return false;
+  const field = schema.shape[fieldName] as z.ZodType;
+  return field instanceof z.ZodNumber;
+}
+
 export function useAppForm<
   TFieldValues extends FieldValues,
   TTransformedValues extends FieldValues = TFieldValues,
@@ -70,9 +89,15 @@ export function useAppForm<
     error: !!useFormResult.formState.errors[name],
     helperText: (useFormResult.formState.errors[name]?.message ?? " ") as string,
     label: camelCaseToWords(name),
+    required: isFieldRequired(schema, name),
+    ...(isNumber(schema, name) ? { type: "number" } : {}),
   });
   return {
     register: (name, options) => {
+      options ??= {};
+      if (isNumber(schema, name))
+        options.setValueAs ??= (value: string) => (value === "" ? undefined : Number(value));
+
       return {
         ...register(name, options),
         ...buildAdditional(name),

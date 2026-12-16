@@ -6,7 +6,7 @@ export const writeFileFormatSchema = z.object({
   dateIndex: z.int().min(0),
   summaryIndex: z.int().min(0),
   amountIndex: z.int().min(0),
-  dateFormat: z.string().max(100),
+  dateFormat: z.string().nonempty().max(100),
   positiveIsSpending: z.boolean(),
 });
 
