@@ -37,6 +37,7 @@ export default defineConfig([
           destructuredArrayIgnorePattern: "^_",
         },
       ],
+      "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
     },
   },
   {
