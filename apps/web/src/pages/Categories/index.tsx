@@ -23,6 +23,7 @@ const ListItem = styled("li")(({ theme }) => ({
   margin: theme.spacing(0.5),
   padding: 0,
   lineHeight: 0,
+  flexShrink: 0,
 }));
 
 function PatternList({
@@ -37,15 +38,21 @@ function PatternList({
   const [isAdding, setIsAdding] = useState(false);
   const [newPattern, setNewPattern] = useState("");
 
+  const closeNewPattern = () => {
+    setNewPattern("");
+    setIsAdding(false);
+  };
   const savePattern = () => {
     const pattern = newPattern.trim();
-    if (!pattern) return;
+    if (!pattern) {
+      setNewPattern("");
+      return;
+    }
     createPattern.mutate(
       { pattern, categoryId },
       {
         onSuccess: () => {
           setNewPattern("");
-          setIsAdding(false);
         },
       },
     );
@@ -55,8 +62,12 @@ function PatternList({
     <Box
       sx={{
         display: "flex",
-        flexWrap: "wrap",
+        flexWrap: "nowrap",
+        overflowX: "auto",
+        scrollbarWidth: "none",
+        "&::-webkit-scrollbar": { display: "none" },
         listStyle: "none",
+        width: "100%",
         height: "100%",
         alignItems: "center",
         m: 0,
@@ -68,6 +79,11 @@ function PatternList({
         <ListItem key={p.id}>
           <Chip
             label={p.pattern}
+            clickable
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === " " || e.key === "Backspace") deletePattern.mutate(p.id);
+            }}
             onDelete={() => {
               deletePattern.mutate(p.id);
             }}
@@ -86,19 +102,18 @@ function PatternList({
                 }}
                 onKeyDown={(e) => {
                   e.stopPropagation();
-                  if (e.key === "Enter") savePattern();
-                  if (e.key === "Escape") {
-                    setNewPattern("");
-                    setIsAdding(false);
-                  }
+                  if (e.key === "Tab" && newPattern.trim()) e.preventDefault();
+                  if (e.key === "Enter" || e.key === "Tab") savePattern();
+                  if (e.key === "Escape") closeNewPattern();
                 }}
+                onBlur={closeNewPattern}
                 style={{
                   border: "none",
                   outline: "none",
                   background: "transparent",
                   font: "inherit",
                   color: "inherit",
-                  width: `${String(Math.max(newPattern.length, 4))}ch`,
+                  fieldSizing: "content",
                 }}
               />
             }
@@ -107,6 +122,9 @@ function PatternList({
           />
         ) : (
           <IconButton
+            onKeyDown={(e) => {
+              e.stopPropagation();
+            }}
             aria-label="Add pattern"
             onClick={() => {
               setIsAdding(true);
