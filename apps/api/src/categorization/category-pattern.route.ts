@@ -8,7 +8,7 @@ import { invalidOperationResponse } from "@/core/invalid-operation";
 const duplicatePatternResponse = problemResponse(409, {
   type: PT.category.duplicatepattern,
   title: "Duplicate Pattern",
-  detail: "A categorization with this pattern already exists.",
+  detail: "This pattern already maps to another category.",
 });
 
 export const categoryPatternRoutes = router()
