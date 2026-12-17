@@ -11,7 +11,7 @@ import {
   type GridRowSelectionModel,
   type GridSortModel,
 } from "@mui/x-data-grid";
-import SourcesToolbar from "./SourcesToolbar";
+import AddSearchToolbar from "../../components/AddSearchToolbar";
 import { Box, Chip } from "@mui/material";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import SourceForm, { type WriteSourceFormData } from "./SourceForm";
@@ -78,7 +78,7 @@ export default function SourcesGrid({
         columnHeaderHeight={0}
         slots={{
           columnHeaders: () => <></>,
-          toolbar: () => <SourcesToolbar title="Sources" onAdd={openAdd} />,
+          toolbar: () => <AddSearchToolbar title="Sources" onAdd={openAdd} />,
         }}
         sortModel={sourceSortModel}
         rowSelectionModel={rowSelectionModel}

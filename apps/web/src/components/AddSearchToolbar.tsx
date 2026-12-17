@@ -3,7 +3,7 @@ import { Add } from "@mui/icons-material";
 import { Box, Tooltip, Typography } from "@mui/material";
 import { Toolbar, ToolbarButton } from "@mui/x-data-grid";
 
-export default function SourcesToolbar({ title, onAdd }: { title: string; onAdd: () => void }) {
+export default function AddSearchToolbar({ title, onAdd }: { title: string; onAdd: () => void }) {
   return (
     <Toolbar
       style={{

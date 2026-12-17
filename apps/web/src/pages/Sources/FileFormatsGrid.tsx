@@ -11,7 +11,7 @@ import {
   type GridRowSelectionModel,
   type GridSortModel,
 } from "@mui/x-data-grid";
-import SourcesToolbar from "./SourcesToolbar";
+import AddSearchToolbar from "../../components/AddSearchToolbar";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import FileFormatForm from "./FileFormatForm";
 import { HighlightableDataGrid, highlightClass } from "./HighlightableDataGrid";
@@ -69,7 +69,7 @@ export default function FileFormatsGrid({
         slots={{
           columnHeaders: () => <></>,
           toolbar: () => (
-            <SourcesToolbar
+            <AddSearchToolbar
               title="File Formats"
               onAdd={() => {
                 openAdd();

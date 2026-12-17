@@ -78,6 +78,7 @@ describe("SourceDrizzleRepository.create", () => {
         name,
         ownerId: owner.id,
         fileFormatId: fileFormat.id,
+        archived: false,
       }),
     );
 
@@ -100,7 +101,9 @@ describe("SourceDrizzleRepository.create", () => {
     const { sut } = await setup();
     const { seedUser: seedUserInOtherGroup } = await setup();
     const owner = await seedUserInOtherGroup();
-    const result = await unwrapError(sut.create({ name: "Test", ownerId: owner.id }));
+    const result = await unwrapError(
+      sut.create({ name: "Test", ownerId: owner.id, archived: false }),
+    );
 
     expect(result).toBe("InvalidOperationErr");
   });
@@ -116,6 +119,7 @@ describe("SourceDrizzleRepository.create", () => {
         name: "Test",
         ownerId: owner.id,
         fileFormatId: fileFormat.id,
+        archived: false,
       }),
     );
 
@@ -130,6 +134,7 @@ describe("SourceDrizzleRepository.create", () => {
       sut.create({
         name: existing.name,
         ownerId: existing.ownerId,
+        archived: false,
       }),
     );
 
