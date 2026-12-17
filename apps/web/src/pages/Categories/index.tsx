@@ -1,20 +1,23 @@
 import AddSearchToolbar from "@/components/AddSearchToolbar";
 import { useQueryCategories, type Category } from "@/lib/api/category";
+import {
+  useCreateCategoryPattern,
+  useDeleteCategoryPattern,
+  useQueryCategoryPatterns,
+  type CategoryPattern,
+} from "@/lib/api/categoryPattern";
 import { usePageHeader } from "@/lib/pageHeader";
-import { Box, Chip, styled } from "@mui/material";
+import { AddCircle, CheckCircle } from "@mui/icons-material";
+import { Box, Chip, IconButton, styled } from "@mui/material";
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
   type GridSortModel,
 } from "@mui/x-data-grid";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
-interface PatternEntry {
-  id: number;
-  pattern: string;
-}
-type CategoryGridRow = Category & { patterns: PatternEntry[] };
+type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 
 const ListItem = styled("li")(({ theme }) => ({
   margin: theme.spacing(0.5),
@@ -22,7 +25,32 @@ const ListItem = styled("li")(({ theme }) => ({
   lineHeight: 0,
 }));
 
-function PatternList({ patterns }: { patterns: PatternEntry[] }) {
+function PatternList({
+  categoryId,
+  patterns,
+}: {
+  categoryId: number;
+  patterns: CategoryPattern[];
+}) {
+  const deletePattern = useDeleteCategoryPattern();
+  const createPattern = useCreateCategoryPattern();
+  const [isAdding, setIsAdding] = useState(false);
+  const [newPattern, setNewPattern] = useState("");
+
+  const savePattern = () => {
+    const pattern = newPattern.trim();
+    if (!pattern) return;
+    createPattern.mutate(
+      { pattern, categoryId },
+      {
+        onSuccess: () => {
+          setNewPattern("");
+          setIsAdding(false);
+        },
+      },
+    );
+  };
+
   return (
     <Box
       sx={{
@@ -41,12 +69,58 @@ function PatternList({ patterns }: { patterns: PatternEntry[] }) {
           <Chip
             label={p.pattern}
             onDelete={() => {
-              return;
+              deletePattern.mutate(p.id);
             }}
           />
         </ListItem>
       ))}
-      {/*TODO add icon here*/}
+      <ListItem>
+        {isAdding ? (
+          <Chip
+            label={
+              <input
+                autoFocus
+                value={newPattern}
+                onChange={(e) => {
+                  setNewPattern(e.target.value);
+                }}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === "Enter") savePattern();
+                  if (e.key === "Escape") {
+                    setNewPattern("");
+                    setIsAdding(false);
+                  }
+                }}
+                style={{
+                  border: "none",
+                  outline: "none",
+                  background: "transparent",
+                  font: "inherit",
+                  color: "inherit",
+                  width: `${String(Math.max(newPattern.length, 4))}ch`,
+                }}
+              />
+            }
+            onDelete={savePattern}
+            deleteIcon={<CheckCircle fontSize="small" />}
+          />
+        ) : (
+          <IconButton
+            aria-label="Add pattern"
+            onClick={() => {
+              setIsAdding(true);
+            }}
+            sx={{
+              opacity: 0,
+              transition: (theme) => theme.transitions.create("opacity"),
+              ".MuiDataGrid-row:hover &, &:focus-visible": { opacity: 1 },
+            }}
+          >
+            <AddCircle fontSize="small" />
+          </IconButton>
+        )}
+      </ListItem>
     </Box>
   );
 }
@@ -61,41 +135,31 @@ const columns: GridColDef<CategoryGridRow>[] = [
     field: "patterns",
     headerName: "Patterns",
     flex: 1,
-    renderCell: ({ value }: GridRenderCellParams<CategoryGridRow, PatternEntry[]>) => (
-      <PatternList patterns={value ?? []} />
+    renderCell: ({ value, row }: GridRenderCellParams<CategoryGridRow, CategoryPattern[]>) => (
+      <PatternList categoryId={row.id} patterns={value ?? []} />
     ),
   },
 ];
 
 const sortModel: GridSortModel = [{ field: "name", sort: "asc" }];
-const patterns = [
-  { id: 1, pattern: "abc", categoryId: 4 },
-  { id: 2, pattern: "def", categoryId: 4 },
-  { id: 3, pattern: "ghi", categoryId: 4 },
-  { id: 4, pattern: "jkl", categoryId: 2 },
-  { id: 1, pattern: "mnop$ 123", categoryId: 2 },
-];
-const patternsPending = false;
 function Categories() {
   usePageHeader({ title: "Categories" });
   const { data: categories, isPending: categoriesPending } = useQueryCategories();
-  // const { data: patterns, isPending: patternsPending } = useQueryCategoryPatterns();
+  const { data: patterns, isPending: patternsPending } = useQueryCategoryPatterns();
 
   const rows: CategoryGridRow[] | undefined = useMemo(
     () =>
-      categories?.map((c) => ({
-        ...c,
-        patterns: patterns
-          .filter((p) => p.categoryId === c.id)
-          .map(({ categoryId, ...rest }) => rest),
+      categories?.map((category) => ({
+        ...category,
+        patterns: (patterns ?? []).filter((pattern) => pattern.categoryId === category.id),
       })),
-    [categories],
+    [categories, patterns],
   );
 
   return (
     <>
       <DataGrid
-        loading={categoriesPending && patternsPending}
+        loading={categoriesPending || patternsPending}
         rows={rows ?? []}
         columns={columns}
         showToolbar
