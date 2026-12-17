@@ -6,7 +6,7 @@ import {
 import { theme } from "@/theme";
 import { AddCircle, CheckCircle } from "@mui/icons-material";
 import { Box, Chip, IconButton, styled, useMediaQuery } from "@mui/material";
-import { useState, type KeyboardEventHandler } from "react";
+import { useId, useState, type KeyboardEventHandler } from "react";
 
 const PatternListContainer = styled("ul")({
   display: "flex",
@@ -42,6 +42,7 @@ function PatternListAdd({ categoryId }: { categoryId: number }) {
   const createPattern = useCreateCategoryPattern();
   const [newPattern, setNewPattern] = useState("");
   const [isAdding, setIsAdding] = useState(false);
+  const inputId = useId();
 
   const closeAdding = () => {
     setNewPattern("");
@@ -70,6 +71,7 @@ function PatternListAdd({ categoryId }: { categoryId: number }) {
     <Chip
       label={
         <PatternInput
+          id={inputId}
           autoFocus
           value={newPattern}
           onChange={(e) => setNewPattern(e.target.value)}

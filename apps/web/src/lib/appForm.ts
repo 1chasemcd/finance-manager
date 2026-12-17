@@ -88,6 +88,7 @@ export function useAppForm<
     helperText: (useFormResult.formState.errors[name]?.message ?? " ") as string,
     label: camelCaseToWords(name),
     required: isFieldRequired(schema, name),
+    autoComplete: "off",
   });
   return {
     register: (name, options) => {
