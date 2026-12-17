@@ -26,6 +26,7 @@ export default function AddSearchToolbar({ title, onAdd }: { title: string; onAd
       >
         {title}
       </Typography>
+
       <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
         <Tooltip title="Add">
           <ToolbarButton onClick={onAdd}>

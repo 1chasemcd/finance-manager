@@ -25,13 +25,11 @@ type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 const columns: GridColDef<CategoryGridRow>[] = [
   {
     field: "name",
-    headerName: "Name",
     maxWidth: 200,
     flex: 2,
   },
   {
     field: "patterns",
-    headerName: "Patterns",
     flex: 3,
     renderCell: ({ value, row }: GridRenderCellParams<CategoryGridRow, CategoryPattern[]>) => (
       <PatternList categoryId={row.id} patterns={value ?? []} />
@@ -70,7 +68,9 @@ function Categories() {
         showToolbar
         disableColumnSorting
         disableColumnMenu
+        columnHeaderHeight={0}
         slots={{
+          columnHeaders: () => <></>,
           toolbar: () => <AddSearchToolbar title="Categories" onAdd={openAdd} />,
         }}
         sortModel={sortModel}
