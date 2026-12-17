@@ -59,9 +59,7 @@ export default function FileFormatsGrid({
         loading={isPending}
         rows={data ?? []}
         columns={fileFormatColumns}
-        onRowDoubleClick={({ row }: GridRowParams<FileFormat>) => {
-          openEdit(row);
-        }}
+        onRowDoubleClick={({ row }: GridRowParams<FileFormat>) => openEdit(row)}
         showToolbar
         disableColumnSorting
         disableColumnMenu

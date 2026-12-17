@@ -16,7 +16,7 @@ export default function CategoryForm({
   const { register } = form;
 
   return (
-    <AppFormDialog title="File Format" form={form} controls={controls}>
+    <AppFormDialog title="Category" form={form} controls={controls}>
       <TextField {...register("name")} fullWidth />
     </AppFormDialog>
   );

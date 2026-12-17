@@ -1,15 +1,24 @@
 import AddSearchToolbar from "@/components/AddSearchToolbar";
-import { useQueryCategories, type Category } from "@/lib/api/category";
+import {
+  useCreateCategory,
+  useDeleteCategory,
+  useQueryCategories,
+  useUpdateCategory,
+  type Category,
+} from "@/lib/api/category";
 import { useQueryCategoryPatterns, type CategoryPattern } from "@/lib/api/categoryPattern";
 import { usePageHeader } from "@/lib/pageHeader";
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
+  type GridRowParams,
   type GridSortModel,
 } from "@mui/x-data-grid";
 import { useMemo } from "react";
 import { PatternList } from "./CategoryPatternList";
+import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
+import CategoryForm from "./CategoryForm";
 
 type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 
@@ -36,6 +45,12 @@ function Categories() {
   const { data: categories, isPending: categoriesPending } = useQueryCategories();
   const { data: patterns, isPending: patternsPending } = useQueryCategoryPatterns();
 
+  const { openAdd, openEdit, controls } = useAppFormDialogControls({
+    createMutation: useCreateCategory,
+    updateMutation: useUpdateCategory,
+    deleteMutation: useDeleteCategory,
+  });
+
   const rows: CategoryGridRow[] | undefined = useMemo(
     () =>
       categories?.map((category) => ({
@@ -51,21 +66,16 @@ function Categories() {
         loading={categoriesPending || patternsPending}
         rows={rows ?? []}
         columns={columns}
+        onRowDoubleClick={({ row }: GridRowParams<Category>) => openEdit(row)}
         showToolbar
         disableColumnSorting
         disableColumnMenu
         slots={{
-          toolbar: () => (
-            <AddSearchToolbar
-              title="Categories"
-              onAdd={() => {
-                return;
-              }}
-            />
-          ),
+          toolbar: () => <AddSearchToolbar title="Categories" onAdd={openAdd} />,
         }}
         sortModel={sortModel}
       />
+      <CategoryForm controls={controls} />
     </>
   );
 }
