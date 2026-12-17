@@ -7,8 +7,9 @@ import {
   type CategoryPattern,
 } from "@/lib/api/categoryPattern";
 import { usePageHeader } from "@/lib/pageHeader";
+import { theme } from "@/theme";
 import { AddCircle, CheckCircle } from "@mui/icons-material";
-import { Box, Chip, IconButton, styled } from "@mui/material";
+import { Box, Chip, IconButton, styled, useMediaQuery } from "@mui/material";
 import {
   DataGrid,
   type GridColDef,
@@ -35,25 +36,31 @@ function PatternList({
 }) {
   const deletePattern = useDeleteCategoryPattern();
   const createPattern = useCreateCategoryPattern();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [isAdding, setIsAdding] = useState(false);
   const [newPattern, setNewPattern] = useState("");
 
-  const closeNewPattern = () => {
+  const openAdding = () => {
+    setIsAdding(true);
+  };
+  const closeAdding = () => {
     setNewPattern("");
     setIsAdding(false);
+  };
+
+  const resetAdding = () => {
+    setNewPattern("");
   };
   const savePattern = () => {
     const pattern = newPattern.trim();
     if (!pattern) {
-      setNewPattern("");
+      resetAdding();
       return;
     }
     createPattern.mutate(
       { pattern, categoryId },
       {
-        onSuccess: () => {
-          setNewPattern("");
-        },
+        onSuccess: resetAdding,
       },
     );
   };
@@ -81,64 +88,72 @@ function PatternList({
             label={p.pattern}
             clickable
             onKeyDown={(e) => {
+              if (isMobile) return;
               e.stopPropagation();
-              if (e.key === " " || e.key === "Backspace") deletePattern.mutate(p.id);
+              if (e.key === " " || e.key === "Backspace" || e.key === "Delete")
+                deletePattern.mutate(p.id);
             }}
-            onDelete={() => {
-              deletePattern.mutate(p.id);
-            }}
+            onDelete={
+              isMobile
+                ? undefined
+                : () => {
+                    deletePattern.mutate(p.id);
+                  }
+            }
           />
         </ListItem>
       ))}
-      <ListItem>
-        {isAdding ? (
-          <Chip
-            label={
-              <input
-                autoFocus
-                value={newPattern}
-                onChange={(e) => {
-                  setNewPattern(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  e.stopPropagation();
-                  if (e.key === "Tab" && newPattern.trim()) e.preventDefault();
-                  if (e.key === "Enter" || e.key === "Tab") savePattern();
-                  if (e.key === "Escape") closeNewPattern();
-                }}
-                onBlur={closeNewPattern}
-                style={{
-                  border: "none",
-                  outline: "none",
-                  background: "transparent",
-                  font: "inherit",
-                  color: "inherit",
-                  fieldSizing: "content",
-                }}
-              />
-            }
-            onDelete={savePattern}
-            deleteIcon={<CheckCircle fontSize="small" />}
-          />
-        ) : (
-          <IconButton
-            onKeyDown={(e) => {
-              e.stopPropagation();
-            }}
-            aria-label="Add pattern"
-            onClick={() => {
-              setIsAdding(true);
-            }}
-            sx={{
-              opacity: 0,
-              transition: (theme) => theme.transitions.create("opacity"),
-              ".MuiDataGrid-row:hover &, &:focus-visible": { opacity: 1 },
-            }}
-          >
-            <AddCircle fontSize="small" />
-          </IconButton>
-        )}
-      </ListItem>
+      {!isMobile && (
+        <ListItem>
+          {isAdding ? (
+            <Chip
+              label={
+                <input
+                  autoFocus
+                  value={newPattern}
+                  onChange={(e) => {
+                    setNewPattern(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    e.stopPropagation();
+                    if (e.key === "Tab" && newPattern.trim()) e.preventDefault();
+                    if (e.key === "Enter" || e.key === "Tab") savePattern();
+                    if (e.key === "Escape") closeAdding();
+                  }}
+                  onBlur={closeAdding}
+                  style={{
+                    border: "none",
+                    outline: "none",
+                    background: "transparent",
+                    font: "inherit",
+                    color: "inherit",
+                    fieldSizing: "content",
+                  }}
+                />
+              }
+              onDelete={savePattern}
+              deleteIcon={<CheckCircle fontSize="small" />}
+            />
+          ) : (
+            <IconButton
+              onKeyDown={(e) => {
+                e.stopPropagation();
+              }}
+              aria-label="Add pattern"
+              onClick={openAdding}
+              sx={{
+                opacity: 0,
+                transition: (theme) => theme.transitions.create("opacity"),
+                ".MuiDataGrid-row:hover &, .MuiDataGrid-row.Mui-selected &, &:focus-visible": {
+                  opacity: 1,
+                },
+              }}
+            >
+              <AddCircle />
+            </IconButton>
+          )}
+        </ListItem>
+      )}
     </Box>
   );
 }
@@ -147,12 +162,13 @@ const columns: GridColDef<CategoryGridRow>[] = [
   {
     field: "name",
     headerName: "Name",
-    width: 200,
+    maxWidth: 200,
+    flex: 2,
   },
   {
     field: "patterns",
     headerName: "Patterns",
-    flex: 1,
+    flex: 3,
     renderCell: ({ value, row }: GridRenderCellParams<CategoryGridRow, CategoryPattern[]>) => (
       <PatternList categoryId={row.id} patterns={value ?? []} />
     ),
