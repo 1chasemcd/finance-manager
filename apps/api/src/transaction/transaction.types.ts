@@ -20,14 +20,17 @@ export interface CreateTransactionInput {
 }
 
 export interface SearchTransactionsInput {
-  page?: number | undefined;
-  limit?: number | undefined;
-  minDate?: Temporal.PlainDate | undefined;
-  maxDate?: Temporal.PlainDate | undefined;
-  minAmount?: number | undefined;
-  maxAmount?: number | undefined;
-  categoryId?: number | undefined;
-  sourceId?: number | undefined;
+  pagination: { page: number; pageSize: number };
+  filter?:
+    | {
+        minDate?: Temporal.PlainDate | undefined;
+        maxDate?: Temporal.PlainDate | undefined;
+        minAmount?: number | undefined;
+        maxAmount?: number | undefined;
+        categoryId?: number | undefined;
+        sourceId?: number | undefined;
+      }
+    | undefined;
 }
 
 export interface TransactionList {

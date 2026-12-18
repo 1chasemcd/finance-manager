@@ -11,6 +11,7 @@ const BASE_URL = "http://finap.mcdnld.cc";
 
 interface Fetcher {
   get: (path: string) => Promise<Response>;
+  query: (path: string, body?: unknown) => Promise<Response>;
   post: (path: string, body?: unknown) => Promise<Response>;
   put: (path: string, body?: unknown) => Promise<Response>;
   delete: (path: string) => Promise<Response>;
@@ -24,6 +25,7 @@ class AppFetcher implements Fetcher {
 
   get = (path: string) => this.fetch(path, "GET");
   post = (path: string, body: unknown) => this.fetch(path, "POST", body);
+  query = (path: string, body: unknown) => this.fetch(path, "QUERY", body);
   put = (path: string, body: unknown) => this.fetch(path, "PUT", body);
   delete = (path: string) => this.fetch(path, "DELETE");
   auth = (token: string): Fetcher => new AppFetcher(this.fetchHandler, token);

@@ -12,7 +12,11 @@ describe("/api/transaction", () => {
     const token = await register(user);
     const authedApp = app.auth(token);
 
-    expect(await unwrapResponse<TransactionList>(authedApp.get("/api/transaction"))).toEqual({
+    expect(
+      await unwrapResponse<TransactionList>(
+        authedApp.query("/api/transaction", { pagination: { page: 0, pageSize: 1 } }),
+      ),
+    ).toEqual({
       count: 0,
       transactions: [],
     });

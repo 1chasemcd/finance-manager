@@ -2,11 +2,11 @@ import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
 import { searchTransactionsSchema } from "@finapp/schema";
 
-export const transactionRoutes = router().get(
+export const transactionRoutes = router().query(
   "/",
-  appValidator("query", searchTransactionsSchema),
+  appValidator("json", searchTransactionsSchema),
   async (c) => {
-    const query = c.req.valid("query");
+    const query = c.req.valid("json");
     const result = await c.var.transactionService().search(query);
     return c.json(result, 200);
   },

@@ -3,8 +3,8 @@ import { TransactionService } from "@/transaction/transaction.service";
 import type { SearchTransactionsRequest } from "@finapp/schema";
 import { createInMemoryDataHarness } from "../test-utils/inmemory-data-harness";
 
-function search(overrides: Partial<SearchTransactionsRequest> = {}): SearchTransactionsRequest {
-  return { page: 0, limit: 50, ...overrides };
+function search(filter: SearchTransactionsRequest["filter"] = {}): SearchTransactionsRequest {
+  return { pagination: { page: 0, pageSize: 50 }, filter };
 }
 
 function setup() {

@@ -32,16 +32,8 @@ export class TransactionDrizzleRepository implements TransactionRepository {
   }
 
   async search(input: SearchTransactionsInput) {
-    const {
-      page = 0,
-      limit = 50,
-      minDate,
-      maxDate,
-      minAmount,
-      maxAmount,
-      categoryId,
-      sourceId,
-    } = input;
+    const { page, pageSize } = input.pagination;
+    const { minDate, maxDate, minAmount, maxAmount, categoryId, sourceId } = input.filter ?? {};
 
     const conditions = [
       eq(transactions.groupId, this.groupId),
@@ -60,8 +52,8 @@ export class TransactionDrizzleRepository implements TransactionRepository {
       .from(transactions)
       .where(and(...conditions))
       .orderBy(desc(transactions.date))
-      .limit(limit)
-      .offset(page * limit);
+      .limit(pageSize)
+      .offset(page * pageSize);
 
     return {
       count: result[0]?.totalCount ?? 0,

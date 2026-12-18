@@ -268,16 +268,8 @@ export function createMockTransactionRepository(): MockTransactionRepository {
     records,
     byId: byIdCapability(records),
     search: (input: SearchTransactionsInput) => {
-      const {
-        page = 0,
-        limit = 50,
-        minDate,
-        maxDate,
-        minAmount,
-        maxAmount,
-        categoryId,
-        sourceId,
-      } = input;
+      const { page, pageSize } = input.pagination;
+      const { minDate, maxDate, minAmount, maxAmount, categoryId, sourceId } = input.filter ?? {};
 
       const filtered = records
         .filter(
@@ -295,7 +287,7 @@ export function createMockTransactionRepository(): MockTransactionRepository {
 
       const transactions = filtered
         .sort((a, b) => a.date.until(b.date).total("milliseconds"))
-        .slice(page * limit, page * limit + limit);
+        .slice(page * pageSize, page * pageSize + pageSize);
       const count = filtered.length;
 
       return Promise.resolve({ transactions, count });
