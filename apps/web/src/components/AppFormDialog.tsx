@@ -87,9 +87,7 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
       >
         <Box
           component="form"
-          onSubmit={(event) => {
-            void handleSubmit(onSubmit)(event);
-          }}
+          onSubmit={(event) => void handleSubmit(onSubmit)(event)}
           id={id}
           sx={{ mt: 1 }}
           noValidate

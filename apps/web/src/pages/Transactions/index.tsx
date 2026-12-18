@@ -13,37 +13,37 @@ const columns: GridColDef<Transaction>[] = [
   {
     field: "summary",
     headerName: "Summary",
-    flex: 3,
+    flex: 1,
     minWidth: 200,
   },
   {
     field: "date",
     headerName: "Date",
-    flex: 1,
+    // flex: 1,
     minWidth: 100,
   },
   {
     field: "amount",
     headerName: "Amount",
-    flex: 1,
+    // flex: 1,
     minWidth: 100,
   },
   {
     field: "categoryId",
     headerName: "Category",
-    flex: 1,
+    // flex: 1,
     minWidth: 100,
   },
   {
     field: "sourceId",
     headerName: "Source",
-    flex: 1,
+    // flex: 1,
     minWidth: 100,
   },
   {
     field: "batchId",
     headerName: "Batch",
-    flex: 1,
+    // flex: 1,
     minWidth: 100,
   },
 ];
@@ -58,7 +58,7 @@ export default function Transactions() {
     page: 0,
     pageSize: 50,
   });
-  const [filter, _setFilter] = useState<TransactionFilterModel>({});
+  const [filter, setFilter] = useState<TransactionFilterModel>({});
 
   const queryOptions = useMemo(() => ({ pagination, filter }), [pagination, filter]);
   const { data, isPending } = useQueryTransactions(queryOptions);
@@ -87,7 +87,7 @@ export default function Transactions() {
         pageSizeOptions={[10, 25, 50]}
       />
       <Box>
-        <Filters />
+        <Filters setFilter={setFilter} />
       </Box>
     </Box>
   );
