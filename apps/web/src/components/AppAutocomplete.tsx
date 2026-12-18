@@ -1,3 +1,4 @@
+import type { AppQueryOptions } from "@/lib/api";
 import { Autocomplete, TextField } from "@mui/material";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
@@ -14,7 +15,7 @@ interface Entity extends FieldValues {
 }
 
 export interface AppAutocompleteProvider<T extends Entity> {
-  useQuery: (options: { enabled: boolean }) => UseQueryResult<T[]>;
+  useQuery: (options: AppQueryOptions<T>) => UseQueryResult<T[]>;
   display: (ent: T) => string;
 }
 

@@ -43,6 +43,7 @@ function PatternListAdd({ categoryId }: { categoryId: number }) {
   const [newPattern, setNewPattern] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const inputId = useId();
+  const chipId = useId();
 
   const closeAdding = () => {
     setNewPattern("");
@@ -53,7 +54,7 @@ function PatternListAdd({ categoryId }: { categoryId: number }) {
     setNewPattern("");
   };
 
-  const savePattern = () => {
+  const savePattern = (closeAfter = false) => {
     const pattern = newPattern.trim();
     if (!pattern) {
       resetAdding();
@@ -62,13 +63,14 @@ function PatternListAdd({ categoryId }: { categoryId: number }) {
     createPattern.mutate(
       { pattern, categoryId },
       {
-        onSuccess: resetAdding,
+        onSuccess: () => (closeAfter ? closeAdding() : resetAdding()),
       },
     );
   };
 
   return isAdding ? (
     <Chip
+      slotProps={{ root: { id: chipId } }}
       label={
         <PatternInput
           id={inputId}
@@ -81,10 +83,12 @@ function PatternListAdd({ categoryId }: { categoryId: number }) {
             if (e.key === "Enter" || e.key === "Tab") savePattern();
             if (e.key === "Escape") closeAdding();
           }}
-          onBlur={closeAdding}
+          onBlur={(e) => {
+            if (e.relatedTarget?.id !== chipId) closeAdding();
+          }}
         />
       }
-      onDelete={savePattern}
+      onDelete={() => savePattern(true)}
       deleteIcon={<CheckCircle fontSize="small" />}
     />
   ) : (

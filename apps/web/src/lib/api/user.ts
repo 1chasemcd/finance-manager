@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, handleResponse } from ".";
+import { api, handleResponse, type AppQueryOptions } from ".";
 import type { InferResponseType } from "@finapp/client";
 
 export const userQueryKey = ["user"] as const;
 
 export type User = InferResponseType<typeof api.user.$get>[number];
 
-export function useQueryUsers({ enabled }: { enabled: boolean }) {
+export function useQueryUsers(options?: AppQueryOptions<User>) {
   return useQuery({
-    enabled,
+    ...options,
     queryKey: userQueryKey,
     queryFn: () => handleResponse(api.user.$get()),
   });

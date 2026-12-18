@@ -1,8 +1,11 @@
 import { createApiClient } from "@finapp/client";
 import { ApiError } from "./error";
 import type { ProblemDetails } from "@finapp/schema";
+import type { useQuery } from "@tanstack/react-query";
 
 export const api = createApiClient("/").api;
+
+export type AppQueryOptions<T> = Omit<Parameters<typeof useQuery<T[]>>[0], "queryKey" | "queryFn">;
 
 type ContentfulSuccessStatusCode = 200 | 201 | 202 | 203 | 206 | 207 | 208 | 226;
 type ContentlessSuccessStatusCode = 204 | 205;

@@ -18,11 +18,12 @@ interface UseAppFormProps<
   TTransformedValues extends FieldValues,
 > extends Omit<UseFormProps<TFieldValues, unknown, TTransformedValues>, "resolver"> {
   schema: z.ZodType<TTransformedValues, TFieldValues>;
+  noHelperText?: boolean;
 }
 
 interface AdditionalRegisterReturn {
   error: boolean;
-  helperText: string;
+  helperText: string | undefined;
   label: string;
 }
 
@@ -57,7 +58,7 @@ function isFieldRequired(schema: z.ZodType, fieldName: string): boolean {
   if (checking instanceof z.ZodPipe && checking.in instanceof z.ZodObject) checking = checking.in;
   if (!(checking instanceof z.ZodObject)) return false;
   const field = checking.shape[fieldName] as z.ZodType;
-  if (field.safeParse(undefined).success && field.safeParse("").success) return false;
+  if (field.safeParse(undefined).success || field.safeParse("").success) return false;
   return true;
 }
 
@@ -74,6 +75,7 @@ export function useAppForm<
   TTransformedValues extends FieldValues = TFieldValues,
 >({
   schema,
+  noHelperText,
   ...props
 }: UseAppFormProps<TFieldValues, TTransformedValues>): UseAppFormReturn<
   TFieldValues,
@@ -85,7 +87,9 @@ export function useAppForm<
   });
   const buildAdditional = (name: string) => ({
     error: !!useFormResult.formState.errors[name],
-    helperText: (useFormResult.formState.errors[name]?.message ?? " ") as string,
+    helperText: noHelperText
+      ? undefined
+      : ((useFormResult.formState.errors[name]?.message ?? " ") as string),
     label: camelCaseToWords(name),
     required: isFieldRequired(schema, name),
     autoComplete: "off",

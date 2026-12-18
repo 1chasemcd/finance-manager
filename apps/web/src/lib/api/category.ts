@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, handleResponse } from ".";
+import { api, handleResponse, type AppQueryOptions } from ".";
 import type { WriteCategoryRequest } from "@finapp/schema";
 import type { InferResponseType } from "@finapp/client";
 
@@ -7,8 +7,9 @@ export const categoryQueryKey = ["category"] as const;
 
 export type Category = InferResponseType<typeof api.category.$get>[number];
 
-export function useQueryCategories() {
+export function useQueryCategories(options?: AppQueryOptions<Category>) {
   return useQuery({
+    ...options,
     queryKey: categoryQueryKey,
     queryFn: () => handleResponse(api.category.$get()),
   });

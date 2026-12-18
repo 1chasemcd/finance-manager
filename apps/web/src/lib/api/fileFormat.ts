@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, handleResponse } from ".";
+import { api, handleResponse, type AppQueryOptions } from ".";
 import type { WriteFileFormatRequest } from "@finapp/schema";
 import type { InferResponseType } from "@finapp/client";
 
@@ -7,8 +7,9 @@ export const fileFormatQueryKey = ["fileFormat"] as const;
 
 export type FileFormat = InferResponseType<typeof api.fileformat.$get>[number];
 
-export function useQueryFileFormats() {
+export function useQueryFileFormats(options?: AppQueryOptions<FileFormat>) {
   return useQuery({
+    ...options,
     queryKey: fileFormatQueryKey,
     queryFn: () => handleResponse(api.fileformat.$get()),
   });

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, handleResponse } from ".";
+import { api, handleResponse, type AppQueryOptions } from ".";
 import type { WriteSourceRequest } from "@finapp/schema";
 import type { InferResponseType } from "@finapp/client";
 
@@ -7,8 +7,9 @@ export const sourceQueryKey = ["source"] as const;
 
 export type Source = InferResponseType<typeof api.source.$get>[number];
 
-export function useQuerySources() {
+export function useQuerySources(options?: AppQueryOptions<Source>) {
   return useQuery({
+    ...options,
     queryKey: sourceQueryKey,
     queryFn: () => handleResponse(api.source.$get()),
   });
