@@ -1,31 +1,40 @@
-import { Box, Typography } from "@mui/material";
-import type { ReactNode } from "react";
+import { Box, Collapse, IconButton, Typography } from "@mui/material";
+import { useState, type ReactNode } from "react";
 import AppPaper from "./AppPaper";
+import { ExpandLess, ExpandMore } from "@mui/icons-material";
 
 interface PageSectionProps {
   title: string;
   children: ReactNode;
   noMargin?: true;
+  collapsible?: boolean;
 }
 
-export default function PageSection({ title, children, noMargin }: PageSectionProps) {
+export default function PageSection({ title, children, noMargin, collapsible }: PageSectionProps) {
+  const [collapsed, setCollapsed] = useState(false);
   return (
     <AppPaper>
       <Box
         sx={{
-          minHeight: 52,
+          minHeight: 51,
           display: "flex",
           alignItems: "center",
+          justifyContent: "space-between",
           p: 0.75,
-          borderBottom: 1,
-          borderColor: "divider",
         }}
       >
         <Typography variant="h6" sx={{ mx: 0.75 }}>
           {title}
         </Typography>
+        {collapsible && (
+          <IconButton size="small" onClick={() => setCollapsed((c) => !c)}>
+            {collapsed ? <ExpandMore /> : <ExpandLess />}
+          </IconButton>
+        )}
       </Box>
-      <Box sx={{ p: noMargin ? 0 : 2 }}>{children}</Box>
+      <Collapse in={!collapsed}>
+        <Box sx={{ p: noMargin ? 0 : 2, borderTop: 1, borderColor: "divider" }}>{children}</Box>
+      </Collapse>
     </AppPaper>
   );
 }

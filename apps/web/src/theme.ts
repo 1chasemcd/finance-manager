@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material";
+import type {} from "@mui/x-data-grid/themeAugmentation";
 
 export const theme = createTheme({
   palette: {
@@ -30,6 +31,11 @@ export const theme = createTheme({
           textAlign: "right",
           // width: "100%",
         },
+      },
+    },
+    MuiDataGrid: {
+      defaultProps: {
+        columnHeaderHeight: 52,
       },
     },
   },

@@ -14,31 +14,37 @@ const columns: GridColDef<Transaction>[] = [
     field: "summary",
     headerName: "Summary",
     flex: 3,
+    minWidth: 200,
   },
   {
     field: "date",
     headerName: "Date",
     flex: 1,
+    minWidth: 100,
   },
   {
     field: "amount",
     headerName: "Amount",
     flex: 1,
+    minWidth: 100,
   },
   {
     field: "categoryId",
     headerName: "Category",
     flex: 1,
+    minWidth: 100,
   },
   {
     field: "sourceId",
     headerName: "Source",
     flex: 1,
+    minWidth: 100,
   },
   {
     field: "batchId",
     headerName: "Batch",
     flex: 1,
+    minWidth: 100,
   },
 ];
 
@@ -61,13 +67,12 @@ export default function Transactions() {
     <Box
       sx={{
         display: "flex",
-        flexDirection: { xs: "column" },
+        flexDirection: { xs: "column-reverse", sm: "row" },
         gap: 2,
         width: "100%",
-        height: "100%",
+        height: { xs: "auto", sm: "100%" },
       }}
     >
-      <Filters />
       <DataGrid
         loading={isPending}
         rows={data?.transactions ?? []}
@@ -79,8 +84,11 @@ export default function Transactions() {
         paginationMode="server"
         paginationModel={pagination}
         onPaginationModelChange={setPagination}
-        slots={{}}
+        pageSizeOptions={[10, 25, 50]}
       />
+      <Box>
+        <Filters />
+      </Box>
     </Box>
   );
 }
