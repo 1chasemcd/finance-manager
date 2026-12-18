@@ -1,6 +1,11 @@
-import { useQueryTransactions, type Transaction } from "@/lib/api/transaction";
+import {
+  useQueryTransactions,
+  type SearchTransactionsRequestInput,
+  type Transaction,
+} from "@/lib/api/transaction";
 import { usePageHeader } from "@/lib/pageHeader";
-import { DataGrid, type GridColDef, type GridSortModel } from "@mui/x-data-grid";
+import { DataGrid, type GridColDef, type GridFilterModel } from "@mui/x-data-grid";
+import { useCallback, useMemo, useState } from "react";
 
 const columns: GridColDef<Transaction>[] = [
   {
@@ -35,21 +40,39 @@ const columns: GridColDef<Transaction>[] = [
   },
 ];
 
-const sortModel: GridSortModel = [{ field: "date", sort: "desc" }];
+type TransactionPaginationModel = SearchTransactionsRequestInput["pagination"];
+type TransactionFilterModel = SearchTransactionsRequestInput["filter"];
 
 export default function Transactions() {
   usePageHeader({ title: "Transactions" });
-  const { data, isPending } = useQueryTransactions({});
+
+  const [pagination, setPagination] = useState<TransactionPaginationModel>({
+    page: 0,
+    pageSize: 5,
+  });
+  const [filter, setFilter] = useState<TransactionFilterModel>({});
+
+  const onFilterChange = useCallback((_filterModel: GridFilterModel) => {
+    setFilter({}); // TODO
+  }, []);
+
+  const queryOptions = useMemo(() => ({ pagination, filter }), [pagination, filter]);
+  const { data, isPending } = useQueryTransactions(queryOptions);
+
   return (
     <>
       <DataGrid
         loading={isPending}
         rows={data?.transactions ?? []}
+        rowCount={data?.count ?? 703}
         columns={columns}
         disableColumnSorting
         disableColumnMenu
+        filterMode="server"
+        paginationModel={pagination}
+        onPaginationModelChange={setPagination}
+        onFilterModelChange={onFilterChange}
         slots={{}}
-        sortModel={sortModel}
       />
     </>
   );

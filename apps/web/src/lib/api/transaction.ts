@@ -4,13 +4,15 @@ import type { InferRequestType, InferResponseType } from "@finapp/client";
 
 export const transactionQueryKey = ["transaction"] as const;
 
-export type SearchTransactionsRequestInput = InferRequestType<typeof api.transaction.$get>["query"];
-export type TransactionsResponse = InferResponseType<typeof api.transaction.$get, 200>;
+export type SearchTransactionsRequestInput = InferRequestType<
+  typeof api.transaction.$query
+>["json"];
+export type TransactionsResponse = InferResponseType<typeof api.transaction.$query, 200>;
 export type Transaction = TransactionsResponse["transactions"][number];
 
-export function useQueryTransactions(query: SearchTransactionsRequestInput) {
+export function useQueryTransactions(json: SearchTransactionsRequestInput) {
   return useQuery({
-    queryKey: transactionQueryKey,
-    queryFn: () => handleResponse(api.transaction.$get({ query })),
+    queryKey: [...transactionQueryKey, json],
+    queryFn: () => handleResponse(api.transaction.$query({ json })),
   });
 }
