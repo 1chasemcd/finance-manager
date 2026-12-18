@@ -70,7 +70,7 @@ export default function Transactions() {
         flexDirection: { xs: "column-reverse", sm: "row" },
         gap: 2,
         width: "100%",
-        height: { xs: "auto", sm: "100%" },
+        height: { xs: "100%", sm: "100%" },
       }}
     >
       <DataGrid

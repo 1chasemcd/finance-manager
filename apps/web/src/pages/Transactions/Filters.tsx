@@ -10,6 +10,11 @@ const FilterContainer = styled(Box)(({ theme }) => ({
   display: "flex",
   gap: theme.spacing(2),
   flexDirection: "column",
+  padding: theme.spacing(2),
+  [theme.breakpoints.down("sm")]: {
+    maxHeight: "50vh",
+    overflow: "scroll",
+  },
 })) as typeof Box;
 
 const transactionFilterSchema = searchTransactionsSchema.shape.filter.unwrap();
@@ -23,7 +28,7 @@ export default function Filters() {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   return (
-    <PageSection title="Filters" collapsible={isMobile}>
+    <PageSection title="Filters" noMargin collapsible={isMobile}>
       <FilterContainer component="form">
         <TextField {...register("minAmount")} />
         <TextField {...register("maxAmount")} />
