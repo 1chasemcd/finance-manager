@@ -13,6 +13,10 @@ import { theme } from "@/theme.ts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient.ts";
 import { ToastProvider } from "./lib/toast/ToastProvider";
+import config from "@finapp/zod-config";
+import z from "zod";
+
+z.config(config);
 
 const rootElement = document.getElementById("root");
 
