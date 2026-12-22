@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, handleResponse, type AppQueryOptions } from ".";
-import type { WriteFileFormatRequest } from "@finapp/schema";
-import type { InferResponseType } from "@finapp/client";
+import type { InferRequestType, InferResponseType } from "@finapp/client";
 
 export const fileFormatQueryKey = ["fileFormat"] as const;
 
+type FileFormatToWrite = InferRequestType<typeof api.fileformat.$post>["json"];
 export type FileFormat = InferResponseType<typeof api.fileformat.$get>[number];
 
 export function useQueryFileFormats(options?: AppQueryOptions<FileFormat>) {
@@ -18,7 +18,7 @@ export function useQueryFileFormats(options?: AppQueryOptions<FileFormat>) {
 export function useCreateFileFormat() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (json: WriteFileFormatRequest) => handleResponse(api.fileformat.$post({ json })),
+    mutationFn: (json: FileFormatToWrite) => handleResponse(api.fileformat.$post({ json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: fileFormatQueryKey });
       queryClient.setQueryData([...fileFormatQueryKey, data.id], { canDelete: true, ...data });
@@ -32,7 +32,7 @@ export function useCreateFileFormat() {
 export function useUpdateFileFormat() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, json }: { id: number; json: WriteFileFormatRequest }) =>
+    mutationFn: ({ id, json }: { id: number; json: FileFormatToWrite }) =>
       handleResponse(api.fileformat[":id"].$put({ param: { id: id.toString() }, json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: fileFormatQueryKey });

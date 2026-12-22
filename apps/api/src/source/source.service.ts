@@ -1,7 +1,6 @@
 import { ok } from "@finapp/result";
 import type { SourceRepository } from "./source.repository";
-import type { WriteSourceRequest } from "@finapp/schema";
-import { normalizeProp } from "@/core/helpers";
+import type { SourceToWrite } from "./source.types";
 
 export class SourceService {
   constructor(private readonly sources: SourceRepository) {}
@@ -14,16 +13,14 @@ export class SourceService {
     return this.sources.byId(id);
   }
 
-  create(request: WriteSourceRequest) {
-    normalizeProp(request, "fileFormatId");
-    return this.sources.create(request);
+  create(source: SourceToWrite) {
+    return this.sources.create(source);
   }
 
-  async update(id: number, request: WriteSourceRequest) {
-    normalizeProp(request, "fileFormatId");
-    const result = await this.sources.update(id, request);
+  async update(id: number, source: SourceToWrite) {
+    const result = await this.sources.update(id, source);
     if (result.isErr) return result;
-    return ok({ id, ...request });
+    return ok({ id, ...source });
   }
 
   delete(id: number) {

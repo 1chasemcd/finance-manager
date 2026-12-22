@@ -3,7 +3,6 @@ import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
 import { fileFormatAutocomplete, userAutocomplete } from "@/lib/autocompletePoviders";
-import { writeSourceSchema, type WriteSourceRequest } from "@finapp/schema";
 import {
   Alert,
   Box,
@@ -18,17 +17,8 @@ import {
 } from "@mui/material";
 import { Controller, useWatch, type Control } from "react-hook-form";
 import { useEffect, useId } from "react";
-import z from "zod";
-
-const writeSourceFormSchema = writeSourceSchema
-  .extend({ sourceType: z.enum(["manual", "import"]) })
-  .superRefine((data, ctx) => {
-    if (data.sourceType === "import" && data.fileFormatId == null)
-      ctx.addIssue({ code: "custom", message: "Field is required", path: ["fileFormatId"] });
-  })
-  .transform(({ sourceType, ...rest }) => rest);
-
-export type WriteSourceFormData = z.input<typeof writeSourceFormSchema>;
+import { writeSourceSchema, type WriteSourceFormData } from "@/lib/schema/source";
+import type { SourceToWrite } from "@/lib/api/source";
 
 function ArchivedAlert({
   isArchived,
@@ -56,7 +46,7 @@ function SourceTypeSelect({
   control,
   disabled,
 }: {
-  control: Control<WriteSourceFormData, unknown, WriteSourceRequest>;
+  control: Control<WriteSourceFormData, unknown, SourceToWrite>;
   disabled?: boolean | undefined;
 }) {
   const labelId = useId();
@@ -107,10 +97,10 @@ const HorizontalFieldBox = styled(Box)(({ theme }) => ({
 export default function SourceForm({
   controls,
 }: {
-  controls: AppFormDialogControls<WriteSourceRequest, WriteSourceFormData>;
+  controls: AppFormDialogControls<SourceToWrite, WriteSourceFormData>;
 }) {
   const form = useAppForm({
-    schema: writeSourceFormSchema,
+    schema: writeSourceSchema,
     defaultValues: { sourceType: "import" },
   });
   const { register, registerAC, setValue, control } = form;

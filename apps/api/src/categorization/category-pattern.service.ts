@@ -1,5 +1,5 @@
 import type { CategoryPatternRepository } from "./category-pattern.repository";
-import type { WriteCategoryPatternRequest } from "@finapp/schema";
+import type { CategoryPatternToCreate } from "./category-pattern.types";
 
 export class CategoryPatternService {
   constructor(private readonly categoryPatterns: CategoryPatternRepository) {}
@@ -8,8 +8,8 @@ export class CategoryPatternService {
     return this.categoryPatterns.all();
   }
 
-  create(request: WriteCategoryPatternRequest) {
-    return this.categoryPatterns.create(request);
+  create(categoryPattern: CategoryPatternToCreate) {
+    return this.categoryPatterns.create(categoryPattern);
   }
 
   async delete(id: number) {

@@ -1,13 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, handleResponse } from ".";
-import type z from "zod";
-import type { inviteUserSchema } from "@finapp/schema";
+import type { InferRequestType, InferResponseType } from "@finapp/client";
 
-type InviteUserRequestData = z.infer<typeof inviteUserSchema>;
+type InviteUserRequestData = InferRequestType<typeof api.account.invite.$post>["json"];
 
-type AccountResponse = Awaited<ReturnType<typeof api.account.$get>>;
-
-export type AccountInfo = Awaited<ReturnType<AccountResponse["json"]>>;
+export type AccountInfo = InferResponseType<typeof api.account.$get>;
 export type AccountUser = AccountInfo["me"];
 export type PendingInvite = NonNullable<AccountInfo["pendingInvite"]>;
 

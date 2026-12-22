@@ -1,11 +1,11 @@
 import type { TransactionRepository } from "./transaction.repository";
-import type { SearchTransactionsRequest } from "@finapp/schema";
+import type { TransactionQuery } from "./transaction.types";
 
 export class TransactionService {
   constructor(private readonly transactions: TransactionRepository) {}
 
-  search(request: SearchTransactionsRequest) {
-    return this.transactions.search(request);
+  query(query: TransactionQuery) {
+    return this.transactions.query(query);
   }
 
   get(id: number) {

@@ -5,7 +5,7 @@ export interface Batch {
   type: "upload" | "manual";
 }
 
-export interface CreateBatchInput {
+export interface BatchToCreate {
   userId: number;
   type: "upload" | "manual";
 }

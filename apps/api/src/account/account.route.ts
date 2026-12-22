@@ -1,8 +1,9 @@
 import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
-import { idSchema, inviteUserSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 import { invalidOperationResponse } from "@/core/invalid-operation";
+import { idSchema } from "@/core/schema";
+import { inviteUserSchema } from "./account.types";
 
 export const accountRoutes = router()
   .get("/", async (c) => {

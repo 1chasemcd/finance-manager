@@ -1,9 +1,10 @@
 import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
-import { writeCategorySchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 import { problemResponse, PT } from "@/core/problems";
 import { invalidOperationResponse } from "@/core/invalid-operation";
+import { writeCategorySchema } from "./category.types";
+import { idSchema } from "@/core/schema";
 
 const duplicateNameResponse = problemResponse(409, {
   type: PT.category.duplicatename,
@@ -23,8 +24,8 @@ export const categoryRoutes = router()
     return c.json(all, 200);
   })
   .post("/", appValidator("json", writeCategorySchema), async (c) => {
-    const writeCategoryRequest = c.req.valid("json");
-    const result = await c.var.categoryService().create(writeCategoryRequest);
+    const category = c.req.valid("json");
+    const result = await c.var.categoryService().create(category);
     return match(result, {
       Ok: (x) => c.json(x, 201),
       DuplicateNameErr: c.json(...duplicateNameResponse),
@@ -36,8 +37,8 @@ export const categoryRoutes = router()
     appValidator("json", writeCategorySchema),
     async (c) => {
       const { id } = c.req.valid("param");
-      const writeCategoryRequest = c.req.valid("json");
-      const result = await c.var.categoryService().update(id, writeCategoryRequest);
+      const category = c.req.valid("json");
+      const result = await c.var.categoryService().update(id, category);
       return match(result, {
         Ok: (x) => c.json(x, 200),
         InvalidOperationErr: c.json(...invalidOperationResponse),

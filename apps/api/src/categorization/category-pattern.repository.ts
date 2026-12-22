@@ -1,6 +1,9 @@
 import { err, match, ok, type Result } from "@finapp/result";
-import type { CategoryPattern, DuplicatePatternErr } from "./category-pattern.types";
-import type { WriteCategoryPatternRequest } from "@finapp/schema";
+import type {
+  CategoryPattern,
+  DuplicatePatternErr,
+  CategoryPatternToCreate,
+} from "./category-pattern.types";
 import type { Db } from "@/db/client";
 import { handleSqliteConstraintError } from "@/db/errors";
 import { categoryPatterns } from "@/db/schema";
@@ -14,7 +17,7 @@ const duplicatePatternErr = () => err("DuplicatePatternErr");
 export interface CategoryPatternRepository {
   all(): Promise<CategoryPattern[]>;
   create(
-    input: WriteCategoryPatternRequest,
+    categorypattern: CategoryPatternToCreate,
   ): Promise<Result<CategoryPattern, DuplicatePatternErr | InvalidOperationErr>>;
   delete(id: number): Promise<Result>;
 }
@@ -32,13 +35,13 @@ export class CategoryPatternDrizzleRepository implements CategoryPatternReposito
     });
   }
 
-  async create(input: WriteCategoryPatternRequest) {
+  async create(categorypattern: CategoryPatternToCreate) {
     const { groupId: _, ...returningColumns } = getColumns(categoryPatterns);
 
     const result = await handleSqliteConstraintError(() =>
       this.db
         .insert(categoryPatterns)
-        .values({ groupId: this.groupId, ...input })
+        .values({ groupId: this.groupId, ...categorypattern })
         .returning(returningColumns),
     );
 

@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, handleResponse } from ".";
-import type { WriteCategoryPatternRequest } from "@finapp/schema";
-import type { InferResponseType } from "@finapp/client";
+import type { InferRequestType, InferResponseType } from "@finapp/client";
 
 export const categoryPatternQueryKey = ["categoryPattern"] as const;
 
+type CategoryPatternToWrite = InferRequestType<typeof api.categorypattern.$post>["json"];
 export type CategoryPattern = InferResponseType<typeof api.categorypattern.$get>[number];
 
 export function useQueryCategoryPatterns() {
@@ -17,7 +17,7 @@ export function useQueryCategoryPatterns() {
 export function useCreateCategoryPattern() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (json: WriteCategoryPatternRequest) =>
+    mutationFn: (json: CategoryPatternToWrite) =>
       handleResponse(api.categorypattern.$post({ json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: categoryPatternQueryKey });

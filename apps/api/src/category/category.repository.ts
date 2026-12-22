@@ -1,6 +1,5 @@
 import { err, match, ok, type Result } from "@finapp/result";
-import type { Category, DuplicateNameErr, InUseErr } from "./category.types";
-import type { WriteCategoryRequest } from "@finapp/schema";
+import type { Category, DuplicateNameErr, InUseErr, CategoryToWrite } from "./category.types";
 import type { Db } from "@/db/client";
 import { handleSqliteConstraintError } from "@/db/errors";
 import { categories } from "@/db/schema";
@@ -15,10 +14,10 @@ const inUseErr = () => err("InUseErr");
 export interface CategoryRepository {
   all(): Promise<Category[]>;
   byId(id: number): Promise<Category | undefined>;
-  create(input: WriteCategoryRequest): Promise<Result<Category, DuplicateNameErr>>;
+  create(category: CategoryToWrite): Promise<Result<Category, DuplicateNameErr>>;
   update(
     id: number,
-    input: WriteCategoryRequest,
+    category: CategoryToWrite,
   ): Promise<Result<void, DuplicateNameErr | InvalidOperationErr>>;
   delete(id: number): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
@@ -43,13 +42,13 @@ export class CategoryDrizzleRepository implements CategoryRepository {
     });
   }
 
-  async create(input: WriteCategoryRequest) {
+  async create(category: CategoryToWrite) {
     const { groupId: _, ...returningColumns } = getColumns(categories);
 
     const result = await handleSqliteConstraintError(() =>
       this.db
         .insert(categories)
-        .values({ groupId: this.groupId, ...input })
+        .values({ groupId: this.groupId, ...category })
         .returning(returningColumns),
     );
 
@@ -60,11 +59,11 @@ export class CategoryDrizzleRepository implements CategoryRepository {
     });
   }
 
-  async update(id: number, input: WriteCategoryRequest) {
+  async update(id: number, category: CategoryToWrite) {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .update(categories)
-        .set(input)
+        .set(category)
         .where(and(eq(categories.groupId, this.groupId), eq(categories.id, id))),
     );
 

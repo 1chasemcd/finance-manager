@@ -1,11 +1,5 @@
 import type { Db } from "@/db/client";
-import type {
-  Budget,
-  DateOrderErr,
-  DateRangeErr,
-  InUseErr,
-  WriteBudgetInput,
-} from "./budget.types";
+import type { Budget, DateOrderErr, DateRangeErr, InUseErr, BudgetToWrite } from "./budget.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import { budgetDates, budgets } from "@/db/schema";
 import { and, eq, gt, lt, max, min, or, sql } from "drizzle-orm";
@@ -22,11 +16,11 @@ export interface BudgetRepository {
   byId(id: number): Promise<Budget | undefined>;
   all(): Promise<Budget[]>;
   create(
-    input: WriteBudgetInput,
+    budget: BudgetToWrite,
   ): Promise<Result<Budget, DateOrderErr | DateRangeErr | InvalidOperationErr>>;
   update(
     id: number,
-    input: WriteBudgetInput,
+    budget: BudgetToWrite,
   ): Promise<Result<void, DateOrderErr | DateRangeErr | InvalidOperationErr>>;
   delete(id: number): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
@@ -65,8 +59,8 @@ export class BudgetDrizzleRepository implements BudgetRepository {
     return this.selectBudgets().where(eq(budgets.groupId, this.groupId)) as Promise<Budget[]>;
   }
 
-  async create(input: WriteBudgetInput) {
-    const { name, startDate, endDate } = input;
+  async create(budget: BudgetToWrite) {
+    const { name, startDate, endDate } = budget;
 
     if (!datesAreOrdered(startDate, endDate)) return dateOrderErr();
     if (!datesAreWithinTwoYears(startDate, endDate)) return dateRangeErr();
@@ -108,14 +102,14 @@ export class BudgetDrizzleRepository implements BudgetRepository {
     );
 
     return match(result, {
-      Ok: ([[row]]) => ok({ ...input, ...required(row) }),
+      Ok: ([[row]]) => ok({ ...budget, ...required(row) }),
       UniqueErr: invalidOperationErr,
       Default: never,
     });
   }
 
-  async update(id: number, input: WriteBudgetInput) {
-    const { name, startDate, endDate } = input;
+  async update(id: number, budget: BudgetToWrite) {
+    const { name, startDate, endDate } = budget;
 
     if (!datesAreOrdered(startDate, endDate)) return dateOrderErr();
     if (!datesAreWithinTwoYears(startDate, endDate)) return dateRangeErr();

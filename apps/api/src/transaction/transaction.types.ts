@@ -1,3 +1,25 @@
+import { plainDateSchema } from "@/core/schema";
+import z from "zod";
+
+export const queryTransactionsSchema = z.object({
+  pagination: z.object({
+    page: z.int().min(0),
+    pageSize: z.int().min(1).max(100),
+  }),
+  filter: z
+    .object({
+      minDate: plainDateSchema.optional(),
+      maxDate: plainDateSchema.optional(),
+      minAmount: z.number().optional(),
+      maxAmount: z.number().optional(),
+      categoryId: z.int().optional(),
+      sourceId: z.int().optional(),
+    })
+    .optional(),
+});
+
+export type TransactionQuery = z.infer<typeof queryTransactionsSchema>;
+
 export interface Transaction {
   id: number;
   date: Temporal.PlainDate;
@@ -9,7 +31,7 @@ export interface Transaction {
   sourceId: number;
 }
 
-export interface CreateTransactionInput {
+export interface TransactionToCreate {
   date: Temporal.PlainDate;
   amount: number;
   summary?: string | null | undefined;
@@ -19,21 +41,7 @@ export interface CreateTransactionInput {
   sourceId: number;
 }
 
-export interface SearchTransactionsInput {
-  pagination: { page: number; pageSize: number };
-  filter?:
-    | {
-        minDate?: Temporal.PlainDate | undefined;
-        maxDate?: Temporal.PlainDate | undefined;
-        minAmount?: number | undefined;
-        maxAmount?: number | undefined;
-        categoryId?: number | undefined;
-        sourceId?: number | undefined;
-      }
-    | undefined;
-}
-
-export interface TransactionList {
+export interface TransactionQueryResponse {
   transactions: Transaction[];
   count: number;
 }

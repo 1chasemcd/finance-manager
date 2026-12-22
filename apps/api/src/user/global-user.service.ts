@@ -1,7 +1,7 @@
 import type { GlobalUserRepository } from "@/user/global-user.repository";
 import type { GlobalGroupRepository } from "../group/global-group.repository";
 
-interface OnboardUserInput {
+interface UserOnboardData {
   email: string;
   name: string | undefined;
   sub: string;
@@ -17,15 +17,15 @@ export class GlobalUserService {
     return this.users.bySubject(sub);
   }
 
-  async onboardUser(input: OnboardUserInput) {
-    const { firstName, lastName } = splitName(input.name);
+  async onboardUser(user: UserOnboardData) {
+    const { firstName, lastName } = splitName(user.name);
 
     const groupId = await this.groups.create();
     return this.users.create({
-      email: input.email,
+      email: user.email,
       firstName,
       lastName,
-      subject: input.sub,
+      subject: user.sub,
       groupId,
     });
   }

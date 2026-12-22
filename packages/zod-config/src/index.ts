@@ -1,6 +1,6 @@
-import z from "zod";
+import type z from "zod";
 
-z.config({
+const config: Partial<z.core.$ZodConfig> = {
   customError: (issue) => {
     if (issue.code === "too_small" && issue.origin === "string") {
       if (issue.minimum === 1) return "Field is required";
@@ -16,4 +16,6 @@ z.config({
 
     return undefined;
   },
-});
+};
+
+export default config;

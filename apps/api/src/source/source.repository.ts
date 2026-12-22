@@ -1,5 +1,9 @@
-import type { WriteSourceRequest } from "@finapp/schema";
-import { type DuplicateNameErr, type InUseErr, type Source } from "./source.types";
+import {
+  type DuplicateNameErr,
+  type InUseErr,
+  type Source,
+  type SourceToWrite,
+} from "./source.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import type { Db } from "@/db/client";
 import { sources } from "@/db/schema";
@@ -15,12 +19,10 @@ const duplicateNameErr = () => err("DuplicateNameErr");
 export interface SourceRepository {
   byId(id: number): Promise<Source | undefined>;
   all(): Promise<Source[]>;
-  create(
-    input: WriteSourceRequest,
-  ): Promise<Result<Source, DuplicateNameErr | InvalidOperationErr>>;
+  create(source: SourceToWrite): Promise<Result<Source, DuplicateNameErr | InvalidOperationErr>>;
   update(
     id: number,
-    input: WriteSourceRequest,
+    source: SourceToWrite,
   ): Promise<Result<void, DuplicateNameErr | InvalidOperationErr>>;
   delete(id: number): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
@@ -45,13 +47,13 @@ export class SourceDrizzleRepository implements SourceRepository {
     });
   }
 
-  async create(input: WriteSourceRequest) {
+  async create(source: SourceToWrite) {
     const { groupId: _, ...returningColumns } = getColumns(sources);
 
     const result = await handleSqliteConstraintError(() =>
       this.db
         .insert(sources)
-        .values({ groupId: this.groupId, ...input })
+        .values({ groupId: this.groupId, ...source })
         .returning(returningColumns),
     );
 
@@ -63,11 +65,11 @@ export class SourceDrizzleRepository implements SourceRepository {
     });
   }
 
-  async update(id: number, input: WriteSourceRequest) {
+  async update(id: number, source: SourceToWrite) {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .update(sources)
-        .set(input)
+        .set(source)
         .where(and(eq(sources.groupId, this.groupId), eq(sources.id, id))),
     );
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createAppHarness } from "../test-utils/app-harness";
-import type { TransactionList } from "@/transaction/transaction.types";
 import { unwrapResponse } from "../test-utils/unwrap";
+import type { TransactionQueryResponse } from "@/transaction/transaction.types";
 
 const { app, register } = createAppHarness();
 
@@ -13,7 +13,7 @@ describe("/api/transaction", () => {
     const authedApp = app.auth(token);
 
     expect(
-      await unwrapResponse<TransactionList>(
+      await unwrapResponse<TransactionQueryResponse>(
         authedApp.query("/api/transaction", { pagination: { page: 0, pageSize: 1 } }),
       ),
     ).toEqual({

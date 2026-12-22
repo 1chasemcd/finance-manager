@@ -1,5 +1,5 @@
 import type { Db } from "@/db/client";
-import type { Batch, CreateBatchInput } from "./batch.types";
+import type { Batch, BatchToCreate } from "./batch.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import { handleSqliteConstraintError } from "@/db/errors";
 import { getColumns } from "drizzle-orm";
@@ -10,7 +10,7 @@ import { never, required } from "@/core/helpers";
 export interface BatchRepository {
   byId(id: number): Promise<Batch | undefined>;
   all(): Promise<Batch[]>;
-  create(input: CreateBatchInput): Promise<Result<Batch>>;
+  create(batch: BatchToCreate): Promise<Result<Batch>>;
 }
 
 export class BatchDrizzleRepository implements BatchRepository {
@@ -33,13 +33,13 @@ export class BatchDrizzleRepository implements BatchRepository {
     });
   }
 
-  async create(input: CreateBatchInput) {
+  async create(batch: BatchToCreate) {
     const { groupId: _, ...returningColumns } = getColumns(batches);
 
     const result = await handleSqliteConstraintError(() =>
       this.db
         .insert(batches)
-        .values({ groupId: this.groupId, ...input })
+        .values({ groupId: this.groupId, ...batch })
         .returning(returningColumns),
     );
     return match(result, {

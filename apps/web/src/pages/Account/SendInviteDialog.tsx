@@ -1,5 +1,4 @@
 import { useSendInvite } from "@/lib/api/account";
-import { inviteUserSchema } from "@finapp/schema";
 import {
   Dialog,
   DialogTitle,
@@ -15,6 +14,7 @@ import { useState } from "react";
 import z from "zod";
 import { useAppForm } from "@/lib/appForm";
 import { toast } from "@/lib/toast";
+import { inviteUserSchema } from "@/lib/schema/invite";
 
 type InviteUserRequestData = z.infer<typeof inviteUserSchema>;
 

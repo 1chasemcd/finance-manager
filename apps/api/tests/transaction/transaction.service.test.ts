@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { TransactionService } from "@/transaction/transaction.service";
-import type { SearchTransactionsRequest } from "@finapp/schema";
 import { createInMemoryDataHarness } from "../test-utils/inmemory-data-harness";
+import type { TransactionQuery } from "@/transaction/transaction.types";
 
-function search(filter: SearchTransactionsRequest["filter"] = {}): SearchTransactionsRequest {
+function search(filter: TransactionQuery["filter"] = {}): TransactionQuery {
   return { pagination: { page: 0, pageSize: 50 }, filter };
 }
 
@@ -52,7 +52,7 @@ describe("TransactionService.search", () => {
     const earliest = await seedTransaction({ date: "2026-01-01" });
     const latest = await seedTransaction({ date: "2026-02-01" });
 
-    expect(await sut.search(search())).toEqual({
+    expect(await sut.query(search())).toEqual({
       count: 2,
       transactions: [latest, earliest],
     });
@@ -63,7 +63,7 @@ describe("TransactionService.search", () => {
     await seedTransaction({ date: "2026-01-01" });
     const latest = await seedTransaction({ date: "2026-02-01" });
 
-    expect(await sut.search(search({ minDate: Temporal.PlainDate.from("2026-01-05") }))).toEqual({
+    expect(await sut.query(search({ minDate: Temporal.PlainDate.from("2026-01-05") }))).toEqual({
       count: 1,
       transactions: [latest],
     });

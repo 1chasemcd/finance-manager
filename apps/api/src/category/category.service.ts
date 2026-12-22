@@ -1,6 +1,6 @@
 import { ok } from "@finapp/result";
 import type { CategoryRepository } from "./category.repository";
-import type { WriteCategoryRequest } from "@finapp/schema";
+import type { CategoryToWrite } from "./category.types";
 
 export class CategoryService {
   constructor(private readonly categories: CategoryRepository) {}
@@ -9,15 +9,15 @@ export class CategoryService {
     return this.categories.all();
   }
 
-  create(request: WriteCategoryRequest) {
-    return this.categories.create(request);
+  create(category: CategoryToWrite) {
+    return this.categories.create(category);
   }
 
-  async update(id: number, request: WriteCategoryRequest) {
-    const result = await this.categories.update(id, request);
+  async update(id: number, category: CategoryToWrite) {
+    const result = await this.categories.update(id, category);
     if (result.isErr) return result;
 
-    return ok({ id, ...request });
+    return ok({ id, ...category });
   }
 
   delete(id: number) {

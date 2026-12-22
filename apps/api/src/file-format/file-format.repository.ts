@@ -1,6 +1,5 @@
 import { err, match, ok, type Result } from "@finapp/result";
-import type { DuplicateNameErr, FileFormat } from "./file-format.types";
-import type { WriteFileFormatRequest } from "@finapp/schema";
+import type { DuplicateNameErr, FileFormat, FileFormatToWrite } from "./file-format.types";
 import type { Db } from "@/db/client";
 import { handleSqliteConstraintError } from "@/db/errors";
 import { fileFormats } from "@/db/schema";
@@ -14,10 +13,10 @@ const duplicateNameErr = () => err("DuplicateNameErr");
 export interface FileFormatRepository {
   all(): Promise<FileFormat[]>;
   byId(id: number): Promise<FileFormat | undefined>;
-  create(input: WriteFileFormatRequest): Promise<Result<FileFormat, DuplicateNameErr>>;
+  create(fileformat: FileFormatToWrite): Promise<Result<FileFormat, DuplicateNameErr>>;
   update(
     id: number,
-    input: WriteFileFormatRequest,
+    fileformat: FileFormatToWrite,
   ): Promise<Result<void, DuplicateNameErr | InvalidOperationErr>>;
   delete(id: number): Promise<Result>;
 }
@@ -42,13 +41,13 @@ export class FileFormatDrizzleRepository implements FileFormatRepository {
     });
   }
 
-  async create(input: WriteFileFormatRequest) {
+  async create(fileformat: FileFormatToWrite) {
     const { groupId: _, ...returningColumns } = getColumns(fileFormats);
 
     const result = await handleSqliteConstraintError(() =>
       this.db
         .insert(fileFormats)
-        .values({ groupId: this.groupId, ...input })
+        .values({ groupId: this.groupId, ...fileformat })
         .returning(returningColumns),
     );
 
@@ -59,11 +58,11 @@ export class FileFormatDrizzleRepository implements FileFormatRepository {
     });
   }
 
-  async update(id: number, input: WriteFileFormatRequest) {
+  async update(id: number, fileformat: FileFormatToWrite) {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .update(fileFormats)
-        .set(input)
+        .set(fileformat)
         .where(and(eq(fileFormats.groupId, this.groupId), eq(fileFormats.id, id))),
     );
 

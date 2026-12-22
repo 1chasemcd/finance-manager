@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, handleResponse, type AppQueryOptions } from ".";
-import type { WriteCategoryRequest } from "@finapp/schema";
-import type { InferResponseType } from "@finapp/client";
+import type { InferRequestType, InferResponseType } from "@finapp/client";
 
 export const categoryQueryKey = ["category"] as const;
 
+type CategoryToWrite = InferRequestType<typeof api.category.$post>["json"];
 export type Category = InferResponseType<typeof api.category.$get>[number];
 
 export function useQueryCategories(options?: AppQueryOptions<Category>) {
@@ -18,7 +18,7 @@ export function useQueryCategories(options?: AppQueryOptions<Category>) {
 export function useCreateCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (json: WriteCategoryRequest) => handleResponse(api.category.$post({ json })),
+    mutationFn: (json: CategoryToWrite) => handleResponse(api.category.$post({ json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: categoryQueryKey });
       queryClient.setQueryData([...categoryQueryKey, data.id], { canDelete: true, ...data });
@@ -32,7 +32,7 @@ export function useCreateCategory() {
 export function useUpdateCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, json }: { id: number; json: WriteCategoryRequest }) =>
+    mutationFn: ({ id, json }: { id: number; json: CategoryToWrite }) =>
       handleResponse(api.category[":id"].$put({ param: { id: id.toString() }, json })),
     onSuccess: async (data) => {
       await queryClient.cancelQueries({ queryKey: categoryQueryKey });

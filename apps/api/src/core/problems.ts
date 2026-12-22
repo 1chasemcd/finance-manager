@@ -1,4 +1,3 @@
-import type { ProblemDetails } from "@finapp/schema";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 type URN = `urn:${string}`;
@@ -26,6 +25,19 @@ export const PT = {
   },
   fileformat: { duplicatename: "urn:err:fileformat:duplicate-name" },
 } satisfies URNCollection;
+
+interface IssueDetail {
+  code: string;
+  message: string;
+  path: (string | number)[];
+}
+
+export interface ProblemDetails {
+  type: URN;
+  title: string;
+  detail?: string;
+  issues?: IssueDetail[];
+}
 
 export function problemResponse<
   const T extends ProblemDetails,

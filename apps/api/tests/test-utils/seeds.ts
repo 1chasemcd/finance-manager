@@ -1,18 +1,11 @@
 import { beforeEach } from "vitest";
-import type { CreateUserInput, User } from "@/user/user.types";
+import type { User, UserToCreate } from "@/user/user.types";
 import { unwrap } from "./unwrap";
-import type {
-  WriteSourceRequest,
-  WriteCategoryPatternRequest,
-  WriteCategoryRequest,
-  WriteFileFormatRequest,
-} from "@finapp/schema";
-import type { FileFormat } from "@/file-format/file-format.types";
-import type { Category } from "@/category/category.types";
-import type { Batch, CreateBatchInput } from "@/batch/batch.types";
+import type { FileFormat, FileFormatToWrite } from "@/file-format/file-format.types";
+import type { Category, CategoryToWrite } from "@/category/category.types";
+import type { Batch, BatchToCreate } from "@/batch/batch.types";
 import type { Budget } from "@/budget/budget.types";
-import type { CreateTransactionInput } from "@/transaction/transaction.types";
-import type { Source } from "@/source/source.types";
+import type { Source, SourceToWrite } from "@/source/source.types";
 import type { BatchRepository } from "@/batch/batch.repository";
 import type { BudgetRepository } from "@/budget/budget.repository";
 import type { BudgetCategoryRepository } from "@/budget/budget-category.repository";
@@ -23,6 +16,8 @@ import type { GlobalUserRepository } from "@/user/global-user.repository";
 import type { SourceRepository } from "@/source/source.repository";
 import type { TransactionRepository } from "@/transaction/transaction.repository";
 import type { GroupId } from "@/group/group.types";
+import type { CategoryPatternToCreate } from "@/categorization/category-pattern.types";
+import type { TransactionToCreate } from "@/transaction/transaction.types";
 
 export interface DataSeedDeps {
   groupId: GroupId;
@@ -47,7 +42,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
   });
 
   const seeds = {
-    seedUser: async (data: Partial<CreateUserInput> = {}) => {
+    seedUser: async (data: Partial<UserToCreate> = {}) => {
       const uniqueId = `$${deps.groupId.toString()}-${(counter++).toString()}`;
       return unwrap(
         await deps.globalUsers.create({
@@ -59,7 +54,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
         }),
       );
     },
-    seedFileFormat: async (data: Partial<WriteFileFormatRequest> = {}) => {
+    seedFileFormat: async (data: Partial<FileFormatToWrite> = {}) => {
       return unwrap(
         await deps.fileFormats.create({
           name: data.name ?? `format-${(counter++).toString()}`,
@@ -74,7 +69,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
     },
     seedSource: async (
       data: { user?: User; fileFormat?: FileFormat } & Partial<
-        Omit<WriteSourceRequest, "ownerId" | "fileFormatId">
+        Omit<SourceToWrite, "ownerId" | "fileFormatId">
       > = {},
     ) => {
       const user = data.user ?? (await seeds.seedUser());
@@ -83,7 +78,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
         await deps.sources.create({
           name: data.name ?? `source-${(counter++).toString()}`,
           ownerId: user.id,
-          fileFormatId: data.fileFormat?.id,
+          fileFormatId: data.fileFormat?.id ?? null,
           archived: data.archived ?? false,
         }),
       );
@@ -93,7 +88,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
 
       return result;
     },
-    seedCategory: async (data: Partial<WriteCategoryRequest> = {}) => {
+    seedCategory: async (data: Partial<CategoryToWrite> = {}) => {
       const result = unwrap(
         await deps.categories.create({
           name: data.name ?? `category-${(counter++).toString()}`,
@@ -103,7 +98,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
       return result;
     },
     seedCategoryPattern: async (
-      data: { category?: Category } & Partial<Omit<WriteCategoryPatternRequest, "categoryId">> = {},
+      data: { category?: Category } & Partial<Omit<CategoryPatternToCreate, "categoryId">> = {},
     ) => {
       data.category ??= await seeds.seedCategory();
       return unwrap(
@@ -116,7 +111,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
     seedBatch: async (
       data: {
         user?: User;
-      } & Partial<Omit<CreateBatchInput, "userId">> = {},
+      } & Partial<Omit<BatchToCreate, "userId">> = {},
     ) => {
       data.user ??= await seeds.seedUser();
 
@@ -172,7 +167,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
         category?: Category;
         date?: Temporal.PlainDateLike;
       } & Partial<
-        Omit<CreateTransactionInput, "sourceId" | "categoryId" | "batchId" | "budgetId" | "date">
+        Omit<TransactionToCreate, "sourceId" | "categoryId" | "batchId" | "budgetId" | "date">
       > = {},
     ) => {
       const batch = data.batch ?? (await seeds.seedBatch());

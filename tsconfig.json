@@ -7,7 +7,7 @@
     { "path": "./packages/client" },
     { "path": "./packages/container" },
     { "path": "./packages/result" },
-    { "path": "./packages/schema" }
+    { "path": "./packages/zod-config" }
   ],
   "compilerOptions": {
     "noEmit": true

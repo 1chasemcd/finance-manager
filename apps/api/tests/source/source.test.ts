@@ -20,6 +20,7 @@ describe("/api/source", () => {
     const added = await unwrapResponse<Source>(
       aliceApp.post("/api/source", {
         name: "Test",
+        fileFormatId: null,
         ownerId,
       }),
     );

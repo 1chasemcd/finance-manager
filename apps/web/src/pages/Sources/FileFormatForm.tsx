@@ -1,7 +1,6 @@
 import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
-import { writeFileFormatSchema, type WriteFileFormatRequest } from "@finapp/schema";
 import {
   Box,
   FormControl,
@@ -12,6 +11,10 @@ import {
   TextField,
 } from "@mui/material";
 import { Controller, type Control } from "react-hook-form";
+import { writeFileFormatSchema } from "@/lib/schema/source";
+import type z from "zod";
+
+type WriteFileFormatRequest = z.infer<typeof writeFileFormatSchema>;
 
 function AmountSignSelect({
   control,

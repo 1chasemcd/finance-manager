@@ -1,5 +1,4 @@
 import z from "zod";
-import { plainDateSchema } from "./core.schema";
 
 export const searchTransactionsSchema = z.object({
   pagination: z.object({
@@ -8,8 +7,8 @@ export const searchTransactionsSchema = z.object({
   }),
   filter: z
     .object({
-      minDate: plainDateSchema.optional(),
-      maxDate: plainDateSchema.optional(),
+      minDate: z.string().optional(),
+      maxDate: z.string().optional(),
       minAmount: z.number().optional(),
       maxAmount: z.number().optional(),
       categoryId: z.int().optional(),
@@ -17,5 +16,3 @@ export const searchTransactionsSchema = z.object({
     })
     .optional(),
 });
-
-export type SearchTransactionsRequest = z.infer<typeof searchTransactionsSchema>;

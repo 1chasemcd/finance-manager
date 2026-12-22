@@ -1,9 +1,10 @@
 import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
-import { writeCategoryPatternSchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 import { problemResponse, PT } from "@/core/problems";
 import { invalidOperationResponse } from "@/core/invalid-operation";
+import { idSchema } from "@/core/schema";
+import { createCategoryPatternSchema } from "./category-pattern.types";
 
 const duplicatePatternResponse = problemResponse(409, {
   type: PT.category.duplicatepattern,
@@ -16,9 +17,9 @@ export const categoryPatternRoutes = router()
     const all = await c.var.categoryPatternService().all();
     return c.json(all, 200);
   })
-  .post("/", appValidator("json", writeCategoryPatternSchema), async (c) => {
-    const writeCategoryPatternRequest = c.req.valid("json");
-    const result = await c.var.categoryPatternService().create(writeCategoryPatternRequest);
+  .post("/", appValidator("json", createCategoryPatternSchema), async (c) => {
+    const categoryPattern = c.req.valid("json");
+    const result = await c.var.categoryPatternService().create(categoryPattern);
     return match(result, {
       Ok: (x) => c.json(x, 201),
       DuplicatePatternErr: c.json(...duplicatePatternResponse),

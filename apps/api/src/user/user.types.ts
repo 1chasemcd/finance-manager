@@ -7,4 +7,4 @@ export interface User {
   groupId: number;
 }
 
-export type CreateUserInput = Omit<User, "id">;
+export type UserToCreate = Omit<User, "id">;

@@ -1,8 +1,8 @@
 import type {
-  CreateTransactionInput,
-  SearchTransactionsInput,
+  TransactionToCreate,
   Transaction,
-  TransactionList,
+  TransactionQueryResponse,
+  TransactionQuery,
 } from "./transaction.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import type { Db } from "@/db/client";
@@ -13,9 +13,9 @@ import type { GroupId } from "@/group/group.types";
 import { never, required } from "@/core/helpers";
 
 export interface TransactionRepository {
-  search(request: SearchTransactionsInput): Promise<TransactionList>;
+  query(query: TransactionQuery): Promise<TransactionQueryResponse>;
   byId(id: number): Promise<Transaction | undefined>;
-  create(input: CreateTransactionInput): Promise<Result<Transaction>>;
+  create(input: TransactionToCreate): Promise<Result<Transaction>>;
 }
 
 export class TransactionDrizzleRepository implements TransactionRepository {
@@ -31,9 +31,9 @@ export class TransactionDrizzleRepository implements TransactionRepository {
     });
   }
 
-  async search(input: SearchTransactionsInput) {
-    const { page, pageSize } = input.pagination;
-    const { minDate, maxDate, minAmount, maxAmount, categoryId, sourceId } = input.filter ?? {};
+  async query(query: TransactionQuery) {
+    const { page, pageSize } = query.pagination;
+    const { minDate, maxDate, minAmount, maxAmount, categoryId, sourceId } = query.filter ?? {};
 
     const conditions = [
       eq(transactions.groupId, this.groupId),
@@ -61,7 +61,7 @@ export class TransactionDrizzleRepository implements TransactionRepository {
     };
   }
 
-  async create(input: CreateTransactionInput) {
+  async create(input: TransactionToCreate) {
     const { groupId: _, ...returningColumns } = getColumns(transactions);
 
     const result = await handleSqliteConstraintError(() =>

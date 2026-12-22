@@ -1,7 +1,6 @@
-import type { FileFormat } from "./file-format.types";
+import type { FileFormat, FileFormatToWrite } from "./file-format.types";
 import { ok } from "@finapp/result";
 import type { FileFormatRepository } from "./file-format.repository";
-import type { WriteFileFormatRequest } from "@finapp/schema";
 
 export class FileFormatService {
   constructor(private readonly fileFormats: FileFormatRepository) {}
@@ -10,15 +9,15 @@ export class FileFormatService {
     return this.fileFormats.all();
   }
 
-  create(request: WriteFileFormatRequest) {
-    return this.fileFormats.create(request);
+  create(fileFormat: FileFormatToWrite) {
+    return this.fileFormats.create(fileFormat);
   }
 
-  async update(id: number, request: WriteFileFormatRequest) {
-    const result = await this.fileFormats.update(id, request);
+  async update(id: number, fileFormat: FileFormatToWrite) {
+    const result = await this.fileFormats.update(id, fileFormat);
     if (result.isErr) return result;
 
-    return ok({ id, ...request });
+    return ok({ id, ...fileFormat });
   }
 
   delete(id: number) {

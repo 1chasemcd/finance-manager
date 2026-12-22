@@ -1,9 +1,10 @@
 import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
-import { writeSourceSchema, idSchema } from "@finapp/schema";
 import { match } from "@finapp/result";
 import { problemResponse, PT } from "@/core/problems";
 import { invalidOperationResponse } from "@/core/invalid-operation";
+import { writeSourceSchema } from "./source.types";
+import { idSchema } from "@/core/schema";
 
 const duplicateNameResponse = problemResponse(409, {
   type: PT.source.duplicatename,
@@ -23,8 +24,8 @@ export const sourceRoutes = router()
     return c.json(all, 200);
   })
   .post("/", appValidator("json", writeSourceSchema), async (c) => {
-    const writeSourceInput = c.req.valid("json");
-    const result = await c.var.sourceService().create(writeSourceInput);
+    const source = c.req.valid("json");
+    const result = await c.var.sourceService().create(source);
     return match(result, {
       Ok: (x) => c.json(x, 201),
       DuplicateNameErr: c.json(...duplicateNameResponse),
@@ -37,8 +38,8 @@ export const sourceRoutes = router()
     appValidator("json", writeSourceSchema),
     async (c) => {
       const { id } = c.req.valid("param");
-      const writeSourceInput = c.req.valid("json");
-      const result = await c.var.sourceService().update(id, writeSourceInput);
+      const source = c.req.valid("json");
+      const result = await c.var.sourceService().update(id, source);
       return match(result, {
         Ok: (x) => c.json(x, 200),
         DuplicateNameErr: c.json(...duplicateNameResponse),

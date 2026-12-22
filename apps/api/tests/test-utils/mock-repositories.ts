@@ -3,29 +3,26 @@ import type { InviteRepository } from "@/invite/invite.repository";
 import type { Invite } from "@/invite/invite.types";
 import type { User } from "@/user/user.types";
 import type { UserRepository } from "@/user/user.repository";
-import type { Source } from "@/source/source.types";
+import type { Source, SourceToWrite } from "@/source/source.types";
 import type { SourceRepository } from "@/source/source.repository";
 import type { FileFormatRepository } from "@/file-format/file-format.repository";
-import type { FileFormat } from "@/file-format/file-format.types";
+import type { FileFormat, FileFormatToWrite } from "@/file-format/file-format.types";
 import type { CategoryRepository } from "@/category/category.repository";
-import type { Category } from "@/category/category.types";
+import type { Category, CategoryToWrite } from "@/category/category.types";
 import type { CategoryPatternRepository } from "@/categorization/category-pattern.repository";
-import type { CategoryPattern } from "@/categorization/category-pattern.types";
+import type {
+  CategoryPattern,
+  CategoryPatternToCreate,
+} from "@/categorization/category-pattern.types";
 import type { TransactionRepository } from "@/transaction/transaction.repository";
 import type {
-  CreateTransactionInput,
-  SearchTransactionsInput,
   Transaction,
+  TransactionQuery,
+  TransactionToCreate,
 } from "@/transaction/transaction.types";
-import type {
-  WriteCategoryRequest,
-  WriteSourceRequest,
-  WriteCategoryPatternRequest,
-  WriteFileFormatRequest,
-} from "@finapp/schema";
 import type { BatchRepository } from "@/batch/batch.repository";
-import type { Batch, CreateBatchInput } from "@/batch/batch.types";
-import type { Budget, BudgetCategory, WriteBudgetInput } from "@/budget/budget.types";
+import type { Batch, BatchToCreate } from "@/batch/batch.types";
+import type { Budget, BudgetCategory, BudgetToWrite } from "@/budget/budget.types";
 import type { BudgetRepository } from "@/budget/budget.repository";
 import type { BudgetCategoryRepository } from "@/budget/budget-category.repository";
 import type { GlobalUserRepository } from "@/user/global-user.repository";
@@ -210,7 +207,7 @@ type MockFileFormatRepository = FileFormatRepository & MockRepository<FileFormat
 export function createMockFileFormatRepository(): MockFileFormatRepository {
   const records: FileFormat[] = [];
 
-  const mapper = (input: WriteFileFormatRequest) => input;
+  const mapper = (input: FileFormatToWrite) => input;
 
   return {
     records,
@@ -227,7 +224,7 @@ type MockCategoryRepository = CategoryRepository & MockRepository<Category>;
 export function createMockCategoryRepository(): MockCategoryRepository {
   const records: Category[] = [];
 
-  const mapper = (input: WriteCategoryRequest) => input;
+  const mapper = (input: CategoryToWrite) => input;
 
   return {
     records,
@@ -244,7 +241,7 @@ type MockCategoryPatternRepository = CategoryPatternRepository & MockRepository<
 export function createMockCategoryPatternRepository(): MockCategoryPatternRepository {
   const records: CategoryPattern[] = [];
 
-  const mapper = (input: WriteCategoryPatternRequest) => input;
+  const mapper = (input: CategoryPatternToCreate) => input;
 
   return {
     records,
@@ -259,7 +256,7 @@ type MockTransactionRepository = TransactionRepository & MockRepository<Transact
 export function createMockTransactionRepository(): MockTransactionRepository {
   const records: Transaction[] = [];
 
-  const mapper = (input: CreateTransactionInput) => ({
+  const mapper = (input: TransactionToCreate) => ({
     ...input,
     summary: input.summary ?? null,
   });
@@ -267,7 +264,7 @@ export function createMockTransactionRepository(): MockTransactionRepository {
   return {
     records,
     byId: byIdCapability(records),
-    search: (input: SearchTransactionsInput) => {
+    query: (input: TransactionQuery) => {
       const { page, pageSize } = input.pagination;
       const { minDate, maxDate, minAmount, maxAmount, categoryId, sourceId } = input.filter ?? {};
 
@@ -301,7 +298,7 @@ type MockSourceRepository = SourceRepository & MockRepository<Source>;
 export function createMockSourceRepository(): MockSourceRepository {
   const records: Source[] = [];
 
-  const mapper = (input: WriteSourceRequest) => ({
+  const mapper = (input: SourceToWrite) => ({
     ...input,
     fileFormatId: input.fileFormatId ?? null,
   });
@@ -323,7 +320,7 @@ export function createMockBatchRepository(
 ): MockBatchRepository {
   const records: Batch[] = [];
 
-  const createMapper = (input: CreateBatchInput) => ({
+  const createMapper = (input: BatchToCreate) => ({
     ...input,
     createdAt: currentTime(),
   });
@@ -341,7 +338,7 @@ type MockBudgetRepository = BudgetRepository & MockRepository<Budget>;
 export function createMockBudgetRepository(): MockBudgetRepository {
   const records: Budget[] = [];
 
-  const mapper = (input: WriteBudgetInput) => input;
+  const mapper = (input: BudgetToWrite) => input;
 
   return {
     records,

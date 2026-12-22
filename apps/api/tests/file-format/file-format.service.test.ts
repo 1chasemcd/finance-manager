@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unwrap } from "../test-utils/unwrap";
 import { createInMemoryDataHarness } from "../test-utils/inmemory-data-harness";
 import { FileFormatService } from "@/file-format/file-format.service";
-import type { WriteFileFormatRequest } from "@finapp/schema";
+import type { FileFormatToWrite } from "@/file-format/file-format.types";
 
 function setup() {
   const {
@@ -87,7 +87,7 @@ describe("FileFormatService.update", () => {
   it("returns err when file format does not exist", async () => {
     const { sut } = setup();
 
-    const result = await sut.update(-1, {} as WriteFileFormatRequest);
+    const result = await sut.update(-1, {} as FileFormatToWrite);
 
     expect(result.isErr).toBe(true);
   });

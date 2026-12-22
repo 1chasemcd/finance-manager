@@ -1,6 +1,5 @@
 import { createApiClient } from "@finapp/client";
-import { ApiError } from "./error";
-import type { ProblemDetails } from "@finapp/schema";
+import { ApiError, type ProblemDetails } from "./error";
 import type { useQuery } from "@tanstack/react-query";
 
 export const api = createApiClient("/").api;

@@ -1,5 +1,5 @@
 {
-  "name": "@finapp/schema",
+  "name": "@finapp/zod-config",
   "private": true,
   "version": "1.0.0",
   "description": "",

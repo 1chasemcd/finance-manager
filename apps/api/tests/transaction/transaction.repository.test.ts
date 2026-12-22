@@ -62,7 +62,7 @@ describe("TransactionDrizzleRepository.search", () => {
   it("returns empty array when there are no transactions", async () => {
     const { sut } = await setup();
 
-    const res = await sut.search({ pagination });
+    const res = await sut.query({ pagination });
 
     expect(res.transactions).toEqual([]);
     expect(res.count).toBe(0);
@@ -72,7 +72,7 @@ describe("TransactionDrizzleRepository.search", () => {
     const { sut } = await setup();
     const { seedTransaction: seedTransactionInOtherGroup } = await setup();
     await seedTransactionInOtherGroup();
-    const res = await sut.search({ pagination });
+    const res = await sut.query({ pagination });
 
     expect(res.transactions).toEqual([]);
     expect(res.count).toBe(0);
@@ -86,7 +86,7 @@ describe("TransactionDrizzleRepository.search", () => {
     const latest = await seedTransaction({ budget, date: "2026-03-01" });
     const middle = await seedTransaction({ budget, date: "2026-02-01" });
 
-    expect((await sut.search({ pagination })).transactions).toEqual([latest, middle, earliest]);
+    expect((await sut.query({ pagination })).transactions).toEqual([latest, middle, earliest]);
   });
 
   it("filters by date range", async () => {
@@ -98,7 +98,7 @@ describe("TransactionDrizzleRepository.search", () => {
     const middle = await seedTransaction({ budget, date: "2026-02-01" });
     await seedTransaction({ budget, date: "2026-03-01" });
 
-    const result = await sut.search({
+    const result = await sut.query({
       pagination,
       filter: {
         minDate: toDate("2026-01-15"),
@@ -116,7 +116,7 @@ describe("TransactionDrizzleRepository.search", () => {
     const middle = await seedTransaction({ budget, date: "2026-01-02", amount: 500 });
     await seedTransaction({ budget, date: "2026-01-03", amount: 900 });
 
-    const result = await sut.search({ pagination, filter: { minAmount: 200, maxAmount: 800 } });
+    const result = await sut.query({ pagination, filter: { minAmount: 200, maxAmount: 800 } });
 
     expect(result.transactions).toEqual([middle]);
   });
@@ -129,7 +129,7 @@ describe("TransactionDrizzleRepository.search", () => {
     const matching = await seedTransaction({ budget, category });
     await seedTransaction({ budget });
 
-    const result = await sut.search({ pagination, filter: { categoryId: category.id } });
+    const result = await sut.query({ pagination, filter: { categoryId: category.id } });
 
     expect(result.transactions).toEqual([matching]);
   });
@@ -141,7 +141,7 @@ describe("TransactionDrizzleRepository.search", () => {
     const source = await seedSource();
     const matching = await seedTransaction({ budget, source });
     await seedTransaction({ budget });
-    const result = await sut.search({ pagination, filter: { sourceId: source.id } });
+    const result = await sut.query({ pagination, filter: { sourceId: source.id } });
 
     expect(result.transactions).toEqual([matching]);
   });
@@ -155,11 +155,11 @@ describe("TransactionDrizzleRepository.search", () => {
     const middle = await seedTransaction({ budget, date: "2026-02-01" });
     const latest = await seedTransaction({ budget, date: "2026-03-01" });
 
-    expect((await sut.search({ pagination: { page: 0, pageSize: 2 } })).transactions).toEqual([
+    expect((await sut.query({ pagination: { page: 0, pageSize: 2 } })).transactions).toEqual([
       latest,
       middle,
     ]);
-    expect((await sut.search({ pagination: { page: 1, pageSize: 2 } })).transactions).toEqual([
+    expect((await sut.query({ pagination: { page: 1, pageSize: 2 } })).transactions).toEqual([
       earliest,
     ]);
   });

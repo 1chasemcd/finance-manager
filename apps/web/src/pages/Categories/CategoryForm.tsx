@@ -1,8 +1,11 @@
 import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
-import { writeCategorySchema, type WriteCategoryRequest } from "@finapp/schema";
 import { TextField } from "@mui/material";
+import { writeCategorySchema } from "@/lib/schema/category";
+import type z from "zod";
+
+type WriteCategoryRequest = z.infer<typeof writeCategorySchema>;
 
 export default function CategoryForm({
   controls,

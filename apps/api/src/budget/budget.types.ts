@@ -4,7 +4,7 @@ export interface Budget {
   startDate: Temporal.PlainDate;
   endDate: Temporal.PlainDate;
 }
-export interface WriteBudgetInput {
+export interface BudgetToWrite {
   name: string;
   startDate: Temporal.PlainDate;
   endDate: Temporal.PlainDate;
