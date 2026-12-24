@@ -3,8 +3,18 @@ import { appValidator } from "@/middleware/validator";
 import { match } from "@finapp/result";
 import { problemResponse, PT } from "@/core/problems";
 import { invalidOperationResponse } from "@/core/invalid-operation";
-import { writeFileFormatSchema } from "./file-format.types";
 import { idSchema } from "@/core/schema";
+import z from "zod";
+
+const writeFileFormatSchema = z.object({
+  name: z.string().nonempty().max(100),
+  skipRows: z.int().min(0),
+  dateIndex: z.int().min(0),
+  summaryIndex: z.int().min(0),
+  amountIndex: z.int().min(0),
+  dateFormat: z.string().nonempty().max(100),
+  positiveIsSpending: z.boolean(),
+});
 
 const duplicateNameResponse = problemResponse(409, {
   type: PT.fileformat.duplicatename,

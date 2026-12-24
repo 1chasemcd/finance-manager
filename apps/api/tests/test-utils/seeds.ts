@@ -180,7 +180,7 @@ export function createDataSeeds(deps: DataSeedDeps) {
         await deps.transactions.create({
           date: Temporal.PlainDate.from(data.date ?? "2026-01-01"),
           amount: data.amount ?? 0,
-          summary: data.summary,
+          summary: data.summary ?? null,
           categoryId: category.id,
           sourceId: source.id,
           batchId: batch.id,

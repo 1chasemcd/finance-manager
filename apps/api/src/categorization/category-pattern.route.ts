@@ -4,7 +4,12 @@ import { match } from "@finapp/result";
 import { problemResponse, PT } from "@/core/problems";
 import { invalidOperationResponse } from "@/core/invalid-operation";
 import { idSchema } from "@/core/schema";
-import { createCategoryPatternSchema } from "./category-pattern.types";
+import z from "zod";
+
+const createCategoryPatternSchema = z.object({
+  pattern: z.string().nonempty().max(100),
+  categoryId: z.int(),
+});
 
 const duplicatePatternResponse = problemResponse(409, {
   type: PT.category.duplicatepattern,

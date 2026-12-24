@@ -1,6 +1,24 @@
 import router from "@/core/router";
 import { appValidator } from "@/middleware/validator";
-import { queryTransactionsSchema } from "./transaction.types";
+import { plainDateSchema } from "@/core/schema";
+import z from "zod";
+
+export const queryTransactionsSchema = z.object({
+  pagination: z.object({
+    page: z.int().min(0),
+    pageSize: z.int().min(1).max(100),
+  }),
+  filter: z
+    .object({
+      minDate: plainDateSchema.optional(),
+      maxDate: plainDateSchema.optional(),
+      minAmount: z.number().optional(),
+      maxAmount: z.number().optional(),
+      categoryId: z.int().optional(),
+      sourceId: z.int().optional(),
+    })
+    .optional(),
+});
 
 export const transactionRoutes = router().query(
   "/",

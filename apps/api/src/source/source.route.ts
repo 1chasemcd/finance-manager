@@ -3,8 +3,15 @@ import { appValidator } from "@/middleware/validator";
 import { match } from "@finapp/result";
 import { problemResponse, PT } from "@/core/problems";
 import { invalidOperationResponse } from "@/core/invalid-operation";
-import { writeSourceSchema } from "./source.types";
 import { idSchema } from "@/core/schema";
+import z from "zod";
+
+const writeSourceSchema = z.object({
+  name: z.string().nonempty().max(100),
+  ownerId: z.int(),
+  fileFormatId: z.int().nullable(),
+  archived: z.boolean().optional().default(false),
+});
 
 const duplicateNameResponse = problemResponse(409, {
   type: PT.source.duplicatename,

@@ -3,7 +3,11 @@ import { appValidator } from "@/middleware/validator";
 import { match } from "@finapp/result";
 import { invalidOperationResponse } from "@/core/invalid-operation";
 import { idSchema } from "@/core/schema";
-import { inviteUserSchema } from "./account.types";
+import z from "zod";
+
+const inviteUserSchema = z.object({
+  email: z.email(),
+});
 
 export const accountRoutes = router()
   .get("/", async (c) => {

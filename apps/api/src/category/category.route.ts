@@ -3,8 +3,12 @@ import { appValidator } from "@/middleware/validator";
 import { match } from "@finapp/result";
 import { problemResponse, PT } from "@/core/problems";
 import { invalidOperationResponse } from "@/core/invalid-operation";
-import { writeCategorySchema } from "./category.types";
 import { idSchema } from "@/core/schema";
+import z from "zod";
+
+const writeCategorySchema = z.object({
+  name: z.string().nonempty().max(100),
+});
 
 const duplicateNameResponse = problemResponse(409, {
   type: PT.category.duplicatename,

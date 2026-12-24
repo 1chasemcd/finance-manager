@@ -35,7 +35,7 @@ interface SeedData {
     id: number;
     date: string;
     amount: number;
-    summary?: string | null | undefined;
+    summary: string | null;
     categoryId: number;
     batchDate: string;
     sourceId: number;

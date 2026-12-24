@@ -200,7 +200,7 @@ describe("TransactionDrizzleRepository.create", () => {
     expect(await sut.byId(returned.id)).toEqual(returned);
   });
 
-  it("defaults summary to null when omitted", async () => {
+  it("Allows null summary", async () => {
     const { sut, seedSource, seedBudgetCategory, seedBatch } = await setup();
 
     const source = await seedSource();
@@ -210,6 +210,7 @@ describe("TransactionDrizzleRepository.create", () => {
     const returned = await unwrap(
       sut.create({
         date: toDate("2026-01-05"),
+        summary: null,
         amount: 4200,
         categoryId: category.id,
         sourceId: source.id,
@@ -231,6 +232,7 @@ describe("TransactionDrizzleRepository.create", () => {
 
     const result = await sut.create({
       date: toDate("2026-01-05"),
+      summary: null,
       amount: 4200,
       categoryId: category.id,
       sourceId: source.id,
@@ -251,6 +253,7 @@ describe("TransactionDrizzleRepository.create", () => {
 
     const result = await sut.create({
       date: toDate("2026-01-05"),
+      summary: null,
       amount: 4200,
       categoryId: category.id,
       sourceId: source.id,
@@ -271,6 +274,7 @@ describe("TransactionDrizzleRepository.create", () => {
 
     const result = await sut.create({
       date: toDate("2026-01-05"),
+      summary: null,
       amount: 4200,
       categoryId: category.id,
       sourceId: source.id,
@@ -290,6 +294,7 @@ describe("TransactionDrizzleRepository.create", () => {
 
     const result = await sut.create({
       date: toDate("2026-01-05"),
+      summary: null,
       amount: 4200,
       categoryId: category.id,
       sourceId: source.id,
@@ -310,6 +315,7 @@ describe("TransactionDrizzleRepository.create", () => {
 
     const result = await sut.create({
       date: toDate("2026-02-05"),
+      summary: null,
       amount: 4200,
       categoryId: category.id,
       sourceId: source.id,
