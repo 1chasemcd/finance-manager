@@ -19,6 +19,7 @@ import { useMemo } from "react";
 import { PatternList } from "./CategoryPatternList";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import CategoryForm from "./CategoryForm";
+import { writeCategorySchema } from "@/lib/schema/category";
 
 type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 
@@ -44,7 +45,7 @@ function Categories() {
   const { data: categories, isPending: categoriesPending } = useQueryCategories();
   const { data: patterns, isPending: patternsPending } = useQueryCategoryPatterns();
 
-  const { openAdd, openEdit, controls } = useAppFormDialogControls({
+  const { openAdd, openEdit, controls } = useAppFormDialogControls<typeof writeCategorySchema>({
     createMutation: useCreateCategory,
     updateMutation: useUpdateCategory,
     deleteMutation: useDeleteCategory,

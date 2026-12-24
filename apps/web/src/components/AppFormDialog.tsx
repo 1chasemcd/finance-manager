@@ -9,17 +9,19 @@ import {
 } from "@mui/material";
 import { ConfirmationButton } from "./ConfirmationButton";
 import type { AppFormDialogControls } from "../lib/useAppFormDialogControls";
-import type { DefaultValues, FieldValues, UseFormReturn } from "react-hook-form";
+import type { DefaultValues, UseFormReturn } from "react-hook-form";
 import { useEffect, useId, useState } from "react";
+import type { Schema } from "@/lib/appForm";
+import type z from "zod";
 
-interface AppFormDialogProps<TOutput extends FieldValues, TInput extends FieldValues = TOutput> {
+interface AppFormDialogProps<TSchema extends Schema> {
   children: React.ReactNode;
-  controls: AppFormDialogControls<TOutput, TInput>;
-  form: UseFormReturn<TInput, unknown, TOutput>;
+  controls: AppFormDialogControls<TSchema>;
+  form: UseFormReturn<z.input<TSchema>, unknown, z.output<TSchema>>;
   title: string;
 }
 
-export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldValues = TOutput>({
+export function AppFormDialog<TSchema extends Schema>({
   children,
   controls: {
     close,
@@ -33,7 +35,7 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
   },
   form,
   title,
-}: AppFormDialogProps<TOutput, TInput>) {
+}: AppFormDialogProps<TSchema>) {
   const createEntity = createMutation?.();
   const updateEntity = updateMutation?.();
   const deleteEntity = deleteMutation?.();
@@ -48,7 +50,7 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
 
   useEffect(() => {
     if (open)
-      reset({ ...defaultValues, ...currentFormValues } as DefaultValues<TInput>, {
+      reset({ ...defaultValues, ...currentFormValues } as DefaultValues<z.input<TSchema>>, {
         keepDefaultValues: true,
       });
   }, [currentFormValues, defaultValues, reset, open]);
@@ -58,7 +60,7 @@ export function AppFormDialog<TOutput extends FieldValues, TInput extends FieldV
     close();
   };
 
-  const onSubmit = (json: TOutput) => {
+  const onSubmit = (json: z.output<TSchema>) => {
     if (mode === "add") createEntity?.mutate(json, { onSuccess: handleClose });
     else if (currentId) updateEntity?.mutate({ id: currentId, json }, { onSuccess: handleClose });
   };

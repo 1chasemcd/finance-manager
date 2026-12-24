@@ -14,12 +14,10 @@ import { Controller, type Control } from "react-hook-form";
 import { writeFileFormatSchema } from "@/lib/schema/source";
 import type z from "zod";
 
-type WriteFileFormatRequest = z.infer<typeof writeFileFormatSchema>;
-
 function AmountSignSelect({
   control,
 }: {
-  control: Control<WriteFileFormatRequest, unknown, WriteFileFormatRequest>;
+  control: Control<z.infer<typeof writeFileFormatSchema>>;
 }) {
   return (
     <Controller
@@ -76,7 +74,7 @@ const FormDivider = styled(Box)(({ theme }) => ({
 export default function FileFormatForm({
   controls,
 }: {
-  controls: AppFormDialogControls<WriteFileFormatRequest>;
+  controls: AppFormDialogControls<typeof writeFileFormatSchema>;
 }) {
   const form = useAppForm({
     schema: writeFileFormatSchema,

@@ -5,7 +5,7 @@ export const writeSourceSchema = z
     name: z.string().nonempty().max(100),
     ownerId: z.int(),
     fileFormatId: z.int().nullable(),
-    archived: z.boolean().optional().default(false),
+    archived: z.boolean().optional(),
     sourceType: z.enum(["manual", "import"]),
   })
   .superRefine((data, ctx) => {
@@ -13,8 +13,6 @@ export const writeSourceSchema = z
       ctx.addIssue({ code: "custom", message: "Field is required", path: ["fileFormatId"] });
   })
   .transform(({ sourceType, ...rest }) => rest);
-
-export type WriteSourceFormData = z.input<typeof writeSourceSchema>;
 
 export const writeFileFormatSchema = z.object({
   name: z.string().nonempty().max(100),

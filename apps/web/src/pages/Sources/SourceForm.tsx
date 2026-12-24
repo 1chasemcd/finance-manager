@@ -17,8 +17,8 @@ import {
 } from "@mui/material";
 import { Controller, useWatch, type Control } from "react-hook-form";
 import { useEffect, useId } from "react";
-import { writeSourceSchema, type WriteSourceFormData } from "@/lib/schema/source";
-import type { SourceToWrite } from "@/lib/api/source";
+import { writeSourceSchema } from "@/lib/schema/source";
+import type z from "zod";
 
 function ArchivedAlert({
   isArchived,
@@ -46,7 +46,7 @@ function SourceTypeSelect({
   control,
   disabled,
 }: {
-  control: Control<WriteSourceFormData, unknown, SourceToWrite>;
+  control: Control<z.input<typeof writeSourceSchema>, unknown, z.output<typeof writeSourceSchema>>;
   disabled?: boolean | undefined;
 }) {
   const labelId = useId();
@@ -97,7 +97,7 @@ const HorizontalFieldBox = styled(Box)(({ theme }) => ({
 export default function SourceForm({
   controls,
 }: {
-  controls: AppFormDialogControls<SourceToWrite, WriteSourceFormData>;
+  controls: AppFormDialogControls<typeof writeSourceSchema>;
 }) {
   const form = useAppForm({
     schema: writeSourceSchema,

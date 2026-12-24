@@ -13,11 +13,18 @@ import {
 import z from "zod";
 import { ApiError } from "./api/error";
 
-interface UseAppFormProps<
-  TFieldValues extends FieldValues,
-  TTransformedValues extends FieldValues,
-> extends Omit<UseFormProps<TFieldValues, unknown, TTransformedValues>, "resolver"> {
-  schema: z.ZodType<TTransformedValues, TFieldValues>;
+export type Schema = z.ZodType & {
+  _zod: {
+    input: FieldValues;
+    output: FieldValues;
+  };
+};
+
+interface UseAppFormProps<TSchema extends Schema> extends Omit<
+  UseFormProps<z.input<TSchema>, unknown, z.output<TSchema>>,
+  "resolver"
+> {
+  schema: TSchema;
   noHelperText?: boolean;
 }
 
@@ -32,25 +39,24 @@ type NumberKeys<T> = {
 };
 
 interface RegisterAutocompleteReturn<
-  TFieldValues extends FieldValues,
-  TTransformedValues,
-  TFieldName extends FieldPath<NumberKeys<TFieldValues>>,
+  TSchema extends Schema,
+  TFieldName extends FieldPath<NumberKeys<z.input<TSchema>>>,
 > extends AdditionalRegisterReturn {
   name: TFieldName;
-  control: Control<TFieldValues, unknown, TTransformedValues>;
+  control: Control<z.input<TSchema>, unknown, z.output<TSchema>>;
 }
 
-interface UseAppFormReturn<
-  TFieldValues extends FieldValues,
-  TTransformedValues extends FieldValues,
-> extends Omit<UseFormReturn<TFieldValues, unknown, TTransformedValues>, "register"> {
-  register: <TFieldName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>(
+interface UseAppFormReturn<TSchema extends Schema> extends Omit<
+  UseFormReturn<z.input<TSchema>, unknown, z.output<TSchema>>,
+  "register"
+> {
+  register: <TFieldName extends FieldPath<z.input<TSchema>> = FieldPath<z.input<TSchema>>>(
     name: TFieldName,
-    options?: RegisterOptions<TFieldValues, TFieldName>,
+    options?: RegisterOptions<z.input<TSchema>, TFieldName>,
   ) => UseFormRegisterReturn<TFieldName> & AdditionalRegisterReturn;
-  registerAC: <TFieldName extends FieldPath<NumberKeys<TFieldValues>>>(
+  registerAC: <TFieldName extends FieldPath<NumberKeys<z.input<TSchema>>>>(
     name: TFieldName,
-  ) => RegisterAutocompleteReturn<TFieldValues, TTransformedValues, TFieldName>;
+  ) => RegisterAutocompleteReturn<TSchema, TFieldName>;
 }
 
 function isFieldRequired(schema: z.ZodType, fieldName: string): boolean {
@@ -71,21 +77,16 @@ function isNumber(schema: z.ZodType, fieldName: string): boolean {
   return field instanceof z.ZodNumber;
 }
 
-export function useAppForm<
-  TFieldValues extends FieldValues,
-  TTransformedValues extends FieldValues = TFieldValues,
->({
+export function useAppForm<TSchema extends Schema>({
   schema,
   noHelperText,
   ...props
-}: UseAppFormProps<TFieldValues, TTransformedValues>): UseAppFormReturn<
-  TFieldValues,
-  TTransformedValues
-> {
-  const { register, ...useFormResult } = useForm<TFieldValues, unknown, TTransformedValues>({
+}: UseAppFormProps<TSchema>): UseAppFormReturn<TSchema> {
+  const { register, ...useFormResult } = useForm<z.input<TSchema>, unknown, z.output<TSchema>>({
     resolver: zodResolver(schema),
     ...props,
   });
+
   const buildAdditional = (name: string) => ({
     error: !!useFormResult.formState.errors[name],
     helperText: noHelperText
@@ -95,6 +96,7 @@ export function useAppForm<
     required: isFieldRequired(schema, name),
     autoComplete: "off",
   });
+
   return {
     register: (name, options) => {
       options ??= {};

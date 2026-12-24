@@ -4,7 +4,6 @@ import {
   useQuerySources,
   useUpdateSource,
   type Source,
-  type SourceToWrite,
 } from "@/lib/api/source";
 import {
   type GridColDef,
@@ -17,7 +16,7 @@ import { Box, Chip } from "@mui/material";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { HighlightableDataGrid, highlightClass } from "./HighlightableDataGrid";
 import SourceForm from "./SourceForm";
-import type { WriteSourceFormData } from "@/lib/schema/source";
+import type { writeSourceSchema } from "@/lib/schema/source";
 
 const sourceColumns: GridColDef<Source>[] = [
   {
@@ -53,10 +52,7 @@ export default function SourcesGrid({
   selectedFileFormatId,
 }: SourcesGridProps) {
   const { data, isPending } = useQuerySources();
-  const { openAdd, openEdit, controls } = useAppFormDialogControls<
-    SourceToWrite,
-    WriteSourceFormData
-  >({
+  const { openAdd, openEdit, controls } = useAppFormDialogControls<typeof writeSourceSchema>({
     createMutation: useCreateSource,
     updateMutation: useUpdateSource,
     deleteMutation: useDeleteSource,

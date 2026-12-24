@@ -17,6 +17,7 @@ import FileFormatForm from "./FileFormatForm";
 import { HighlightableDataGrid, highlightClass } from "./HighlightableDataGrid";
 import { useQuerySources } from "@/lib/api/source";
 import { useMemo } from "react";
+import { writeFileFormatSchema } from "@/lib/schema/source";
 
 const fileFormatColumns: GridColDef<FileFormat>[] = [
   {
@@ -41,7 +42,7 @@ export default function FileFormatsGrid({
 }: FileFormatGridProps) {
   const { data, isPending } = useQueryFileFormats();
   const { data: sources } = useQuerySources();
-  const { openAdd, openEdit, controls } = useAppFormDialogControls({
+  const { openAdd, openEdit, controls } = useAppFormDialogControls<typeof writeFileFormatSchema>({
     createMutation: useCreateFileFormat,
     updateMutation: useUpdateFileFormat,
     deleteMutation: useDeleteFileFormat,

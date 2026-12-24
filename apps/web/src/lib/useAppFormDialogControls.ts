@@ -1,5 +1,7 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import type { Schema } from "./appForm";
+import type z from "zod";
 
 type CreateMutation<T> = () => UseMutationResult<unknown, Error, T>;
 type UpdateMutation<T> = () => UseMutationResult<unknown, Error, { id: number; json: T }>;
@@ -7,51 +9,51 @@ type DeleteMutation = () => UseMutationResult<void, Error, number>;
 
 type AppDialogFormMode = "edit" | "add";
 
-export interface AppFormDialogControls<TOutput, TInput = TOutput> {
+export interface AppFormDialogControls<TSchema extends Schema> {
   close: () => void;
   mode: AppDialogFormMode;
   open: boolean;
   currentId: number | null;
-  currentFormValues: Partial<TInput>;
-  createMutation?: CreateMutation<TOutput> | undefined;
-  updateMutation?: UpdateMutation<TOutput> | undefined;
+  currentFormValues: Partial<z.input<TSchema>>;
+  createMutation?: CreateMutation<z.output<TSchema>> | undefined;
+  updateMutation?: UpdateMutation<z.output<TSchema>> | undefined;
   deleteMutation?: DeleteMutation | undefined;
 }
 
-export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
-  createMutation: CreateMutation<TOutput>;
+export function useAppFormDialogControls<TSchema extends Schema>(options: {
+  createMutation: CreateMutation<z.output<TSchema>>;
 }): {
-  openAdd: (values?: Partial<TInput>) => void;
-  controls: AppFormDialogControls<TOutput, TInput>;
+  openAdd: (values?: Partial<z.input<TSchema>>) => void;
+  controls: AppFormDialogControls<TSchema>;
 };
-export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
-  updateMutation: UpdateMutation<TOutput>;
+export function useAppFormDialogControls<TSchema extends Schema>(options: {
+  updateMutation: UpdateMutation<z.output<TSchema>>;
   deleteMutation?: DeleteMutation;
 }): {
-  openEdit: (values: TInput & { id: number }) => void;
-  controls: AppFormDialogControls<TOutput, TInput>;
+  openEdit: (values: z.input<TSchema> & { id: number }) => void;
+  controls: AppFormDialogControls<TSchema>;
 };
-export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
-  createMutation: CreateMutation<TOutput>;
-  updateMutation: UpdateMutation<TOutput>;
+export function useAppFormDialogControls<TSchema extends Schema>(options: {
+  createMutation: CreateMutation<z.output<TSchema>>;
+  updateMutation: UpdateMutation<z.output<TSchema>>;
   deleteMutation: DeleteMutation;
 }): {
-  openAdd: (values?: Partial<TInput>) => void;
-  openEdit: (values: TInput & { id: number }) => void;
-  controls: AppFormDialogControls<TOutput, TInput>;
+  openAdd: (values?: Partial<z.input<TSchema>>) => void;
+  openEdit: (values: z.input<TSchema> & { id: number }) => void;
+  controls: AppFormDialogControls<TSchema>;
 };
-export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
-  createMutation?: CreateMutation<TOutput>;
-  updateMutation?: UpdateMutation<TOutput>;
+export function useAppFormDialogControls<TSchema extends Schema>(options: {
+  createMutation?: CreateMutation<z.output<TSchema>>;
+  updateMutation?: UpdateMutation<z.output<TSchema>>;
   deleteMutation?: DeleteMutation;
 }): {
-  openAdd?: (values?: Partial<TInput>) => void;
-  openEdit?: (values: TInput & { id: number }) => void;
-  controls: AppFormDialogControls<TOutput, TInput>;
+  openAdd?: (values?: Partial<z.input<TSchema>>) => void;
+  openEdit?: (values: z.input<TSchema> & { id: number }) => void;
+  controls: AppFormDialogControls<TSchema>;
 } {
   const [currentId, setCurrentId] = useState<number | null>(null);
   const mode = useMemo(() => (currentId === null ? "add" : "edit"), [currentId]);
-  const [currentFormValues, setCurrentFormValues] = useState<Partial<TInput>>({});
+  const [currentFormValues, setCurrentFormValues] = useState<Partial<z.input<TSchema>>>({});
   const [open, setOpen] = useState(false);
 
   return {
@@ -62,7 +64,7 @@ export function useAppFormDialogControls<TOutput, TInput = TOutput>(options: {
     },
     openEdit: ({ id, ...values }) => {
       setCurrentId(id);
-      setCurrentFormValues(values as TInput);
+      setCurrentFormValues(values as z.input<TSchema>);
       setOpen(true);
     },
     controls: {
