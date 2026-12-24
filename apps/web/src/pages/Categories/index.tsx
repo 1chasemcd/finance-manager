@@ -38,6 +38,7 @@ const columns: GridColDef<CategoryGridRow>[] = [
 ];
 
 const sortModel: GridSortModel = [{ field: "name", sort: "asc" }];
+
 function Categories() {
   usePageHeader({ title: "Categories" });
   const { data: categories, isPending: categoriesPending } = useQueryCategories();

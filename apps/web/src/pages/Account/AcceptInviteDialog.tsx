@@ -20,7 +20,7 @@ function inviteDescription(invite: PendingInvite | undefined): string {
     rest.length > 0
       ? `'${first.firstName} ${first.lastName}' and ${rest.length.toString()} others`
       : `'${first.firstName} ${first.lastName}'`;
-  return `You have been invited to join a group with ${names}. Would you like to accept the invitation?`;
+  return `You have been invited to join a group with ${names}. Would you like to accept?`;
 }
 
 export function useAcceptInviteDialog(

@@ -14,7 +14,6 @@ export default function Sources() {
   usePageHeader({ title: "Sources" });
 
   const [sourcesSelection, setSourcesSelection] = useState(emptySelection());
-
   const [fileFormatSelection, setFileFormatSelection] = useState(emptySelection());
 
   const [selectedSource, setSelectedSource] = useState<number>();
@@ -22,16 +21,16 @@ export default function Sources() {
 
   const handleSourceSelectionChange = (selection: GridRowSelectionModel) => {
     setSourcesSelection(selection);
+    setSelectedSource(selection.ids.values().next().value as number | undefined);
     setFileFormatSelection(emptySelection());
     setSelectedFileFormat(undefined);
-    setSelectedSource(selection.ids.values().next().value as number | undefined);
   };
 
   const handleFileFormatSelectionChange = (selection: GridRowSelectionModel) => {
     setFileFormatSelection(selection);
+    setSelectedFileFormat(selection.ids.values().next().value as number | undefined);
     setSourcesSelection(emptySelection());
     setSelectedSource(undefined);
-    setSelectedFileFormat(selection.ids.values().next().value as number | undefined);
   };
 
   return (
