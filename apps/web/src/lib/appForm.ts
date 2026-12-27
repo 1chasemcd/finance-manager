@@ -12,6 +12,7 @@ import {
 } from "react-hook-form";
 import z from "zod";
 import { ApiError } from "./api/error";
+import { formatFieldName } from "./ui/formatFieldName";
 
 export type Schema = z.ZodType & {
   _zod: {
@@ -81,7 +82,7 @@ export function useAppForm<TSchema extends Schema>({
     helperText: noHelperText
       ? undefined
       : ((useFormResult.formState.errors[name]?.message ?? " ") as string),
-    label: camelCaseToWords(name),
+    label: formatFieldName(name),
     required: isFieldRequired(schema, name),
     autoComplete: "off",
   });
@@ -127,11 +128,4 @@ export function applyProblemDetailIssues<T extends FieldValues>(
       message: issue.message,
     });
   }
-}
-
-function camelCaseToWords(str: string): string {
-  return str
-    .replace(/([A-Z])/g, " $1")
-    .trim()
-    .replace(/^./, (char) => char.toUpperCase());
 }

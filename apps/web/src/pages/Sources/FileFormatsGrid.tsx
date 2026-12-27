@@ -18,14 +18,9 @@ import { HighlightableDataGrid, highlightClass } from "./HighlightableDataGrid";
 import { useQuerySources } from "@/lib/api/source";
 import { useMemo } from "react";
 import { writeFileFormatSchema } from "@/lib/schema/source";
+import { column } from "@/lib/ui/columns";
 
-const fileFormatColumns: GridColDef<FileFormat>[] = [
-  {
-    field: "name",
-    headerName: "Name",
-    flex: 1,
-  },
-];
+const fileFormatColumns: GridColDef<FileFormat>[] = [column("name")];
 
 const fileFormatSortModel: GridSortModel = [{ field: "name", sort: "asc" }];
 

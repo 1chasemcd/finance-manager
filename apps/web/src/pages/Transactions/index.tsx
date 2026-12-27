@@ -8,51 +8,23 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { useMemo, useState } from "react";
 import Filters from "./Filters";
 import { Box } from "@mui/material";
-
-const columns: GridColDef<Transaction>[] = [
-  {
-    field: "summary",
-    headerName: "Summary",
-    flex: 1,
-    minWidth: 200,
-  },
-  {
-    field: "date",
-    headerName: "Date",
-    // flex: 1,
-    minWidth: 100,
-  },
-  {
-    field: "amount",
-    headerName: "Amount",
-    // flex: 1,
-    minWidth: 100,
-  },
-  {
-    field: "categoryId",
-    headerName: "Category",
-    // flex: 1,
-    minWidth: 100,
-  },
-  {
-    field: "sourceId",
-    headerName: "Source",
-    // flex: 1,
-    minWidth: 100,
-  },
-  {
-    field: "batchId",
-    headerName: "Batch",
-    // flex: 1,
-    minWidth: 100,
-  },
-];
+import { column, currencyColumn, dateColumn, useEntityColumn } from "@/lib/ui/columns";
+import { categoryDisplayProvider, sourceDisplayProvider } from "@/lib/entityDisplayProviders";
 
 type TransactionPaginationModel = SearchTransactionsRequestInput["pagination"];
 type TransactionFilterModel = SearchTransactionsRequestInput["filter"];
 
 export default function Transactions() {
   usePageHeader({ title: "Transactions" });
+
+  const columns: GridColDef<Transaction>[] = [
+    column("summary", { flex: 3 }),
+    dateColumn("date"),
+    currencyColumn("amount"),
+    useEntityColumn("categoryId", categoryDisplayProvider),
+    useEntityColumn("sourceId", sourceDisplayProvider),
+    column("batchId"),
+  ];
 
   const [pagination, setPagination] = useState<TransactionPaginationModel>({
     page: 0,

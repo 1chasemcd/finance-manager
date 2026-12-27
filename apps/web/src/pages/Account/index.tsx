@@ -6,22 +6,16 @@ import { useAcceptInviteDialog } from "./AcceptInviteDialog";
 import { useSendInviteDialog } from "./SendInviteDialog";
 import PageSpinner from "@/components/PageSpinner";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { column } from "@/lib/ui/columns";
 
 const emptyUser = { firstName: "", lastName: "", email: "" };
 
-const columns: GridColDef<AccountUser & { isMe: boolean }>[] = [
-  {
-    field: "name",
-    headerName: "Name",
-    flex: 1,
-    valueGetter: (_, row) => [row.firstName, row.lastName].join(" ") + (row.isMe ? " (me)" : ""),
-  },
-  {
-    field: "email",
-    headerName: "Email",
-    flex: 1,
-  },
-];
+interface AccountUserRow {
+  name: string;
+  email: string;
+}
+
+const columns: GridColDef<AccountUserRow>[] = [column("name"), column("email")];
 
 function AccountField({ label, value }: { label: string; value: string }) {
   return (
@@ -45,7 +39,10 @@ function GroupTable({ members, meEmail }: { members: AccountUser[]; meEmail: str
   return (
     <DataGrid
       getRowId={(row) => row.email}
-      rows={members.map((row) => ({ ...row, isMe: row.email === meEmail }))}
+      rows={members.map((row) => ({
+        name: `${row.firstName} ${row.lastName} ${row.email === meEmail ? "(me)" : ""}`,
+        email: row.email,
+      }))}
       columns={columns}
       disableColumnSorting
       hideFooter
