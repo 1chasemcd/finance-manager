@@ -8,10 +8,9 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  useTheme,
 } from "@mui/material";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
-import { alpha } from "@mui/material/styles";
+import { alpha, styled } from "@mui/material/styles";
 import { NavLink } from "react-router";
 import { Logo } from "@/components/Logo";
 import { navEntries } from "@/routes";
@@ -31,7 +30,22 @@ const collapsibleLabelSx = (collapsed: boolean): SxProps<Theme> => ({
   transition: "grid-template-columns 0.3s ease, opacity 0.3s ease",
 });
 
-const navItemSx = (theme: Theme) => ({
+const LogoContainer = styled(Box)(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  minHeight: 56,
+  px: theme.spacing(2),
+}));
+
+const StyledLogo = styled(Logo)(({ theme }) => ({
+  backgroundColor: theme.palette.primary.main,
+  color: theme.palette.primary.contrastText,
+  borderRadius: 4,
+  boxSizing: "border-box",
+}));
+
+const NavItem = styled(ListItemButton)((theme: Theme) => ({
   "&.active": {
     color: "primary.main",
     fontWeight: 600,
@@ -41,7 +55,7 @@ const navItemSx = (theme: Theme) => ({
       bgcolor: alpha(theme.palette.primary.main, 0.2),
     },
   },
-});
+})) as unknown as typeof ListItemButton;
 
 export function AppDrawerContent({
   collapsed,
@@ -49,48 +63,30 @@ export function AppDrawerContent({
   onCollapseToggle,
   onNavigate,
 }: AppDrawerContentProps) {
-  const theme = useTheme();
   const labelSx = collapsibleLabelSx(isMobile ? false : collapsed);
 
   return (
     <>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: 56,
-          px: 2,
-        }}
-      >
-        <Logo
-          size={36}
-          style={{
-            backgroundColor: theme.palette.primary.main,
-            color: theme.palette.primary.contrastText,
-            borderRadius: 4,
-            boxSizing: "border-box",
-          }}
-        />
-      </Box>
+      <LogoContainer>
+        <StyledLogo size={36} />
+      </LogoContainer>
 
       <Divider />
 
       <List>
         {navEntries.map(({ path, label, Icon: Icon }) => (
-          <ListItemButton
+          <NavItem
             key={path}
             component={NavLink}
             to={path}
             onClick={isMobile ? onNavigate : undefined}
-            sx={navItemSx}
           >
             <ListItemIcon sx={{ justifyContent: "center" }}>
               <Icon />
             </ListItemIcon>
 
             <ListItemText primary={label} sx={labelSx} />
-          </ListItemButton>
+          </NavItem>
         ))}
       </List>
 

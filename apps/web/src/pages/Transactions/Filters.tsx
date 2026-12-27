@@ -52,9 +52,6 @@ export default function Filters({
         <ControlledAutocomplete {...register("sourceId")} provider={sourceDisplayProvider} />
         <TextField label="Owner" />
         <TextField label="Batch" />
-
-        {/* <AppAutocomplete {...registerAC("ownerId")} />
-        <AppAutocomplete {...registerAC("batchId")} /> */}
       </FilterContainer>
       <Divider />
       <Box sx={{ display: "flex", mx: 2, my: 1, gap: 1 }}>
