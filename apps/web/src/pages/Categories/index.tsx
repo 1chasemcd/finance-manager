@@ -20,18 +20,17 @@ import { PatternList } from "./CategoryPatternList";
 import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import CategoryForm from "./CategoryForm";
 import { writeCategorySchema } from "@/lib/schema/category";
+import { column } from "@/lib/ui/columns";
 
 type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 
 const columns: GridColDef<CategoryGridRow>[] = [
   {
-    field: "name",
+    ...column("name"),
     maxWidth: 200,
-    flex: 2,
   },
   {
-    field: "patterns",
-    flex: 3,
+    ...column("patterns"),
     renderCell: ({ value, row }: GridRenderCellParams<CategoryGridRow, CategoryPattern[]>) => (
       <PatternList categoryId={row.id} patterns={value ?? []} />
     ),

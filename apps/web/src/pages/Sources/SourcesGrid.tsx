@@ -20,7 +20,8 @@ import type { writeSourceSchema } from "@/lib/schema/source";
 import { column } from "@/lib/ui/columns";
 
 const sourceColumns: GridColDef<Source>[] = [
-  column("name", {
+  {
+    ...column("name"),
     renderCell: ({ value, row }) => (
       <Box
         sx={{
@@ -33,7 +34,7 @@ const sourceColumns: GridColDef<Source>[] = [
         {row.archived && <Chip label="Archived" color="secondary" variant="outlined" />}
       </Box>
     ),
-  }),
+  },
 ];
 
 const sourceSortModel: GridSortModel = [{ field: "name", sort: "asc" }];
