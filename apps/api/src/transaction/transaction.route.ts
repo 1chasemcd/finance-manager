@@ -15,6 +15,8 @@ export const queryTransactionsSchema = z.object({
       minAmount: z.number().optional(),
       maxAmount: z.number().optional(),
       categoryId: z.int().optional(),
+      batchId: z.int().optional(),
+      budgetId: z.int().optional(),
       sourceId: z.int().optional(),
     })
     .optional(),

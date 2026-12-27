@@ -33,7 +33,8 @@ export class TransactionDrizzleRepository implements TransactionRepository {
 
   async query(query: TransactionQuery) {
     const { page, pageSize } = query.pagination;
-    const { minDate, maxDate, minAmount, maxAmount, categoryId, sourceId } = query.filter ?? {};
+    const { minDate, maxDate, minAmount, maxAmount, categoryId, batchId, budgetId, sourceId } =
+      query.filter ?? {};
 
     const conditions = [
       eq(transactions.groupId, this.groupId),
@@ -42,6 +43,8 @@ export class TransactionDrizzleRepository implements TransactionRepository {
       minAmount && gte(transactions.amount, minAmount),
       maxAmount && lte(transactions.amount, maxAmount),
       categoryId && eq(transactions.categoryId, categoryId),
+      batchId && eq(transactions.batchId, batchId),
+      budgetId && eq(transactions.budgetId, budgetId),
       sourceId && eq(transactions.sourceId, sourceId),
     ].filter((x) => !!x);
 

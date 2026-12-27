@@ -146,6 +146,30 @@ describe("TransactionDrizzleRepository.search", () => {
     expect(result.transactions).toEqual([matching]);
   });
 
+  it("filters by batch", async () => {
+    const { sut, seedTransaction, seedBudget, seedBatch } = await setup();
+
+    const budget = await seedBudget();
+    const batch = await seedBatch();
+    const matching = await seedTransaction({ budget, batch });
+    await seedTransaction({ budget });
+    const result = await sut.query({ pagination, filter: { batchId: batch.id } });
+
+    expect(result.transactions).toEqual([matching]);
+  });
+
+  it("filters by budget", async () => {
+    const { sut, seedTransaction, seedBudget } = await setup();
+
+    const budget = await seedBudget();
+    const matching = await seedTransaction({ budget });
+    const otherBudget = await seedBudget({ startDate: "2027-06-01", endDate: "2028-05-31" });
+    await seedTransaction({ budget: otherBudget, date: "2027-06-01" });
+    const result = await sut.query({ pagination, filter: { budgetId: budget.id } });
+
+    expect(result.transactions).toEqual([matching]);
+  });
+
   it("paginates results", async () => {
     const { sut, seedTransaction, seedBudget } = await setup();
 

@@ -22,6 +22,19 @@ describe("/api/transaction", () => {
     });
   });
 
+  it("accepts batchId and budgetId filters", async () => {
+    const token = await register(user);
+    const authedApp = app.auth(token);
+
+    const response = await authedApp.query("/api/transaction", {
+      pagination: { page: 0, pageSize: 1 },
+      filter: { batchId: 1, budgetId: 1 },
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ count: 0, transactions: [] });
+  });
+
   it("returns 404 for an unknown transaction id", async () => {
     const token = await register(user);
     const authedApp = app.auth(token);
