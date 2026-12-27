@@ -39,7 +39,6 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           textAlign: "right",
-          // width: "100%",
         },
       },
     },

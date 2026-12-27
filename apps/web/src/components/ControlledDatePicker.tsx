@@ -27,10 +27,12 @@ export default function ControlledDatePicker<TForm extends FieldValues>({
   disabled,
   required,
 }: ControlledDatePickerProps<TForm>) {
+  const controllerProps = { name, control };
+  const inputProps = { error: error ?? false, helperText, required };
+
   return (
     <Controller
-      name={name}
-      control={control}
+      {...controllerProps}
       defaultValue={null as PathValue<TForm, Path<TForm>>}
       render={({ field }) => (
         <DatePicker
@@ -42,9 +44,7 @@ export default function ControlledDatePicker<TForm extends FieldValues>({
           slotProps={{
             textField: {
               onBlur: field.onBlur,
-              error: error ?? false,
-              helperText,
-              required,
+              ...inputProps,
             },
           }}
         />

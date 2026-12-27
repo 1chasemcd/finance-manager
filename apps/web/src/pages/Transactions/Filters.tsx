@@ -1,9 +1,9 @@
-import AppAutocomplete from "@/components/AppAutocomplete";
+import ControlledAutocomplete from "@/components/ControlledAutocomplete";
 import ControlledDatePicker from "@/components/ControlledDatePicker";
 import PageSection from "@/components/PageSection";
 import type { SearchTransactionsRequestInput } from "@/lib/api/transaction";
 import { useAppForm } from "@/lib/appForm";
-import { categoryAutocomplete, sourceAutocomplete } from "@/lib/autocompletePoviders";
+import { categoryDisplayProvider, sourceDisplayProvider } from "@/lib/entityDisplayProviders";
 import { transactionFilterSchema } from "@/lib/schema/transaction";
 import { theme } from "@/theme";
 import { Box, Button, Divider, styled, TextField, useMediaQuery } from "@mui/material";
@@ -48,9 +48,8 @@ export default function Filters({
         <ControlledDatePicker {...register("minDate")} />
         <ControlledDatePicker {...register("maxDate")} />
         <Divider />
-
-        <AppAutocomplete {...register("categoryId")} provider={categoryAutocomplete} />
-        <AppAutocomplete {...register("sourceId")} provider={sourceAutocomplete} />
+        <ControlledAutocomplete {...register("categoryId")} provider={categoryDisplayProvider} />
+        <ControlledAutocomplete {...register("sourceId")} provider={sourceDisplayProvider} />
         <TextField label="Owner" />
         <TextField label="Batch" />
 

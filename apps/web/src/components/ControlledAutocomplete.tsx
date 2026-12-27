@@ -1,6 +1,5 @@
-import type { AppQueryOptions } from "@/lib/api";
+import type { EntityDisplayProvider } from "@/lib/entityDisplayProviders";
 import { Autocomplete, TextField } from "@mui/material";
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Controller,
@@ -10,49 +9,42 @@ import {
   type FieldValues,
 } from "react-hook-form";
 
-interface Entity extends FieldValues {
+interface Entity {
   id: number;
 }
 
-export interface AppAutocompleteProvider<T extends Entity> {
-  useQuery: (options: AppQueryOptions<T>) => UseQueryResult<T[]>;
-  display: (ent: T) => string;
-}
-
-interface AppAutocompleteProps<T extends Entity, TForm extends FieldValues> {
+interface ControlledAutocompleteProps<T extends Entity, TForm extends FieldValues> {
   name: FieldPath<TForm>;
   control: Control<TForm, unknown, unknown>;
+  provider: EntityDisplayProvider<T>;
   label: string;
   error?: boolean | undefined;
   helperText?: string | undefined;
   disabled?: boolean | undefined;
   required?: boolean | undefined;
-  provider: AppAutocompleteProvider<T>;
 }
 
-export default function AppAutocomplete<T extends Entity, TForm extends FieldValues>({
+export default function ControlledAutocomplete<T extends Entity, TForm extends FieldValues>({
   name,
+  control,
+  provider,
   label,
   error,
   helperText,
-  control,
   disabled,
   required,
-  provider,
-}: AppAutocompleteProps<T, TForm>) {
+}: ControlledAutocompleteProps<T, TForm>) {
   const [hasBeenFocused, setHasBeenFocused] = useState(false);
-  const value = useWatch({
-    control,
-    name,
-  });
-  const inputProps = { label, error, helperText, required };
+  const value = useWatch({ control, name });
   const hasValue = !!value;
   const { data, isLoading } = provider.useQuery({ enabled: hasBeenFocused || hasValue });
 
+  const controllerProps = { name, control };
+  const inputProps = { label, error, helperText, required };
+
   return (
     <Controller
-      name={name}
-      control={control}
+      {...controllerProps}
       render={({ field: { onChange, value, ref, onBlur } }) => (
         <Autocomplete
           onChange={(_, v) => {

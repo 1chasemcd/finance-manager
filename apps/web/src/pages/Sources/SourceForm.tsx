@@ -1,8 +1,8 @@
-import AppAutocomplete from "@/components/AppAutocomplete";
+import ControlledAutocomplete from "@/components/ControlledAutocomplete";
 import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
-import { fileFormatAutocomplete, userAutocomplete } from "@/lib/autocompletePoviders";
+import { fileFormatDisplayProvider, userDisplayProvider } from "@/lib/entityDisplayProviders";
 import {
   Alert,
   Box,
@@ -128,10 +128,14 @@ export default function SourceForm({
         <SourceTypeSelect control={control} disabled={isArchived} />
       </HorizontalFieldBox>
 
-      <AppAutocomplete {...register("ownerId")} provider={userAutocomplete} disabled={isArchived} />
-      <AppAutocomplete
+      <ControlledAutocomplete
+        {...register("ownerId")}
+        provider={userDisplayProvider}
+        disabled={isArchived}
+      />
+      <ControlledAutocomplete
         {...register("fileFormatId")}
-        provider={fileFormatAutocomplete}
+        provider={fileFormatDisplayProvider}
         disabled={sourceType !== "import" || isArchived}
         required={sourceType === "import"}
       />
