@@ -1,12 +1,13 @@
 import AppAutocomplete from "@/components/AppAutocomplete";
+import ControlledDatePicker from "@/components/ControlledDatePicker";
 import PageSection from "@/components/PageSection";
 import type { SearchTransactionsRequestInput } from "@/lib/api/transaction";
 import { useAppForm } from "@/lib/appForm";
 import { categoryAutocomplete, sourceAutocomplete } from "@/lib/autocompletePoviders";
+import { transactionFilterSchema } from "@/lib/schema/transaction";
 import { theme } from "@/theme";
 import { Box, Button, Divider, styled, TextField, useMediaQuery } from "@mui/material";
 import { useId } from "react";
-import z from "zod";
 
 const FilterContainer = styled(Box)(({ theme }) => ({
   display: "flex",
@@ -19,14 +20,6 @@ const FilterContainer = styled(Box)(({ theme }) => ({
   },
 })) as typeof Box;
 
-const transactionFilterSchema = z.object({
-  minDate: z.string().optional(),
-  maxDate: z.string().optional(),
-  minAmount: z.number().optional(),
-  maxAmount: z.number().optional(),
-  categoryId: z.int().optional(),
-  sourceId: z.int().optional(),
-});
 type TransactionFilterModel = SearchTransactionsRequestInput["filter"];
 
 export default function Filters({
@@ -34,7 +27,7 @@ export default function Filters({
 }: {
   setFilter: (filter: TransactionFilterModel) => void;
 }) {
-  const { register, registerAC, handleSubmit } = useAppForm({
+  const { register, registerAC, registerDate, handleSubmit } = useAppForm({
     schema: transactionFilterSchema,
     noHelperText: true,
   });
@@ -52,8 +45,8 @@ export default function Filters({
         <TextField {...register("minAmount")} />
         <TextField {...register("maxAmount")} />
         <Divider />
-        <TextField {...register("minDate")} />
-        <TextField {...register("maxDate")} />
+        <ControlledDatePicker {...registerDate("minDate")} />
+        <ControlledDatePicker {...registerDate("maxDate")} />
         <Divider />
 
         <AppAutocomplete {...registerAC("categoryId")} provider={categoryAutocomplete} />

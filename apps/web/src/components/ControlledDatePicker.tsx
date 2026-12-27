@@ -1,0 +1,48 @@
+import { DatePicker } from "@mui/x-date-pickers";
+import {
+  Controller,
+  type Control,
+  type FieldPath,
+  type FieldValues,
+  type Path,
+  type PathValue,
+} from "react-hook-form";
+
+interface ControlledDatePickerProps<TForm extends FieldValues> {
+  name: FieldPath<TForm>;
+  control: Control<TForm, unknown, unknown>;
+  label: string;
+  error?: boolean;
+  helperText?: string | undefined;
+  disabled?: boolean;
+  required?: boolean;
+}
+
+export default function ControlledDatePicker<TForm extends FieldValues>({
+  name,
+  control,
+  label,
+  ...inputProps
+}: ControlledDatePickerProps<TForm>) {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={null as PathValue<TForm, Path<TForm>>}
+      render={({ field }) => (
+        <DatePicker
+          label={label}
+          value={field.value}
+          onChange={field.onChange}
+          inputRef={field.ref}
+          slotProps={{
+            textField: {
+              onBlur: field.onBlur,
+              ...inputProps,
+            },
+          }}
+        />
+      )}
+    />
+  );
+}

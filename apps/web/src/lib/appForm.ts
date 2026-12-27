@@ -30,7 +30,7 @@ interface UseAppFormProps<TSchema extends Schema> extends Omit<
 
 interface AdditionalRegisterReturn {
   error: boolean;
-  helperText: string | undefined;
+  helperText?: string | undefined;
   label: string;
 }
 
@@ -41,6 +41,14 @@ type NumberKeys<T> = {
 interface RegisterAutocompleteReturn<
   TSchema extends Schema,
   TFieldName extends FieldPath<NumberKeys<z.input<TSchema>>>,
+> extends AdditionalRegisterReturn {
+  name: TFieldName;
+  control: Control<z.input<TSchema>, unknown, z.output<TSchema>>;
+}
+
+interface RegisterDateReturn<
+  TSchema extends Schema,
+  TFieldName extends FieldPath<z.input<TSchema>>,
 > extends AdditionalRegisterReturn {
   name: TFieldName;
   control: Control<z.input<TSchema>, unknown, z.output<TSchema>>;
@@ -57,6 +65,10 @@ interface UseAppFormReturn<TSchema extends Schema> extends Omit<
   registerAC: <TFieldName extends FieldPath<NumberKeys<z.input<TSchema>>>>(
     name: TFieldName,
   ) => RegisterAutocompleteReturn<TSchema, TFieldName>;
+  registerDate: <TFieldName extends FieldPath<z.input<TSchema>> = FieldPath<z.input<TSchema>>>(
+    name: TFieldName,
+    options?: RegisterOptions<z.input<TSchema>, TFieldName>,
+  ) => RegisterDateReturn<TSchema, TFieldName>;
 }
 
 function isFieldRequired(schema: z.ZodType, fieldName: string): boolean {
@@ -115,6 +127,13 @@ export function useAppForm<TSchema extends Schema>({
         control: useFormResult.control,
         ...buildAdditional(name),
         label: camelCaseToWords(name).replace(/\sId$/, ""),
+      };
+    },
+    registerDate: (name) => {
+      return {
+        name,
+        control: useFormResult.control,
+        ...buildAdditional(name),
       };
     },
     ...useFormResult,
