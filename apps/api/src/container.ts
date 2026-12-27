@@ -25,6 +25,7 @@ import type { GroupId } from "./group/group.types";
 import { GlobalUserDrizzleRepository } from "./user/global-user.repository";
 import { GlobalUserService } from "./user/global-user.service";
 import { GlobalGroupDrizzleRepository } from "./group/global-group.repository";
+import { BatchService } from "./batch/batch.service";
 
 export type Services = ServicesType<typeof container>;
 export const container = createContainer<WorkerBindings>()
@@ -57,6 +58,7 @@ export const container = createContainer<WorkerBindings>()
     ({ s }) =>
       new AccountService(s.globalUserRepo(), s.userRepo(), s.inviteService(), s.currentUser()),
   )
+  .add("batchService", ({ s }) => new BatchService(s.batchRepo()))
   .add("categoryService", ({ s }) => new CategoryService(s.categoryRepo()))
   .add("categoryPatternService", ({ s }) => new CategoryPatternService(s.categoryPatternRepo()))
   .add("fileFormatService", ({ s }) => new FileFormatService(s.fileFormatRepo()))
