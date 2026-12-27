@@ -1,14 +1,22 @@
 import type { Db } from "@/db/client";
-import type { BudgetCategory } from "./budget.types";
+import type { BudgetCategory, InUseErr } from "./budget.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import { budgetCategories } from "@/db/schema";
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { handleSqliteConstraintError } from "@/db/errors";
 import type { GroupId } from "@/group/group.types";
+import { invalidOperationErr, type InvalidOperationErr } from "@/core/invalid-operation";
+import { never } from "@/core/helpers";
+
+const inUseErr = () => err("InUseErr");
 
 export interface BudgetCategoryRepository {
   byBudget(budgetId: number): Promise<BudgetCategory[]>;
-  setCategoriesForBudget(budgetId: number, categories: BudgetCategory[]): Promise<Result>;
+  create(budgetId: number, budgetCategory: BudgetCategory): Promise<Result>;
+  delete(
+    budgetId: number,
+    categoryId: number,
+  ): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
 
 export class BudgetCategoryDrizzleRepository implements BudgetCategoryRepository {
@@ -26,32 +34,34 @@ export class BudgetCategoryDrizzleRepository implements BudgetCategoryRepository
       );
   }
 
-  async setCategoriesForBudget(budgetId: number, categories: BudgetCategory[]) {
-    const categoryIds = categories.map(({ categoryId }) => categoryId);
-    const toInsert = categories.map((category) => ({
-      groupId: this.groupId,
-      budgetId,
-      ...category,
-    }));
-
-    const deleteStatement = this.db
-      .delete(budgetCategories)
-      .where(
-        and(
-          eq(budgetCategories.groupId, this.groupId),
-          eq(budgetCategories.budgetId, budgetId),
-          notInArray(budgetCategories.categoryId, categoryIds),
-        ),
-      );
-
-    const insertStatement =
-      toInsert.length > 0 &&
-      this.db.insert(budgetCategories).values(toInsert).onConflictDoNothing();
-
+  async create(budgetId: number, budgetCategory: BudgetCategory) {
     const result = await handleSqliteConstraintError(() =>
-      this.db.batch(insertStatement ? [deleteStatement, insertStatement] : [deleteStatement]),
+      this.db
+        .insert(budgetCategories)
+        .values({ groupId: this.groupId, budgetId, ...budgetCategory })
+        .onConflictDoNothing(),
     );
 
     return match(result, { Ok: ok(), Default: err() });
+  }
+
+  async delete(budgetId: number, categoryId: number) {
+    const result = await handleSqliteConstraintError(() =>
+      this.db
+        .delete(budgetCategories)
+        .where(
+          and(
+            eq(budgetCategories.groupId, this.groupId),
+            eq(budgetCategories.budgetId, budgetId),
+            eq(budgetCategories.categoryId, categoryId),
+          ),
+        ),
+    );
+
+    return match(result, {
+      Ok: ({ meta }) => (meta.changes > 0 ? ok() : invalidOperationErr()),
+      ForeignKeyErr: inUseErr,
+      Default: never,
+    });
   }
 }

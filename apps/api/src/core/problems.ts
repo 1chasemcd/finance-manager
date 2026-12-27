@@ -13,7 +13,12 @@ export const PT = {
     idp: "urn:err:auth:idp",
     missingemail: "urn:err:auth:missing-email",
   },
-
+  budget: {
+    dateorder: "urn:err:budget:date-order",
+    daterange: "urn:err:budget:date-range",
+    inuse: "urn:err:budget:in-use",
+    categoryinuse: "urn:err:budget:category-in-use",
+  },
   invite: { error: "urn:err:invite:error" },
   source: {
     duplicatename: "urn:err:source:duplicate-name",

@@ -9,6 +9,8 @@ import { transactionRoutes } from "./transaction/transaction.route";
 import { authMiddleware } from "./middleware/auth";
 import { containerMiddleware } from "./middleware/container";
 import { errorHandler } from "./middleware/error-handler";
+import { batchRoutes } from "./batch/batch.routes";
+import { budgetRoutes } from "./budget/budget.routes";
 
 export function createApp() {
   return router()
@@ -18,6 +20,8 @@ export function createApp() {
     .get("/health", (c) => c.json({ status: "ok" }, 200))
     .use(authMiddleware)
     .route("/account", accountRoutes)
+    .route("/batch", batchRoutes)
+    .route("/budget", budgetRoutes)
     .route("/category", categoryRoutes)
     .route("/categorypattern", categoryPatternRoutes)
     .route("/fileformat", fileFormatRoutes)

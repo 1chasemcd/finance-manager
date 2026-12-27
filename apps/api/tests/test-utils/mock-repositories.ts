@@ -22,7 +22,7 @@ import type {
 } from "@/transaction/transaction.types";
 import type { BatchRepository } from "@/batch/batch.repository";
 import type { Batch, BatchToCreate } from "@/batch/batch.types";
-import type { Budget, BudgetCategory, BudgetToWrite } from "@/budget/budget.types";
+import type { Budget, BudgetToWrite } from "@/budget/budget.types";
 import type { BudgetRepository } from "@/budget/budget.repository";
 import type { BudgetCategoryRepository } from "@/budget/budget-category.repository";
 import type { GlobalUserRepository } from "@/user/global-user.repository";
@@ -351,19 +351,20 @@ export function createMockBudgetRepository(): MockBudgetRepository {
 }
 
 type MockBudgetCategoryRepository = BudgetCategoryRepository &
-  MockRepository<{ budgetId: number; categories: BudgetCategory[] }>;
+  MockRepository<{ budgetId: number; categoryId: number }>;
 
 export function createMockBudgetCategoryRepository(): MockBudgetCategoryRepository {
-  const records: { budgetId: number; categories: BudgetCategory[] }[] = [];
+  const records: { budgetId: number; categoryId: number }[] = [];
 
   return {
     records,
     byBudget: (budgetId) =>
-      find(records, (x) => x.budgetId === budgetId).then((x) => x?.categories ?? []),
-    setCategoriesForBudget: async (budgetId, categories) => {
-      await remove(records, (x) => x.budgetId === budgetId);
-      await push(records, { budgetId, categories });
-      return ok();
-    },
+      filter(records, (x) => x.budgetId === budgetId).then((x) =>
+        x.map(({ budgetId, ...rest }) => rest),
+      ),
+    create: (budgetId, budgetCategory) =>
+      push(records, { budgetId, ...budgetCategory }).then(() => ok()),
+    delete: (budgetId, categoryId) =>
+      remove(records, (x) => x.budgetId === budgetId && x.categoryId === categoryId),
   };
 }

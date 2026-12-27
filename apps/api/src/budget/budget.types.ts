@@ -4,10 +4,15 @@ export interface Budget {
   startDate: Temporal.PlainDate;
   endDate: Temporal.PlainDate;
 }
+
 export interface BudgetToWrite {
   name: string;
   startDate: Temporal.PlainDate;
   endDate: Temporal.PlainDate;
+}
+
+export interface BudgetDetail extends Budget {
+  categories: BudgetCategory[];
 }
 
 export interface BudgetCategory {

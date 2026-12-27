@@ -148,14 +148,8 @@ export function createDataSeeds(deps: DataSeedDeps) {
     ) => {
       data.budget ??= await seeds.seedBudget();
       data.category ??= await seeds.seedCategory();
-      const existing = await deps.budgetCategories.byBudget(data.budget.id);
 
-      unwrap(
-        await deps.budgetCategories.setCategoriesForBudget(data.budget.id, [
-          ...existing,
-          { categoryId: data.category.id },
-        ]),
-      );
+      unwrap(await deps.budgetCategories.create(data.budget.id, { categoryId: data.category.id }));
 
       return { budget: data.budget, category: data.category };
     },

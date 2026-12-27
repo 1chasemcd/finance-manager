@@ -58,7 +58,6 @@ async function main() {
   const seedData = await readSeedData(seedPath);
 
   const idMap = new Map<SeedIdKey, number>();
-  const budgetCategoryMap = new Map<number, number[]>();
 
   function getMappedId(table: TableIdentifier, id: number | string): number | undefined {
     const mappedId = idMap.get(key(table, id));
@@ -135,20 +134,6 @@ async function main() {
       return batch.id;
     };
 
-    const addBudgetCategory = async (budgetId: number, categoryId: number) => {
-      const categoriesForBudget = budgetCategoryMap.getOrInsert(budgetId, []);
-      if (categoriesForBudget.includes(categoryId)) return;
-      await unwrap(
-        budgetCategoryRepository.setCategoriesForBudget(budgetId, [
-          { categoryId },
-          ...categoriesForBudget.map((categoryId) => ({
-            categoryId,
-          })),
-        ]),
-      );
-      categoriesForBudget.push(categoryId);
-    };
-
     for (const { id, sourceId, categoryId, batchDate, date, ...seed } of seedData.transactions) {
       const transaction = {
         sourceId: requireMappedId("sources", sourceId),
@@ -158,7 +143,11 @@ async function main() {
         date: Temporal.PlainDate.from(date),
         ...seed,
       };
-      await addBudgetCategory(transaction.budgetId, transaction.categoryId);
+      await unwrap(
+        budgetCategoryRepository.create(transaction.budgetId, {
+          categoryId: transaction.categoryId,
+        }),
+      );
       await unwrap(transactionRepository.create(transaction));
     }
   } finally {
