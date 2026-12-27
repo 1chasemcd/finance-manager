@@ -1,7 +1,10 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import z from "zod";
+import config from "@finapp/zod-config";
 import { appValidator } from "@/middleware/validator";
+
+z.config(config);
 
 export const schema = z.object({
   field1: z.string().max(5),
@@ -33,7 +36,7 @@ describe("appValidator", () => {
       issues: [
         {
           code: "too_big",
-          message: "Too big: expected string to have <=5 characters",
+          message: "Must have at most 5 characters",
           path: ["field1"],
         },
       ],

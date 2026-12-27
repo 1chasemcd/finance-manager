@@ -1,6 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "path";
-import { afterAll, onTestFinished } from "vitest";
 
 interface D1Migration {
   name: string;
@@ -8,37 +7,50 @@ interface D1Migration {
 }
 
 let d1: Promise<D1Database> | undefined = undefined;
+let miniflare: { dispose: () => Promise<void> } | undefined = undefined;
 let tablesToClear: string[] | undefined = undefined;
-let disposalNeeded = true;
 
 export function createMockD1(): Promise<D1Database> {
   d1 ??= initializeD1();
-
-  if (disposalNeeded) {
-    disposalNeeded = false;
-    onTestFinished(async () => {
-      if (d1) await clearD1(await d1);
-      disposalNeeded = true;
-    });
-  }
   return d1;
+}
+
+export async function clearMockD1() {
+  if (d1 === undefined) return;
+  await clearD1(await d1);
+}
+
+export async function disposeMockD1() {
+  const instance = miniflare;
+  const pending = d1;
+  miniflare = undefined;
+  d1 = undefined;
+
+  if (pending) await pending.catch(() => undefined);
+  await instance?.dispose();
 }
 
 async function initializeD1(): Promise<D1Database> {
   const { Miniflare } = await import("miniflare");
-  const miniflare = new Miniflare({
+  const instance = new Miniflare({
     modules: true,
     script: "",
     d1Databases: ["D1"],
   });
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
-  const d1 = (await miniflare.getD1Database("D1")) as unknown as D1Database;
-  const migrations = await loadMigrations();
-  await applyMigrations(d1, migrations);
+  miniflare = instance;
 
-  afterAll(() => miniflare.dispose());
-
-  return d1;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+    const database = (await instance.getD1Database("D1")) as unknown as D1Database;
+    const migrations = await loadMigrations();
+    await applyMigrations(database, migrations);
+    return database;
+  } catch (error) {
+    miniflare = undefined;
+    d1 = undefined;
+    await instance.dispose();
+    throw error;
+  }
 }
 
 async function loadMigrations(): Promise<D1Migration[]> {

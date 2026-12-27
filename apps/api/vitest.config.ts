@@ -13,6 +13,7 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
+    setupFiles: ["./tests/setup.ts"],
     testTimeout: 10_000,
     isolate: false,
     maxWorkers: Math.min(5, os.availableParallelism()),
