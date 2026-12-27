@@ -31,7 +31,8 @@ async function initializeD1(): Promise<D1Database> {
     script: "",
     d1Databases: ["D1"],
   });
-  const d1 = (await miniflare.getD1Database("D1")) as D1Database;
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+  const d1 = (await miniflare.getD1Database("D1")) as unknown as D1Database;
   const migrations = await loadMigrations();
   await applyMigrations(d1, migrations);
 

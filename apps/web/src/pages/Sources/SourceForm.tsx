@@ -103,7 +103,7 @@ export default function SourceForm({
     schema: writeSourceSchema,
     defaultValues: { sourceType: "import" },
   });
-  const { register, registerAC, setValue, control } = form;
+  const { register, setValue, control } = form;
 
   const isArchived = useWatch({
     control,
@@ -128,13 +128,9 @@ export default function SourceForm({
         <SourceTypeSelect control={control} disabled={isArchived} />
       </HorizontalFieldBox>
 
+      <AppAutocomplete {...register("ownerId")} provider={userAutocomplete} disabled={isArchived} />
       <AppAutocomplete
-        {...registerAC("ownerId")}
-        provider={userAutocomplete}
-        disabled={isArchived}
-      />
-      <AppAutocomplete
-        {...registerAC("fileFormatId")}
+        {...register("fileFormatId")}
         provider={fileFormatAutocomplete}
         disabled={sourceType !== "import" || isArchived}
         required={sourceType === "import"}

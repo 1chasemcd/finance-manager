@@ -27,7 +27,7 @@ export default function Filters({
 }: {
   setFilter: (filter: TransactionFilterModel) => void;
 }) {
-  const { register, registerAC, registerDate, handleSubmit } = useAppForm({
+  const { register, handleSubmit } = useAppForm({
     schema: transactionFilterSchema,
     noHelperText: true,
   });
@@ -45,12 +45,12 @@ export default function Filters({
         <TextField {...register("minAmount")} />
         <TextField {...register("maxAmount")} />
         <Divider />
-        <ControlledDatePicker {...registerDate("minDate")} />
-        <ControlledDatePicker {...registerDate("maxDate")} />
+        <ControlledDatePicker {...register("minDate")} />
+        <ControlledDatePicker {...register("maxDate")} />
         <Divider />
 
-        <AppAutocomplete {...registerAC("categoryId")} provider={categoryAutocomplete} />
-        <AppAutocomplete {...registerAC("sourceId")} provider={sourceAutocomplete} />
+        <AppAutocomplete {...register("categoryId")} provider={categoryAutocomplete} />
+        <AppAutocomplete {...register("sourceId")} provider={sourceAutocomplete} />
         <TextField label="Owner" />
         <TextField label="Batch" />
 

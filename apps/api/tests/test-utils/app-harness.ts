@@ -132,13 +132,14 @@ function createWorkerHarness(): AppHarness {
 }
 
 function createNodeHarness(): AppHarness {
-  const D1 = createMockD1();
+  let D1: D1Database;
   let fetchHandler: typeof fetch;
 
   const app = new AppFetcher((...data) => fetchHandler(...data));
   const { register } = createIdentityRegistry();
 
   beforeAll(async () => {
+    D1 = await createMockD1();
     const nodeApp = (await import("@/index")).default;
     fetchHandler = async (...data) =>
       nodeApp.fetch(new Request(...data), {

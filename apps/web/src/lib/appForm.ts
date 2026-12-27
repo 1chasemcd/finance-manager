@@ -28,47 +28,24 @@ interface UseAppFormProps<TSchema extends Schema> extends Omit<
   noHelperText?: boolean;
 }
 
-interface AdditionalRegisterReturn {
+interface AppRegisterReturn<
+  TSchema extends Schema,
+  TFieldName extends FieldPath<z.input<TSchema>>,
+> extends UseFormRegisterReturn<TFieldName> {
+  control: Control<z.input<TSchema>, unknown, z.output<TSchema>>;
   error: boolean;
   helperText?: string | undefined;
   label: string;
-}
-
-type NumberKeys<T> = {
-  [K in keyof T]: T[K] extends number | null | undefined ? K : never;
-};
-
-interface RegisterAutocompleteReturn<
-  TSchema extends Schema,
-  TFieldName extends FieldPath<NumberKeys<z.input<TSchema>>>,
-> extends AdditionalRegisterReturn {
-  name: TFieldName;
-  control: Control<z.input<TSchema>, unknown, z.output<TSchema>>;
-}
-
-interface RegisterDateReturn<
-  TSchema extends Schema,
-  TFieldName extends FieldPath<z.input<TSchema>>,
-> extends AdditionalRegisterReturn {
-  name: TFieldName;
-  control: Control<z.input<TSchema>, unknown, z.output<TSchema>>;
 }
 
 interface UseAppFormReturn<TSchema extends Schema> extends Omit<
   UseFormReturn<z.input<TSchema>, unknown, z.output<TSchema>>,
   "register"
 > {
-  register: <TFieldName extends FieldPath<z.input<TSchema>> = FieldPath<z.input<TSchema>>>(
+  register: <TFieldName extends FieldPath<z.input<TSchema>>>(
     name: TFieldName,
     options?: RegisterOptions<z.input<TSchema>, TFieldName>,
-  ) => UseFormRegisterReturn<TFieldName> & AdditionalRegisterReturn;
-  registerAC: <TFieldName extends FieldPath<NumberKeys<z.input<TSchema>>>>(
-    name: TFieldName,
-  ) => RegisterAutocompleteReturn<TSchema, TFieldName>;
-  registerDate: <TFieldName extends FieldPath<z.input<TSchema>> = FieldPath<z.input<TSchema>>>(
-    name: TFieldName,
-    options?: RegisterOptions<z.input<TSchema>, TFieldName>,
-  ) => RegisterDateReturn<TSchema, TFieldName>;
+  ) => AppRegisterReturn<TSchema, TFieldName>;
 }
 
 function isFieldRequired(schema: z.ZodType, fieldName: string): boolean {
@@ -114,26 +91,11 @@ export function useAppForm<TSchema extends Schema>({
       options ??= {};
       if (isNumber(schema, name))
         options.setValueAs ??= (value: string) => (value === "" ? undefined : Number(value));
-
       return {
+        control: useFormResult.control,
         ...register(name, options),
         ...buildAdditional(name),
         ...(isNumber(schema, name) ? { type: "number" } : {}),
-      };
-    },
-    registerAC: (name) => {
-      return {
-        name,
-        control: useFormResult.control,
-        ...buildAdditional(name),
-        label: camelCaseToWords(name).replace(/\sId$/, ""),
-      };
-    },
-    registerDate: (name) => {
-      return {
-        name,
-        control: useFormResult.control,
-        ...buildAdditional(name),
       };
     },
     ...useFormResult,

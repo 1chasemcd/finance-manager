@@ -22,7 +22,10 @@ export default function ControlledDatePicker<TForm extends FieldValues>({
   name,
   control,
   label,
-  ...inputProps
+  error,
+  helperText,
+  disabled,
+  required,
 }: ControlledDatePickerProps<TForm>) {
   return (
     <Controller
@@ -35,10 +38,13 @@ export default function ControlledDatePicker<TForm extends FieldValues>({
           value={field.value}
           onChange={field.onChange}
           inputRef={field.ref}
+          disabled={disabled ?? false}
           slotProps={{
             textField: {
               onBlur: field.onBlur,
-              ...inputProps,
+              error: error ?? false,
+              helperText,
+              required,
             },
           }}
         />

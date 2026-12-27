@@ -32,16 +32,20 @@ interface AppAutocompleteProps<T extends Entity, TForm extends FieldValues> {
 
 export default function AppAutocomplete<T extends Entity, TForm extends FieldValues>({
   name,
+  label,
+  error,
+  helperText,
   control,
   disabled,
+  required,
   provider,
-  ...inputProps
 }: AppAutocompleteProps<T, TForm>) {
   const [hasBeenFocused, setHasBeenFocused] = useState(false);
   const value = useWatch({
     control,
     name,
   });
+  const inputProps = { label, error, helperText, required };
   const hasValue = !!value;
   const { data, isLoading } = provider.useQuery({ enabled: hasBeenFocused || hasValue });
 
