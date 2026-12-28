@@ -2,8 +2,8 @@ import z from "zod";
 import { dayjsToString } from ".";
 
 const nullishDayjs = dayjsToString.nullish().transform((d) => d ?? undefined);
-const nullishInt = z
-  .int()
+const nullishIntArray = z
+  .array(z.int())
   .nullish()
   .transform((d) => d ?? undefined);
 
@@ -12,8 +12,8 @@ export const transactionFilterSchema = z.object({
   maxDate: nullishDayjs,
   minAmount: z.number().optional(),
   maxAmount: z.number().optional(),
-  categoryId: nullishInt,
-  sourceId: nullishInt,
-  batchId: nullishInt,
-  budgetId: nullishInt,
+  categoryIds: nullishIntArray,
+  sourceIds: nullishIntArray,
+  batchIds: nullishIntArray,
+  budgetIds: nullishIntArray,
 });

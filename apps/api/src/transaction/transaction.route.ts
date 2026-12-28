@@ -14,10 +14,10 @@ export const queryTransactionsSchema = z.object({
       maxDate: plainDateSchema.optional(),
       minAmount: z.number().optional(),
       maxAmount: z.number().optional(),
-      categoryId: z.int().optional(),
-      batchId: z.int().optional(),
-      budgetId: z.int().optional(),
-      sourceId: z.int().optional(),
+      categoryIds: z.array(z.int()).optional(),
+      batchIds: z.array(z.int()).optional(),
+      budgetIds: z.array(z.int()).optional(),
+      sourceIds: z.array(z.int()).optional(),
     })
     .optional(),
 });

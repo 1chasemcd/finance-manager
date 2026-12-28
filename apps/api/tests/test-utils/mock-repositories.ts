@@ -266,7 +266,16 @@ export function createMockTransactionRepository(): MockTransactionRepository {
     byId: byIdCapability(records),
     query: (input: TransactionQuery) => {
       const { page, pageSize } = input.pagination;
-      const { minDate, maxDate, minAmount, maxAmount, categoryId, sourceId } = input.filter ?? {};
+      const {
+        minDate,
+        maxDate,
+        minAmount,
+        maxAmount,
+        categoryIds,
+        sourceIds,
+        batchIds,
+        budgetIds,
+      } = input.filter ?? {};
 
       const filtered = records
         .filter(
@@ -279,8 +288,12 @@ export function createMockTransactionRepository(): MockTransactionRepository {
         )
         .filter((transaction) => minAmount === undefined || transaction.amount >= minAmount)
         .filter((transaction) => maxAmount === undefined || transaction.amount <= maxAmount)
-        .filter((transaction) => categoryId === undefined || transaction.categoryId === categoryId)
-        .filter((transaction) => sourceId === undefined || transaction.sourceId === sourceId);
+        .filter(
+          (transaction) => !categoryIds?.length || categoryIds.includes(transaction.categoryId),
+        )
+        .filter((transaction) => !sourceIds?.length || sourceIds.includes(transaction.sourceId))
+        .filter((transaction) => !batchIds?.length || batchIds.includes(transaction.batchId))
+        .filter((transaction) => !budgetIds?.length || budgetIds.includes(transaction.budgetId));
 
       const transactions = filtered
         .sort((a, b) => a.date.until(b.date).total("milliseconds"))
@@ -322,6 +335,7 @@ export function createMockBatchRepository(
 
   const createMapper = (input: BatchToCreate) => ({
     ...input,
+    counter: records.length + 1,
     createdAt: currentTime(),
   });
 

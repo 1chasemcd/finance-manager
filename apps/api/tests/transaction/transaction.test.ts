@@ -22,13 +22,13 @@ describe("/api/transaction", () => {
     });
   });
 
-  it("accepts batchId and budgetId filters", async () => {
+  it("accepts batchIds and budgetIds filters", async () => {
     const token = await register(user);
     const authedApp = app.auth(token);
 
     const response = await authedApp.query("/api/transaction", {
       pagination: { page: 0, pageSize: 1 },
-      filter: { batchId: 1, budgetId: 1 },
+      filter: { batchIds: [1, 2], budgetIds: [1, 2], categoryIds: [1, 2], sourceIds: [1, 2] },
     });
 
     expect(response.status).toBe(200);

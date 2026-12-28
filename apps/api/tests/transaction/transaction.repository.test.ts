@@ -121,53 +121,83 @@ describe("TransactionDrizzleRepository.search", () => {
     expect(result.transactions).toEqual([middle]);
   });
 
-  it("filters by category", async () => {
+  it("filters by categories", async () => {
     const { sut, seedTransaction, seedBudget, seedCategory } = await setup();
 
     const budget = await seedBudget();
     const category = await seedCategory();
-    const matching = await seedTransaction({ budget, category });
+    const otherCategory = await seedCategory();
+    const matching = await seedTransaction({ budget, category, date: "2026-01-01" });
+    const otherMatching = await seedTransaction({
+      budget,
+      category: otherCategory,
+      date: "2026-01-02",
+    });
     await seedTransaction({ budget });
 
-    const result = await sut.query({ pagination, filter: { categoryId: category.id } });
+    const result = await sut.query({
+      pagination,
+      filter: { categoryIds: [category.id, otherCategory.id] },
+    });
 
-    expect(result.transactions).toEqual([matching]);
+    expect(result.transactions).toEqual([otherMatching, matching]);
   });
 
-  it("filters by source", async () => {
+  it("filters by sources", async () => {
     const { sut, seedTransaction, seedBudget, seedSource } = await setup();
 
     const budget = await seedBudget();
     const source = await seedSource();
-    const matching = await seedTransaction({ budget, source });
+    const otherSource = await seedSource();
+    const matching = await seedTransaction({ budget, source, date: "2026-01-01" });
+    const otherMatching = await seedTransaction({
+      budget,
+      source: otherSource,
+      date: "2026-01-02",
+    });
     await seedTransaction({ budget });
-    const result = await sut.query({ pagination, filter: { sourceId: source.id } });
+    const result = await sut.query({
+      pagination,
+      filter: { sourceIds: [source.id, otherSource.id] },
+    });
 
-    expect(result.transactions).toEqual([matching]);
+    expect(result.transactions).toEqual([otherMatching, matching]);
   });
 
-  it("filters by batch", async () => {
+  it("filters by batches", async () => {
     const { sut, seedTransaction, seedBudget, seedBatch } = await setup();
 
     const budget = await seedBudget();
     const batch = await seedBatch();
-    const matching = await seedTransaction({ budget, batch });
+    const otherBatch = await seedBatch();
+    const matching = await seedTransaction({ budget, batch, date: "2026-01-01" });
+    const otherMatching = await seedTransaction({ budget, batch: otherBatch, date: "2026-01-02" });
     await seedTransaction({ budget });
-    const result = await sut.query({ pagination, filter: { batchId: batch.id } });
+    const result = await sut.query({
+      pagination,
+      filter: { batchIds: [batch.id, otherBatch.id] },
+    });
 
-    expect(result.transactions).toEqual([matching]);
+    expect(result.transactions).toEqual([otherMatching, matching]);
   });
 
-  it("filters by budget", async () => {
+  it("filters by budgets", async () => {
     const { sut, seedTransaction, seedBudget } = await setup();
 
     const budget = await seedBudget();
-    const matching = await seedTransaction({ budget });
     const otherBudget = await seedBudget({ startDate: "2027-06-01", endDate: "2028-05-31" });
-    await seedTransaction({ budget: otherBudget, date: "2027-06-01" });
-    const result = await sut.query({ pagination, filter: { budgetId: budget.id } });
+    const matching = await seedTransaction({ budget });
+    const otherMatching = await seedTransaction({ budget: otherBudget, date: "2027-06-01" });
+    await seedTransaction({
+      budget: await seedBudget({ startDate: "2028-06-01", endDate: "2029-05-31" }),
+      date: "2028-07-01",
+    });
+    const result = await sut.query({
+      pagination,
+      filter: { budgetIds: [budget.id, otherBudget.id] },
+    });
 
-    expect(result.transactions).toEqual([matching]);
+    expect(result.transactions).toEqual([otherMatching, matching]);
   });
 
   it("paginates results", async () => {

@@ -10,11 +10,17 @@ interface PageSectionProps {
   collapsible?: boolean;
 }
 
+const contentWrapperSx = (noMargin: boolean | undefined) => ({
+  p: noMargin ? 0 : 2,
+  borderTop: 1,
+  borderColor: "divider",
+});
+
 export default function PageSection({ title, children, noMargin, collapsible }: PageSectionProps) {
   const [collapsed, setCollapsed] = useState(false);
   const toggleCollapsed = () => collapsible && setCollapsed((c) => !c);
   return (
-    <AppPaper>
+    <AppPaper sx={{ maxHeight: "100%", display: "flex", flexDirection: "column" }}>
       <Box
         onClick={toggleCollapsed}
         sx={{
@@ -32,9 +38,21 @@ export default function PageSection({ title, children, noMargin, collapsible }: 
           <IconButton size="small">{collapsed ? <ExpandMore /> : <ExpandLess />}</IconButton>
         )}
       </Box>
-      <Collapse in={!collapsed || !collapsible}>
-        <Box sx={{ p: noMargin ? 0 : 2, borderTop: 1, borderColor: "divider" }}>{children}</Box>
-      </Collapse>
+      {collapsible ? (
+        <Collapse in={!collapsed} component={Box} sx={contentWrapperSx(noMargin)}>
+          {children}
+        </Collapse>
+      ) : (
+        <Box
+          sx={{
+            ...contentWrapperSx(noMargin),
+            display: "flex",
+            minHeight: 0,
+          }}
+        >
+          {children}
+        </Box>
+      )}
     </AppPaper>
   );
 }

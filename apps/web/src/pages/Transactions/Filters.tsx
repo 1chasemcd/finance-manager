@@ -16,13 +16,25 @@ import { useId } from "react";
 
 const FilterContainer = styled(Box)(({ theme }) => ({
   display: "flex",
+  flexDirection: "column",
+  flex: 1,
+  minHeight: 0,
+  width: 300,
+  [theme.breakpoints.down("sm")]: {
+    width: "auto",
+    maxHeight: "50vh",
+  },
+}));
+
+const FieldContainer = styled(Box)(({ theme }) => ({
+  display: "flex",
+  overflowY: "auto",
+  overflowX: "hidden",
   gap: theme.spacing(2),
   flexDirection: "column",
+  flex: 1,
+  minHeight: 0,
   padding: theme.spacing(2),
-  [theme.breakpoints.down("sm")]: {
-    maxHeight: "50vh",
-    overflow: "scroll",
-  },
 })) as typeof Box;
 
 type TransactionFilterModel = SearchTransactionsRequestInput["filter"];
@@ -42,30 +54,52 @@ export default function Filters({
 
   return (
     <PageSection title="Filters" noMargin collapsible={isMobile}>
-      <FilterContainer
-        component="form"
-        id={id}
-        onSubmit={(event) => void handleSubmit(setFilter)(event)}
-      >
-        <TextField {...register("minAmount")} />
-        <TextField {...register("maxAmount")} />
+      <FilterContainer>
+        <FieldContainer
+          component="form"
+          id={id}
+          onSubmit={(event) => void handleSubmit(setFilter)(event)}
+        >
+          <TextField {...register("minAmount")} />
+          <TextField {...register("maxAmount")} />
+          <Divider />
+          <ControlledDatePicker {...register("minDate")} />
+          <ControlledDatePicker {...register("maxDate")} />
+          <Divider />
+          <ControlledAutocomplete
+            {...register("categoryIds")}
+            label="Categories"
+            provider={categoryDisplayProvider}
+            multiple
+          />
+          <ControlledAutocomplete
+            {...register("sourceIds")}
+            label="Sources"
+            provider={sourceDisplayProvider}
+            multiple
+          />
+          <ControlledAutocomplete
+            {...register("batchIds")}
+            label="Batches"
+            provider={batchDisplayProvider}
+            multiple
+          />
+          <ControlledAutocomplete
+            {...register("budgetIds")}
+            label="Budgets"
+            provider={budgetDisplayProvider}
+            multiple
+          />
+        </FieldContainer>
         <Divider />
-        <ControlledDatePicker {...register("minDate")} />
-        <ControlledDatePicker {...register("maxDate")} />
-        <Divider />
-        <ControlledAutocomplete {...register("categoryId")} provider={categoryDisplayProvider} />
-        <ControlledAutocomplete {...register("sourceId")} provider={sourceDisplayProvider} />
-        <ControlledAutocomplete {...register("batchId")} provider={batchDisplayProvider} />
-        <ControlledAutocomplete {...register("budgetId")} provider={budgetDisplayProvider} />
+        <Box sx={{ display: "flex", mx: 2, my: 1, gap: 1, flexShrink: 0 }}>
+          <Box sx={{ flexGrow: 1 }} />
+          <Button>Clear</Button>
+          <Button variant="contained" type="submit" form={id}>
+            Apply
+          </Button>
+        </Box>
       </FilterContainer>
-      <Divider />
-      <Box sx={{ display: "flex", mx: 2, my: 1, gap: 1 }}>
-        <Box sx={{ flexGrow: 1 }} />
-        <Button>Clear</Button>
-        <Button variant="contained" type="submit" form={id}>
-          Apply
-        </Button>
-      </Box>
     </PageSection>
   );
 }

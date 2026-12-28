@@ -22,6 +22,7 @@ interface ControlledAutocompleteProps<T extends Entity, TForm extends FieldValue
   helperText?: string | undefined;
   disabled?: boolean | undefined;
   required?: boolean | undefined;
+  multiple?: boolean | undefined;
 }
 
 export default function ControlledAutocomplete<T extends Entity, TForm extends FieldValues>({
@@ -33,10 +34,11 @@ export default function ControlledAutocomplete<T extends Entity, TForm extends F
   helperText,
   disabled,
   required,
+  multiple,
 }: ControlledAutocompleteProps<T, TForm>) {
   const [hasBeenFocused, setHasBeenFocused] = useState(false);
   const value = useWatch({ control, name });
-  const hasValue = !!value;
+  const hasValue = Array.isArray(value) ? value.length > 0 : !!value;
   const { data, isLoading } = provider.useQuery({ enabled: hasBeenFocused || hasValue });
 
   const controllerProps = { name, control };
@@ -47,10 +49,13 @@ export default function ControlledAutocomplete<T extends Entity, TForm extends F
       {...controllerProps}
       render={({ field: { onChange, value, ref, onBlur } }) => (
         <Autocomplete
+          multiple={multiple}
+          disableCloseOnSelect={multiple}
+          disableClearable={multiple}
           onChange={(_, v) => {
             onChange(v);
           }}
-          value={value ?? null}
+          value={multiple ? (Array.isArray(value) ? value : []) : (value ?? null)}
           onBlur={onBlur}
           onOpen={() => {
             setHasBeenFocused(true);
@@ -61,6 +66,12 @@ export default function ControlledAutocomplete<T extends Entity, TForm extends F
           loading={isLoading}
           disabled={(hasValue && isLoading) || disabled}
           renderInput={(params) => <TextField inputRef={ref} {...params} {...inputProps} />}
+          slotProps={{
+            chip: {
+              size: "small",
+              sx: { height: 22 },
+            },
+          }}
         />
       )}
     />
