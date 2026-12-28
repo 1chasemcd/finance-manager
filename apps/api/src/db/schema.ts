@@ -1,6 +1,15 @@
-import { foreignKey, index, integer, snakeCase, text, unique } from "drizzle-orm/sqlite-core";
+import {
+  check,
+  foreignKey,
+  index,
+  integer,
+  snakeCase,
+  text,
+  unique,
+} from "drizzle-orm/sqlite-core";
 import { id, groupId, checkDate, instant, plainDate } from "./utils";
 import { sql } from "drizzle-orm";
+import { categoryTypeOptions } from "@/category/category.types";
 
 const table = snakeCase.table;
 
@@ -125,10 +134,12 @@ export const categories = table(
     ...id(),
     ...groupId(),
     name: text().notNull(),
+    type: text({ enum: categoryTypeOptions }).notNull(),
   },
 
   (table) => [
     unique("categories_group_id_uq").on(table.groupId, table.id),
+    unique("categories_group_id_type_uq").on(table.groupId, table.id, table.type),
     unique("categories_group_name_uq").on(table.groupId, table.name),
   ],
 );
@@ -142,6 +153,7 @@ export const budgetCategories = table(
     categoryId: integer().notNull(),
   },
   (table) => [
+    unique("budgetcategories_group_id_category_uq").on(table.groupId, table.id, table.categoryId),
     unique("budgetcategories_group_budget_category_uq").on(
       table.groupId,
       table.budgetId,
@@ -158,6 +170,64 @@ export const budgetCategories = table(
       name: "budgetcategories_group_category_fk",
       columns: [table.groupId, table.categoryId],
       foreignColumns: [categories.groupId, categories.id],
+    }),
+  ],
+);
+
+export const residualBudgetPlans = table(
+  "residualbudgetplans",
+  {
+    ...id(),
+    ...groupId(),
+    budgetCategoryId: integer().notNull(),
+    categoryId: integer().notNull(),
+    categoryType: text().notNull().default("residual"),
+    period: text({
+      enum: ["budget", "annual", "monthly", "bi-monthly", "semi-weekly", "weekly"],
+    }).notNull(),
+    targetMode: text({ enum: ["amount", "percent"] }),
+    targetValue: integer().notNull(),
+    rank: integer().notNull(),
+  },
+  (table) => [
+    check("residualbudgetplans_category_type_check", sql`${table.categoryType} = 'residual'`),
+    foreignKey({
+      name: "residualbudgetplans_group_budgetcategory_category_fk",
+      columns: [table.groupId, table.budgetCategoryId, table.categoryId],
+      foreignColumns: [budgetCategories.groupId, budgetCategories.id, budgetCategories.categoryId],
+    }),
+    foreignKey({
+      name: "residualbudgetplans_group_category_category_type_fk",
+      columns: [table.groupId, table.categoryId, table.categoryType],
+      foreignColumns: [categories.groupId, categories.id, categories.type],
+    }),
+  ],
+);
+
+export const estimateBudgetPlans = table(
+  "estimatebudgetplans",
+  {
+    ...id(),
+    ...groupId(),
+    budgetCategoryId: integer().notNull(),
+    categoryId: integer().notNull(),
+    categoryType: text().notNull().default("estimate"),
+    period: text({
+      enum: ["budget", "annual", "monthly", "bi-monthly", "semi-weekly", "weekly"],
+    }).notNull(),
+    expectedAmount: integer().notNull(),
+  },
+  (table) => [
+    check("estimatebudgetplans_category_type_check", sql`${table.categoryType} = 'estimate'`),
+    foreignKey({
+      name: "estimatebudgetplans_group_budgetcategory_category_fk",
+      columns: [table.groupId, table.budgetCategoryId, table.categoryId],
+      foreignColumns: [budgetCategories.groupId, budgetCategories.id, budgetCategories.categoryId],
+    }),
+    foreignKey({
+      name: "estimatebudgetplans_group_category_category_type_fk",
+      columns: [table.groupId, table.categoryId, table.categoryType],
+      foreignColumns: [categories.groupId, categories.id, categories.type],
     }),
   ],
 );

@@ -36,11 +36,12 @@ describe("CategoryService.create", () => {
   it("adds category to db and returns same source", async () => {
     const { sut } = setup();
     const name = "Groceries";
+    const type = "observed";
 
-    const returned = await unwrap(sut.create({ name }));
+    const returned = await unwrap(sut.create({ name, type }));
 
     expect(returned.id).greaterThan(0);
-    expect(returned).toEqual({ id: returned.id, name });
+    expect(returned).toEqual({ id: returned.id, name, type });
 
     const [created] = await sut.all();
     expect(created).toEqual(returned);
@@ -61,6 +62,7 @@ describe("CategoryService.update", () => {
     expect(result).toEqual({
       id: category.id,
       name: "New name",
+      type: category.type,
     });
 
     expect(categories.records[0]?.name).toBe("New name");

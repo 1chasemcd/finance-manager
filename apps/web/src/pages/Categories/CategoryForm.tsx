@@ -2,22 +2,36 @@ import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
 import { TextField } from "@mui/material";
-import { writeCategorySchema } from "@/lib/schema/category";
+import { createCategorySchema, updateCategorySchema } from "@/lib/schema/category";
 
-export default function CategoryForm({
+export function CategoryAddForm({
   controls,
 }: {
-  controls: AppFormDialogControls<typeof writeCategorySchema>;
+  controls: AppFormDialogControls<typeof createCategorySchema>;
 }) {
-  const form = useAppForm({
-    schema: writeCategorySchema,
-  });
-
+  const form = useAppForm({ schema: createCategorySchema });
   const { register } = form;
 
   return (
-    <AppFormDialog title="Category" form={form} controls={controls}>
+    <AppFormDialog title="Category" controls={controls} form={form}>
       <TextField {...register("name")} fullWidth />
+      <TextField {...register("type")} fullWidth />
+    </AppFormDialog>
+  );
+}
+
+export function CategoryEditForm({
+  controls,
+}: {
+  controls: AppFormDialogControls<typeof updateCategorySchema>;
+}) {
+  const form = useAppForm({ schema: updateCategorySchema });
+  const { register } = form;
+
+  return (
+    <AppFormDialog title="Category" controls={controls} form={form}>
+      <TextField {...register("name")} fullWidth />
+      <TextField {...register("type")} fullWidth disabled />
     </AppFormDialog>
   );
 }

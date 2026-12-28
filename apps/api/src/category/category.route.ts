@@ -5,8 +5,14 @@ import { problemResponse, PT } from "@/core/problems";
 import { invalidOperationResponse } from "@/core/invalid-operation";
 import { idSchema } from "@/core/schema";
 import z from "zod";
+import { categoryTypeOptions } from "./category.types";
 
-const writeCategorySchema = z.object({
+const createCategorySchema = z.object({
+  name: z.string().nonempty().max(100),
+  type: z.enum(categoryTypeOptions),
+});
+
+const updateCategorySchema = z.object({
   name: z.string().nonempty().max(100),
 });
 
@@ -27,7 +33,7 @@ export const categoryRoutes = router()
     const all = await c.var.categoryService().all();
     return c.json(all, 200);
   })
-  .post("/", appValidator("json", writeCategorySchema), async (c) => {
+  .post("/", appValidator("json", createCategorySchema), async (c) => {
     const category = c.req.valid("json");
     const result = await c.var.categoryService().create(category);
     return match(result, {
@@ -38,7 +44,7 @@ export const categoryRoutes = router()
   .put(
     "/:id",
     appValidator("param", idSchema),
-    appValidator("json", writeCategorySchema),
+    appValidator("json", updateCategorySchema),
     async (c) => {
       const { id } = c.req.valid("param");
       const category = c.req.valid("json");

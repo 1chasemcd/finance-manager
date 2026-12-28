@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "4c456e9b-5d9c-40a4-81a2-cdee10595789",
+  "id": "cffa3eba-241c-41d1-9e8b-5b51391aafd3",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -31,6 +31,10 @@
       "entityType": "tables"
     },
     {
+      "name": "estimatebudgetplans",
+      "entityType": "tables"
+    },
+    {
       "name": "fileformats",
       "entityType": "tables"
     },
@@ -40,6 +44,10 @@
     },
     {
       "name": "invites",
+      "entityType": "tables"
+    },
+    {
+      "name": "residualbudgetplans",
       "entityType": "tables"
     },
     {
@@ -255,6 +263,16 @@
       "table": "categories"
     },
     {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "type",
+      "entityType": "columns",
+      "table": "categories"
+    },
+    {
       "type": "integer",
       "notNull": false,
       "autoincrement": false,
@@ -293,6 +311,76 @@
       "name": "category_id",
       "entityType": "columns",
       "table": "categorypatterns"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "group_id",
+      "entityType": "columns",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "budget_category_id",
+      "entityType": "columns",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "category_id",
+      "entityType": "columns",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'estimate'",
+      "generated": null,
+      "name": "category_type",
+      "entityType": "columns",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "period",
+      "entityType": "columns",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "expected_amount",
+      "entityType": "columns",
+      "table": "estimatebudgetplans"
     },
     {
       "type": "integer",
@@ -433,6 +521,96 @@
       "name": "created_at",
       "entityType": "columns",
       "table": "invites"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "group_id",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "budget_category_id",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "category_id",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "'residual'",
+      "generated": null,
+      "name": "category_type",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "period",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "target_mode",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "target_value",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "rank",
+      "entityType": "columns",
+      "table": "residualbudgetplans"
     },
     {
       "type": "integer",
@@ -830,6 +1008,59 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "nameExplicit": false,
+      "name": "fk_estimatebudgetplans_group_id_groups_id_fk",
+      "entityType": "fks",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "columns": [
+        "group_id",
+        "budget_category_id",
+        "category_id"
+      ],
+      "tableTo": "budgetcategories",
+      "columnsTo": [
+        "group_id",
+        "id",
+        "category_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "estimatebudgetplans_group_budgetcategory_category_fk",
+      "entityType": "fks",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "columns": [
+        "group_id",
+        "category_id",
+        "category_type"
+      ],
+      "tableTo": "categories",
+      "columnsTo": [
+        "group_id",
+        "id",
+        "type"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "estimatebudgetplans_group_category_category_type_fk",
+      "entityType": "fks",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "columns": [
+        "group_id"
+      ],
+      "tableTo": "groups",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
       "name": "fk_fileformats_group_id_groups_id_fk",
       "entityType": "fks",
       "table": "fileformats"
@@ -848,6 +1079,59 @@
       "name": "fk_invites_group_id_groups_id_fk",
       "entityType": "fks",
       "table": "invites"
+    },
+    {
+      "columns": [
+        "group_id"
+      ],
+      "tableTo": "groups",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "name": "fk_residualbudgetplans_group_id_groups_id_fk",
+      "entityType": "fks",
+      "table": "residualbudgetplans"
+    },
+    {
+      "columns": [
+        "group_id",
+        "budget_category_id",
+        "category_id"
+      ],
+      "tableTo": "budgetcategories",
+      "columnsTo": [
+        "group_id",
+        "id",
+        "category_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "residualbudgetplans_group_budgetcategory_category_fk",
+      "entityType": "fks",
+      "table": "residualbudgetplans"
+    },
+    {
+      "columns": [
+        "group_id",
+        "category_id",
+        "category_type"
+      ],
+      "tableTo": "categories",
+      "columnsTo": [
+        "group_id",
+        "id",
+        "type"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": true,
+      "name": "residualbudgetplans_group_category_category_type_fk",
+      "entityType": "fks",
+      "table": "residualbudgetplans"
     },
     {
       "columns": [
@@ -1050,6 +1334,15 @@
         "id"
       ],
       "nameExplicit": false,
+      "name": "estimatebudgetplans_pk",
+      "table": "estimatebudgetplans",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
       "name": "fileformats_pk",
       "table": "fileformats",
       "entityType": "pks"
@@ -1070,6 +1363,15 @@
       "nameExplicit": false,
       "name": "invites_pk",
       "table": "invites",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "residualbudgetplans_pk",
+      "table": "residualbudgetplans",
       "entityType": "pks"
     },
     {
@@ -1132,6 +1434,17 @@
       "name": "batches_group_counter_uq",
       "entityType": "uniques",
       "table": "batches"
+    },
+    {
+      "columns": [
+        "group_id",
+        "id",
+        "category_id"
+      ],
+      "nameExplicit": true,
+      "name": "budgetcategories_group_id_category_uq",
+      "entityType": "uniques",
+      "table": "budgetcategories"
     },
     {
       "columns": [
@@ -1201,6 +1514,17 @@
       ],
       "nameExplicit": true,
       "name": "categories_group_id_uq",
+      "entityType": "uniques",
+      "table": "categories"
+    },
+    {
+      "columns": [
+        "group_id",
+        "id",
+        "type"
+      ],
+      "nameExplicit": true,
+      "name": "categories_group_id_type_uq",
       "entityType": "uniques",
       "table": "categories"
     },
@@ -1307,6 +1631,18 @@
       "name": "date_valid",
       "entityType": "checks",
       "table": "budgetdates"
+    },
+    {
+      "value": "\"category_type\" = 'estimate'",
+      "name": "estimatebudgetplans_category_type_check",
+      "entityType": "checks",
+      "table": "estimatebudgetplans"
+    },
+    {
+      "value": "\"category_type\" = 'residual'",
+      "name": "residualbudgetplans_category_type_check",
+      "entityType": "checks",
+      "table": "residualbudgetplans"
     }
   ],
   "renames": []

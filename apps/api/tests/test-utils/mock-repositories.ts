@@ -8,7 +8,7 @@ import type { SourceRepository } from "@/source/source.repository";
 import type { FileFormatRepository } from "@/file-format/file-format.repository";
 import type { FileFormat, FileFormatToWrite } from "@/file-format/file-format.types";
 import type { CategoryRepository } from "@/category/category.repository";
-import type { Category, CategoryToWrite } from "@/category/category.types";
+import type { Category, CategoryToCreate } from "@/category/category.types";
 import type { CategoryPatternRepository } from "@/categorization/category-pattern.repository";
 import type {
   CategoryPattern,
@@ -224,7 +224,7 @@ type MockCategoryRepository = CategoryRepository & MockRepository<Category>;
 export function createMockCategoryRepository(): MockCategoryRepository {
   const records: Category[] = [];
 
-  const mapper = (input: CategoryToWrite) => input;
+  const mapper = (input: CategoryToCreate) => input;
 
   return {
     records,

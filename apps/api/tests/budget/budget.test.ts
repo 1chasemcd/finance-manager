@@ -46,7 +46,7 @@ async function setup() {
   const listBudgets = () => unwrapResponse<BudgetResponse[]>(authedApp.get("/api/budget"));
 
   const createCategory = async (name = "Groceries") => {
-    const response = await authedApp.post("/api/category", { name });
+    const response = await authedApp.post("/api/category", { name, type: "observed" });
     expect(response.status).toBe(201);
     return response.json<CategoryResponse>();
   };

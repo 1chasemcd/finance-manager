@@ -19,6 +19,7 @@ describe("CategoryDrizzleRepository.byId", () => {
     expect(await sut.byId(category.id)).toEqual({
       id: category.id,
       name: category.name,
+      type: category.type,
     });
   });
 
@@ -65,14 +66,16 @@ describe("CategoryDrizzleRepository.create", () => {
     const { sut } = await setup();
 
     const name = "Groceries";
+    const type = "observed";
 
-    const returned = await unwrap(sut.create({ name }));
+    const returned = await unwrap(sut.create({ name, type }));
     const created = await sut.byId(returned.id);
 
     expect(returned.id).greaterThan(0);
     expect(returned).toEqual({
       id: returned.id,
       name,
+      type,
     });
     expect(created).toEqual(returned);
   });
@@ -81,7 +84,7 @@ describe("CategoryDrizzleRepository.create", () => {
     const { sut, seedCategory } = await setup();
     const existing = await seedCategory();
 
-    const result = await unwrapError(sut.create({ name: existing.name }));
+    const result = await unwrapError(sut.create({ name: existing.name, type: "observed" }));
 
     expect(result).toBe("DuplicateNameErr");
   });
@@ -92,7 +95,7 @@ describe("CategoryDrizzleRepository.create", () => {
 
     const existing = await seedCategoryInOtherGroup();
 
-    const result = await sut.create({ name: existing.name });
+    const result = await sut.create({ name: existing.name, type: "estimate" });
     expect(result.isOk).toBe(true);
   });
 });
@@ -116,6 +119,7 @@ describe("CategoryDrizzleRepository.update", () => {
     expect(updated).toEqual({
       id: category.id,
       name,
+      type: category.type,
     });
   });
 

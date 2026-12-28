@@ -15,7 +15,7 @@ describe("/api/categorypattern", () => {
     expect(await getAll()).toEqual([]);
 
     const { id: categoryId } = await unwrapResponse<Category>(
-      authedApp.post("/api/category", { name: "Groceries" }),
+      authedApp.post("/api/category", { name: "Groceries", type: "observed" }),
     );
 
     const created = await unwrapResponse<CategoryPattern>(

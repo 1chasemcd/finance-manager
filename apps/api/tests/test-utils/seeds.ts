@@ -2,7 +2,7 @@ import { beforeEach } from "vitest";
 import type { User, UserToCreate } from "@/user/user.types";
 import { unwrap } from "./unwrap";
 import type { FileFormat, FileFormatToWrite } from "@/file-format/file-format.types";
-import type { Category, CategoryToWrite } from "@/category/category.types";
+import type { Category, CategoryToCreate } from "@/category/category.types";
 import type { Batch, BatchToCreate } from "@/batch/batch.types";
 import type { Budget } from "@/budget/budget.types";
 import type { Source, SourceToWrite } from "@/source/source.types";
@@ -88,10 +88,11 @@ export function createDataSeeds(deps: DataSeedDeps) {
 
       return result;
     },
-    seedCategory: async (data: Partial<CategoryToWrite> = {}) => {
+    seedCategory: async (data: Partial<CategoryToCreate> = {}) => {
       const result = unwrap(
         await deps.categories.create({
           name: data.name ?? `category-${(counter++).toString()}`,
+          type: data.type ?? "observed",
         }),
       );
 

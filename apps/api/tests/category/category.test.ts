@@ -15,16 +15,16 @@ describe("/api/category", () => {
     expect(await getAll()).toEqual([]);
 
     const created = await unwrapResponse<Category>(
-      userApp.post("/api/category", { name: "Groceries" }),
+      userApp.post("/api/category", { name: "Groceries", type: "estimate" }),
     );
-    expect(created).toEqual({ id: created.id, name: "Groceries" });
-    expect(await getAll()).toEqual([{ id: created.id, name: "Groceries" }]);
+    expect(created).toEqual({ id: created.id, name: "Groceries", type: "estimate" });
+    expect(await getAll()).toEqual([{ id: created.id, name: "Groceries", type: "estimate" }]);
 
     const updated = await unwrapResponse<Category>(
       userApp.put(`/api/category/${created.id.toString()}`, { name: "Automotive" }),
     );
-    expect(updated).toEqual({ id: created.id, name: "Automotive" });
-    expect(await getAll()).toEqual([{ id: created.id, name: "Automotive" }]);
+    expect(updated).toEqual({ id: created.id, name: "Automotive", type: "estimate" });
+    expect(await getAll()).toEqual([{ id: created.id, name: "Automotive", type: "estimate" }]);
 
     const deleteResponse = await userApp.delete(`/api/category/${created.id.toString()}`);
     expect(deleteResponse.ok).toBe(true);

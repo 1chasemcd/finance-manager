@@ -1,5 +1,11 @@
 import { err, match, ok, type Result } from "@finapp/result";
-import type { Category, DuplicateNameErr, InUseErr, CategoryToWrite } from "./category.types";
+import type {
+  Category,
+  DuplicateNameErr,
+  InUseErr,
+  CategoryToCreate,
+  CategoryToUpdate,
+} from "./category.types";
 import type { Db } from "@/db/client";
 import { handleSqliteConstraintError } from "@/db/errors";
 import { categories } from "@/db/schema";
@@ -14,10 +20,10 @@ const inUseErr = () => err("InUseErr");
 export interface CategoryRepository {
   all(): Promise<Category[]>;
   byId(id: number): Promise<Category | undefined>;
-  create(category: CategoryToWrite): Promise<Result<Category, DuplicateNameErr>>;
+  create(category: CategoryToCreate): Promise<Result<Category, DuplicateNameErr>>;
   update(
     id: number,
-    category: CategoryToWrite,
+    category: CategoryToUpdate,
   ): Promise<Result<void, DuplicateNameErr | InvalidOperationErr>>;
   delete(id: number): Promise<Result<void, InUseErr | InvalidOperationErr>>;
 }
@@ -42,7 +48,7 @@ export class CategoryDrizzleRepository implements CategoryRepository {
     });
   }
 
-  async create(category: CategoryToWrite) {
+  async create(category: CategoryToCreate) {
     const { groupId: _, ...returningColumns } = getColumns(categories);
 
     const result = await handleSqliteConstraintError(() =>
@@ -59,7 +65,7 @@ export class CategoryDrizzleRepository implements CategoryRepository {
     });
   }
 
-  async update(id: number, category: CategoryToWrite) {
+  async update(id: number, category: CategoryToUpdate) {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .update(categories)

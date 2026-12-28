@@ -19,6 +19,7 @@ CREATE TABLE `budgetcategories` (
 	CONSTRAINT `fk_budgetcategories_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `budgetcategories_group_budget_fk` FOREIGN KEY (`group_id`,`budget_id`) REFERENCES `budgets`(`group_id`,`id`),
 	CONSTRAINT `budgetcategories_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`),
+	CONSTRAINT `budgetcategories_group_id_category_uq` UNIQUE(`group_id`,`id`,`category_id`),
 	CONSTRAINT `budgetcategories_group_budget_category_uq` UNIQUE(`group_id`,`budget_id`,`category_id`)
 );
 --> statement-breakpoint
@@ -50,8 +51,10 @@ CREATE TABLE `categories` (
 	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
 	`name` text NOT NULL,
+	`type` text NOT NULL,
 	CONSTRAINT `fk_categories_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `categories_group_id_uq` UNIQUE(`group_id`,`id`),
+	CONSTRAINT `categories_group_id_type_uq` UNIQUE(`group_id`,`id`,`type`),
 	CONSTRAINT `categories_group_name_uq` UNIQUE(`group_id`,`name`)
 );
 --> statement-breakpoint
@@ -63,6 +66,20 @@ CREATE TABLE `categorypatterns` (
 	CONSTRAINT `fk_categorypatterns_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `categorypatterns_group_category_fk` FOREIGN KEY (`group_id`,`category_id`) REFERENCES `categories`(`group_id`,`id`) ON DELETE CASCADE,
 	CONSTRAINT `categorypatterns_group_pattern_uq` UNIQUE(`group_id`,`pattern`)
+);
+--> statement-breakpoint
+CREATE TABLE `estimatebudgetplans` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`budget_category_id` integer NOT NULL,
+	`category_id` integer NOT NULL,
+	`category_type` text DEFAULT 'estimate' NOT NULL,
+	`period` text NOT NULL,
+	`expected_amount` integer NOT NULL,
+	CONSTRAINT `fk_estimatebudgetplans_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `estimatebudgetplans_group_budgetcategory_category_fk` FOREIGN KEY (`group_id`,`budget_category_id`,`category_id`) REFERENCES `budgetcategories`(`group_id`,`id`,`category_id`),
+	CONSTRAINT `estimatebudgetplans_group_category_category_type_fk` FOREIGN KEY (`group_id`,`category_id`,`category_type`) REFERENCES `categories`(`group_id`,`id`,`type`),
+	CONSTRAINT "estimatebudgetplans_category_type_check" CHECK("category_type" = 'estimate')
 );
 --> statement-breakpoint
 CREATE TABLE `fileformats` (
@@ -91,6 +108,22 @@ CREATE TABLE `invites` (
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
 	CONSTRAINT `fk_invites_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `invites_group_user_uq` UNIQUE(`group_id`,`email_to_invite`)
+);
+--> statement-breakpoint
+CREATE TABLE `residualbudgetplans` (
+	`id` integer PRIMARY KEY,
+	`group_id` integer NOT NULL,
+	`budget_category_id` integer NOT NULL,
+	`category_id` integer NOT NULL,
+	`category_type` text DEFAULT 'residual' NOT NULL,
+	`period` text NOT NULL,
+	`target_mode` text,
+	`target_value` integer NOT NULL,
+	`rank` integer NOT NULL,
+	CONSTRAINT `fk_residualbudgetplans_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
+	CONSTRAINT `residualbudgetplans_group_budgetcategory_category_fk` FOREIGN KEY (`group_id`,`budget_category_id`,`category_id`) REFERENCES `budgetcategories`(`group_id`,`id`,`category_id`),
+	CONSTRAINT `residualbudgetplans_group_category_category_type_fk` FOREIGN KEY (`group_id`,`category_id`,`category_type`) REFERENCES `categories`(`group_id`,`id`,`type`),
+	CONSTRAINT "residualbudgetplans_category_type_check" CHECK("category_type" = 'residual')
 );
 --> statement-breakpoint
 CREATE TABLE `sources` (

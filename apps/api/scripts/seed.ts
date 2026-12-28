@@ -94,7 +94,7 @@ async function main() {
     }
 
     for (const { id, ...seed } of seedData.categories) {
-      const created = await unwrap(categoryRepository.create(seed));
+      const created = await unwrap(categoryRepository.create({ ...seed, type: "observed" }));
       idMap.set(key("categories", id), created.id);
     }
 
