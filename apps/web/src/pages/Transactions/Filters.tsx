@@ -44,7 +44,7 @@ export default function Filters({
 }: {
   setFilter: (filter: TransactionFilterModel) => void;
 }) {
-  const { register, handleSubmit } = useAppForm({
+  const { register, handleSubmit, reset } = useAppForm({
     schema: transactionFilterSchema,
     noHelperText: true,
   });
@@ -94,7 +94,14 @@ export default function Filters({
         <Divider />
         <Box sx={{ display: "flex", mx: 2, my: 1, gap: 1, flexShrink: 0 }}>
           <Box sx={{ flexGrow: 1 }} />
-          <Button>Clear</Button>
+          <Button
+            onClick={() => {
+              reset();
+              setFilter({});
+            }}
+          >
+            Clear
+          </Button>
           <Button variant="contained" type="submit" form={id}>
             Apply
           </Button>
