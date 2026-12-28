@@ -9,7 +9,12 @@ import { useMemo, useState } from "react";
 import Filters from "./Filters";
 import { Box } from "@mui/material";
 import { column, currencyColumn, dateColumn, useEntityColumn } from "@/lib/ui/columns";
-import { categoryDisplayProvider, sourceDisplayProvider } from "@/lib/entityDisplayProviders";
+import {
+  batchDisplayProvider,
+  budgetDisplayProvider,
+  categoryDisplayProvider,
+  sourceDisplayProvider,
+} from "@/lib/entityDisplayProviders";
 
 type TransactionPaginationModel = SearchTransactionsRequestInput["pagination"];
 type TransactionFilterModel = SearchTransactionsRequestInput["filter"];
@@ -23,7 +28,8 @@ export default function Transactions() {
     currencyColumn("amount"),
     useEntityColumn("categoryId", categoryDisplayProvider),
     useEntityColumn("sourceId", sourceDisplayProvider),
-    column("batchId"),
+    useEntityColumn("batchId", batchDisplayProvider),
+    useEntityColumn("budgetId", budgetDisplayProvider),
   ];
 
   const [pagination, setPagination] = useState<TransactionPaginationModel>({

@@ -2,7 +2,7 @@ import type { Db } from "@/db/client";
 import type { Batch, BatchToCreate } from "./batch.types";
 import { err, match, ok, type Result } from "@finapp/result";
 import { handleSqliteConstraintError } from "@/db/errors";
-import { getColumns } from "drizzle-orm";
+import { getColumns, sql } from "drizzle-orm";
 import { batches } from "@/db/schema";
 import type { GroupId } from "@/group/group.types";
 import { never, required } from "@/core/helpers";
@@ -39,7 +39,15 @@ export class BatchDrizzleRepository implements BatchRepository {
     const result = await handleSqliteConstraintError(() =>
       this.db
         .insert(batches)
-        .values({ groupId: this.groupId, ...batch })
+        .values({
+          groupId: this.groupId,
+          ...batch,
+          counter: sql<number>`
+            (SELECT COALESCE(MAX(${sql.identifier(batches.counter.name)}), 0) + 1
+            FROM ${batches}
+            WHERE ${batches.groupId} = ${this.groupId})
+          `,
+        })
         .returning(returningColumns),
     );
     return match(result, {

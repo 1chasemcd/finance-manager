@@ -3,7 +3,12 @@ import ControlledDatePicker from "@/components/ControlledDatePicker";
 import PageSection from "@/components/PageSection";
 import type { SearchTransactionsRequestInput } from "@/lib/api/transaction";
 import { useAppForm } from "@/lib/appForm";
-import { categoryDisplayProvider, sourceDisplayProvider } from "@/lib/entityDisplayProviders";
+import {
+  batchDisplayProvider,
+  budgetDisplayProvider,
+  categoryDisplayProvider,
+  sourceDisplayProvider,
+} from "@/lib/entityDisplayProviders";
 import { transactionFilterSchema } from "@/lib/schema/transaction";
 import { theme } from "@/theme";
 import { Box, Button, Divider, styled, TextField, useMediaQuery } from "@mui/material";
@@ -50,8 +55,8 @@ export default function Filters({
         <Divider />
         <ControlledAutocomplete {...register("categoryId")} provider={categoryDisplayProvider} />
         <ControlledAutocomplete {...register("sourceId")} provider={sourceDisplayProvider} />
-        <TextField label="Owner" />
-        <TextField label="Batch" />
+        <ControlledAutocomplete {...register("batchId")} provider={batchDisplayProvider} />
+        <ControlledAutocomplete {...register("budgetId")} provider={budgetDisplayProvider} />
       </FilterContainer>
       <Divider />
       <Box sx={{ display: "flex", mx: 2, my: 1, gap: 1 }}>

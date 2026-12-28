@@ -4,6 +4,9 @@ import { useQueryCategories, type Category } from "./api/category";
 import { useQuerySources, type Source } from "./api/source";
 import type { AppQueryOptions } from "./api";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useQueryBudgets, type Budget } from "./api/budget";
+import { useQueryBatchs, type Batch } from "./api/batch";
+import dayjs from "dayjs";
 
 export interface EntityDisplayProvider<T extends { id: number }> {
   useQuery: (options: AppQueryOptions<T>) => UseQueryResult<T[]>;
@@ -27,5 +30,16 @@ export const categoryDisplayProvider: EntityDisplayProvider<Category> = {
 
 export const sourceDisplayProvider: EntityDisplayProvider<Source> = {
   useQuery: useQuerySources,
+  display: (row) => row.name,
+};
+
+export const batchDisplayProvider: EntityDisplayProvider<Batch> = {
+  useQuery: useQueryBatchs,
+  display: (row) =>
+    `${row.type === "manual" ? "M" : "U"}-${row.counter.toString().padStart(5, "0")} - ${dayjs(row.createdAt).format("MM/DD/YYYY")}`,
+};
+
+export const budgetDisplayProvider: EntityDisplayProvider<Budget> = {
+  useQuery: useQueryBudgets,
   display: (row) => row.name,
 };

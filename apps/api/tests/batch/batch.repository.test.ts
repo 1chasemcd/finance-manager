@@ -68,11 +68,23 @@ describe("BatchDrizzleRepository.create", () => {
     expect(returned.id).greaterThan(0);
     expect(returned).toEqual({
       id: returned.id,
+      counter: returned.counter,
       userId: user.id,
       createdAt: returned.createdAt,
       type: "upload",
     });
     expect(created).toEqual(returned);
+  });
+
+  it("increments counter on each creation", async () => {
+    const { sut, seedUser } = await setup();
+    const user = await seedUser();
+
+    const batch1 = await unwrap(sut.create({ userId: user.id, type: "upload" }));
+    const batch2 = await unwrap(sut.create({ userId: user.id, type: "upload" }));
+
+    expect(batch1.counter).toBe(1);
+    expect(batch2.counter).toBe(2);
   });
 
   it("creates a manual batch", async () => {

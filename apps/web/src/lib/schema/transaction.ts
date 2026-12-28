@@ -8,4 +8,6 @@ export const transactionFilterSchema = z.object({
   maxAmount: z.number().optional(),
   categoryId: z.int().optional(),
   sourceId: z.int().optional(),
+  batchId: z.int().optional(),
+  budgetId: z.int().optional(),
 });

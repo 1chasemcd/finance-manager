@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "3536859c-0d6c-4a0c-9841-d6c8d55f8825",
+  "id": "4c456e9b-5d9c-40a4-81a2-cdee10595789",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -81,6 +81,16 @@
       "default": null,
       "generated": null,
       "name": "user_id",
+      "entityType": "columns",
+      "table": "batches"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "counter",
       "entityType": "columns",
       "table": "batches"
     },
@@ -1110,6 +1120,16 @@
       ],
       "nameExplicit": true,
       "name": "batches_group_id_uq",
+      "entityType": "uniques",
+      "table": "batches"
+    },
+    {
+      "columns": [
+        "group_id",
+        "counter"
+      ],
+      "nameExplicit": true,
+      "name": "batches_group_counter_uq",
       "entityType": "uniques",
       "table": "batches"
     },

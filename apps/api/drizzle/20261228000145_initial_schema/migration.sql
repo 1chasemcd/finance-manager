@@ -2,11 +2,13 @@ CREATE TABLE `batches` (
 	`id` integer PRIMARY KEY,
 	`group_id` integer NOT NULL,
 	`user_id` integer NOT NULL,
+	`counter` integer NOT NULL,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,
 	`type` text NOT NULL,
 	CONSTRAINT `fk_batches_group_id_groups_id_fk` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`),
 	CONSTRAINT `batches_group_user_fk` FOREIGN KEY (`group_id`,`user_id`) REFERENCES `users`(`group_id`,`id`),
-	CONSTRAINT `batches_group_id_uq` UNIQUE(`group_id`,`id`)
+	CONSTRAINT `batches_group_id_uq` UNIQUE(`group_id`,`id`),
+	CONSTRAINT `batches_group_counter_uq` UNIQUE(`group_id`,`counter`)
 );
 --> statement-breakpoint
 CREATE TABLE `budgetcategories` (

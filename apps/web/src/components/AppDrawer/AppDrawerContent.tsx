@@ -45,7 +45,7 @@ const StyledLogo = styled(Logo)(({ theme }) => ({
   boxSizing: "border-box",
 }));
 
-const NavItem = styled(ListItemButton)((theme: Theme) => ({
+const NavItem = styled(ListItemButton)(({ theme }: { theme: Theme }) => ({
   "&.active": {
     color: "primary.main",
     fontWeight: 600,
@@ -55,7 +55,7 @@ const NavItem = styled(ListItemButton)((theme: Theme) => ({
       bgcolor: alpha(theme.palette.primary.main, 0.2),
     },
   },
-})) as unknown as typeof ListItemButton;
+})) as typeof ListItemButton;
 
 export function AppDrawerContent({
   collapsed,

@@ -168,6 +168,7 @@ export const batches = table(
     ...id(),
     ...groupId(),
     userId: integer().notNull(),
+    counter: integer().notNull(),
     createdAt: instant()
       .notNull()
       .default(sql`(unixepoch())`),
@@ -175,6 +176,7 @@ export const batches = table(
   },
   (table) => [
     unique("batches_group_id_uq").on(table.groupId, table.id),
+    unique("batches_group_counter_uq").on(table.groupId, table.counter),
     foreignKey({
       name: "batches_group_user_fk",
       columns: [table.groupId, table.userId],
