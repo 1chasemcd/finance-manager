@@ -47,12 +47,12 @@ const StyledLogo = styled(Logo)(({ theme }) => ({
 
 const NavItem = styled(ListItemButton)(({ theme }: { theme: Theme }) => ({
   "&.active": {
-    color: "primary.main",
+    color: theme.palette.primary.main,
     fontWeight: 600,
-    bgcolor: alpha(theme.palette.primary.main, 0.12),
-    "& .MuiListItemIcon-root": { color: "primary.main" },
+    backgroundColor: alpha(theme.palette.primary.main, 0.12),
+    "& .MuiListItemIcon-root": { color: theme.palette.primary.main },
     "&:hover, &:focus-visible": {
-      bgcolor: alpha(theme.palette.primary.main, 0.2),
+      backgroundColor: alpha(theme.palette.primary.main, 0.2),
     },
   },
 })) as typeof ListItemButton;

@@ -47,6 +47,7 @@ export default function PageSection({ title, children, noMargin, collapsible }: 
           sx={{
             ...contentWrapperSx(noMargin),
             display: "flex",
+            flexDirection: "column",
             minHeight: 0,
           }}
         >

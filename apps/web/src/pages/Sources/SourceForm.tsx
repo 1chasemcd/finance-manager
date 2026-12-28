@@ -85,9 +85,8 @@ function SourceTypeSelect({
 const HorizontalFieldBox = styled(Box)(({ theme }) => ({
   display: "flex",
   flexDirection: "row",
-  gap: 16,
+  gap: theme.spacing(2),
   width: "100%",
-
   [theme.breakpoints.down("sm")]: {
     flexDirection: "column",
     gap: 0,
