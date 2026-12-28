@@ -23,7 +23,7 @@ export default function Transactions() {
   usePageHeader({ title: "Transactions" });
 
   const columns: GridColDef<Transaction>[] = [
-    { ...column("summary"), flex: 3 },
+    { ...column("summary"), flex: 3, minWidth: 200 },
     dateColumn("date"),
     currencyColumn("amount"),
     useEntityColumn("categoryId", categoryDisplayProvider),

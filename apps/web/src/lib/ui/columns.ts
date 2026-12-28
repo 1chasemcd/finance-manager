@@ -7,7 +7,7 @@ export function column<T extends GridValidRowModel>(field: keyof T): GridColDef<
     field: field as string,
     headerName: formatFieldName(field as string),
     flex: 1,
-    minWidth: 80,
+    minWidth: 120,
   };
 }
 
@@ -19,6 +19,7 @@ const formatDate = (date: string) => {
 export function dateColumn<T extends GridValidRowModel>(field: keyof T): GridColDef<T> {
   return {
     ...column(field),
+    minWidth: 100,
     valueGetter: formatDate,
     headerAlign: "right",
     align: "right",
@@ -34,7 +35,12 @@ const formatCurrency = (cents: number) => {
 };
 
 export function currencyColumn<T extends GridValidRowModel>(field: keyof T): GridColDef<T> {
-  return { ...column(field), valueGetter: formatCurrency, headerAlign: "right", align: "right" };
+  return {
+    ...column(field),
+    valueGetter: formatCurrency,
+    headerAlign: "right",
+    align: "right",
+  };
 }
 
 export function useEntityColumn<T extends GridValidRowModel, Entity extends { id: number }>(
