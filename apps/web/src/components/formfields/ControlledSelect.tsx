@@ -1,3 +1,4 @@
+import { formatFieldName } from "@/lib/ui/formatFieldName";
 import {
   FormControl,
   FormHelperText,
@@ -20,7 +21,7 @@ import {
 interface ControlledSelect<TForm extends FieldValues> {
   name: FieldPath<TForm>;
   control: Control<TForm, unknown, unknown>;
-  options: Readonly<Record<string | number, string> | string[]>;
+  options: Readonly<Record<string | number, string>> | readonly string[];
   label?: string | undefined;
   helperText?: string | undefined;
   required?: boolean | undefined;
@@ -43,7 +44,7 @@ export default function ControlledSelect<TForm extends FieldValues>({
   const optionEntries = useMemo(
     () =>
       Array.isArray(options)
-        ? options.map((o) => [o, o] as [string, string][])
+        ? options.map((o: string) => [o, formatFieldName(o)])
         : Object.entries(options),
     [options],
   );

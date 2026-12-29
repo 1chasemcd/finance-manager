@@ -5,14 +5,9 @@ import { useAppForm } from "@/lib/appForm";
 import { fileFormatDisplayProvider, userDisplayProvider } from "@/lib/entityDisplayProviders";
 import { Alert, Box, Button, styled, TextField } from "@mui/material";
 import { useEffect } from "react";
-import { writeSourceSchema } from "@/lib/schema/source";
+import { sourceTypeOptions, writeSourceSchema } from "@/lib/schema/source";
 import ControlledSelect from "@/components/formfields/ControlledSelect";
 import { useWatch } from "react-hook-form";
-
-const sourceTypeOptions = {
-  manual: "Manual",
-  import: "Import",
-};
 
 function ArchivedAlert({
   isArchived,

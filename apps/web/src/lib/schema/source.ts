@@ -1,12 +1,14 @@
 import z from "zod";
 
+export const sourceTypeOptions = ["import", "manual"] as const;
+
 export const writeSourceSchema = z
   .object({
     name: z.string().nonempty().max(100),
     ownerId: z.int(),
     fileFormatId: z.int().nullable(),
     archived: z.boolean().optional(),
-    sourceType: z.enum(["manual", "import"]),
+    sourceType: z.enum(sourceTypeOptions),
   })
   .superRefine((data, ctx) => {
     if (data.sourceType === "import" && data.fileFormatId == null)
