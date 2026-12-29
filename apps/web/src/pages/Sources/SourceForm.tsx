@@ -3,22 +3,16 @@ import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
 import { fileFormatDisplayProvider, userDisplayProvider } from "@/lib/entityDisplayProviders";
-import {
-  Alert,
-  Box,
-  Button,
-  FormControl,
-  FormHelperText,
-  InputLabel,
-  MenuItem,
-  Select,
-  styled,
-  TextField,
-} from "@mui/material";
-import { Controller, useWatch, type Control } from "react-hook-form";
-import { useEffect, useId } from "react";
+import { Alert, Box, Button, styled, TextField } from "@mui/material";
+import { useEffect } from "react";
 import { writeSourceSchema } from "@/lib/schema/source";
-import type z from "zod";
+import ControlledSelect from "@/components/formfields/ControlledSelect";
+import { useWatch } from "react-hook-form";
+
+const sourceTypeOptions = {
+  manual: "Manual",
+  import: "Import",
+};
 
 function ArchivedAlert({
   isArchived,
@@ -39,46 +33,6 @@ function ArchivedAlert({
     >
       Source is {isArchived ? "archived" : "active"}.
     </Alert>
-  );
-}
-
-function SourceTypeSelect({
-  control,
-  disabled,
-}: {
-  control: Control<z.input<typeof writeSourceSchema>, unknown, z.output<typeof writeSourceSchema>>;
-  disabled?: boolean | undefined;
-}) {
-  const labelId = useId();
-  const selectId = useId();
-
-  return (
-    <Controller
-      name="sourceType"
-      control={control}
-      render={({ field: { onChange, value, ref, onBlur } }) => (
-        <FormControl sx={{ flexGrow: 1 }} disabled={disabled} required>
-          <InputLabel id={labelId} htmlFor={selectId}>
-            Type
-          </InputLabel>
-          <Select
-            labelId={labelId}
-            inputProps={{ id: selectId }}
-            value={value}
-            label="Type"
-            onChange={(e) => {
-              onChange(e.target.value);
-            }}
-            onBlur={onBlur}
-            ref={ref}
-          >
-            <MenuItem value={"manual"}>Manual</MenuItem>
-            <MenuItem value={"import"}>Import</MenuItem>
-          </Select>
-          <FormHelperText> </FormHelperText>
-        </FormControl>
-      )}
-    />
   );
 }
 
@@ -124,7 +78,12 @@ export default function SourceForm({
     <AppFormDialog title="Source" form={form} controls={controls}>
       <HorizontalFieldBox>
         <TextField {...register("name")} disabled={isArchived} />
-        <SourceTypeSelect control={control} disabled={isArchived} />
+        <ControlledSelect
+          {...register("sourceType")}
+          options={sourceTypeOptions}
+          disabled={isArchived}
+          sx={{ flexGrow: 1 }}
+        />
       </HorizontalFieldBox>
 
       <ControlledAutocomplete

@@ -27,7 +27,7 @@ type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 const columns: GridColDef<CategoryGridRow>[] = [
   {
     ...column("name"),
-    maxWidth: 200,
+    flex: 0,
   },
   {
     ...column("patterns"),
@@ -76,7 +76,7 @@ function Categories() {
         columnHeaderHeight={0}
         slots={{
           columnHeaders: () => <></>,
-          toolbar: () => <AddSearchToolbar title="Categories" onAdd={openAdd} />,
+          toolbar: () => <AddSearchToolbar title="Categories" onAdd={() => openAdd()} />,
         }}
         sortModel={sortModel}
       />

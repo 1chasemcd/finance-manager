@@ -2,7 +2,12 @@ import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
 import { TextField } from "@mui/material";
-import { createCategorySchema, updateCategorySchema } from "@/lib/schema/category";
+import {
+  categoryTypeOptions,
+  createCategorySchema,
+  updateCategorySchema,
+} from "@/lib/schema/category";
+import ControlledSelect from "@/components/formfields/ControlledSelect";
 
 export function CategoryAddForm({
   controls,
@@ -15,7 +20,7 @@ export function CategoryAddForm({
   return (
     <AppFormDialog title="Category" controls={controls} form={form}>
       <TextField {...register("name")} fullWidth />
-      <TextField {...register("type")} fullWidth />
+      <ControlledSelect {...register("type")} options={categoryTypeOptions} fullWidth />
     </AppFormDialog>
   );
 }
@@ -31,7 +36,7 @@ export function CategoryEditForm({
   return (
     <AppFormDialog title="Category" controls={controls} form={form}>
       <TextField {...register("name")} fullWidth />
-      <TextField {...register("type")} fullWidth disabled />
+      <ControlledSelect {...register("type")} options={categoryTypeOptions} disabled fullWidth />
     </AppFormDialog>
   );
 }

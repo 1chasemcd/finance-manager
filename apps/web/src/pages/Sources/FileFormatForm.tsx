@@ -1,48 +1,14 @@
 import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
 import { useAppForm } from "@/lib/appForm";
-import {
-  Box,
-  FormControl,
-  FormHelperText,
-  MenuItem,
-  Select,
-  styled,
-  TextField,
-} from "@mui/material";
-import { Controller, type Control } from "react-hook-form";
+import { Box, styled, TextField } from "@mui/material";
 import { writeFileFormatSchema } from "@/lib/schema/source";
-import type z from "zod";
+import ControlledSelect from "@/components/formfields/ControlledSelect";
 
-function AmountSignSelect({
-  control,
-}: {
-  control: Control<z.infer<typeof writeFileFormatSchema>>;
-}) {
-  return (
-    <Controller
-      name="positiveIsSpending"
-      control={control}
-      render={({ field, fieldState }) => (
-        <FormControl error={!!fieldState.error} fullWidth>
-          <Select
-            {...field}
-            value={String(field.value)}
-            onChange={(event) => {
-              field.onChange(event.target.value === "true");
-            }}
-            inputProps={{ "aria-label": "Positive value mapping" }}
-          >
-            <MenuItem value="true">Positive amounts are expenses</MenuItem>
-            <MenuItem value="false">Negative amounts are expenses</MenuItem>
-          </Select>
-
-          <FormHelperText>{fieldState.error?.message ?? " "}</FormHelperText>
-        </FormControl>
-      )}
-    />
-  );
-}
+const selectOptions = {
+  true: "Positive amounts are expenses",
+  false: "Negative amounts are expenses",
+};
 
 const HorizontalFieldBox = styled(Box)(({ theme }) => ({
   display: "flex",
@@ -78,10 +44,10 @@ export default function FileFormatForm({
 }) {
   const form = useAppForm({
     schema: writeFileFormatSchema,
-    defaultValues: { positiveIsSpending: true, skipRows: 0 },
+    defaultValues: { positiveIsSpending: "true", skipRows: 0 },
   });
 
-  const { register, control } = form;
+  const { register } = form;
 
   return (
     <AppFormDialog title="File Format" form={form} controls={controls}>
@@ -96,7 +62,7 @@ export default function FileFormatForm({
           <IndexField {...register("summaryIndex")} />
         </VerticalFieldBox>
         <VerticalFieldBox sx={{ flexGrow: 1 }}>
-          <AmountSignSelect control={control} />
+          <ControlledSelect {...register("positiveIsSpending")} options={selectOptions} label="" />
           <TextField {...register("dateFormat")} fullWidth />
         </VerticalFieldBox>
       </HorizontalFieldBox>

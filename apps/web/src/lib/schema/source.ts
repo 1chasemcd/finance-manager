@@ -21,5 +21,5 @@ export const writeFileFormatSchema = z.object({
   summaryIndex: z.int().min(0),
   amountIndex: z.int().min(0),
   dateFormat: z.string().nonempty().max(100),
-  positiveIsSpending: z.boolean(),
+  positiveIsSpending: z.enum(["true", "false"]).transform((x) => x === "true"),
 });
