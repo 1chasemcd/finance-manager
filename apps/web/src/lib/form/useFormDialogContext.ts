@@ -10,42 +10,40 @@ type Prettify<T> = {
   [K in keyof T]: T[K];
 } & {};
 
+type MetaJoin<Base, Extension> = Prettify<Base & Extension>;
+type MetaOfBehavior<T> =
+  T extends FormDialogBehavior<FormSchema, infer Meta, unknown> ? Meta : never;
+
+interface FormDialogConfig<Schema extends FormSchema> {
+  title?: string;
+  values?: Partial<z.input<Schema>>;
+  actions?: React.ReactNode;
+  onSave?: (data: z.output<Schema>) => Promise<void>;
+}
+
 export interface FormDialogContext<Schema extends FormSchema> {
   isOpen: boolean;
-  close: () => void;
+  setIsOpen: (isOpen: boolean) => void;
   form: ReturnType<typeof useAppForm<Schema>>;
-  title?: string;
-  values?: Partial<z.input<Schema>>;
-  actions?: React.ReactNode;
-  onSave?: (data: z.output<Schema>) => Promise<void>;
+  config: FormDialogConfig<Schema>;
 }
 
-interface FormDialogOpenParam<Schema extends FormSchema, Meta> {
-  meta: Meta;
-  title?: string;
-  values?: Partial<z.input<Schema>>;
-  actions?: React.ReactNode;
-  onSave?: (data: z.output<Schema>) => Promise<void>;
+interface FormDialogBehaviorAttachementContext<Schema extends FormSchema, Meta> {
+  setConfig: (config: FormDialogConfig<Schema>) => void;
+  setMeta: (meta: Meta) => void;
+  setIsOpen: (isOpen: boolean) => void;
 }
 
-type FormDialogOpener<Schema extends FormSchema, Meta> = (
-  param: FormDialogOpenParam<Schema, Meta>,
-) => void;
+export interface FormDialogBehavior<Schema extends FormSchema, Meta, Triggers> {
+  attach: (context: FormDialogBehaviorAttachementContext<Schema, Meta>) => Triggers;
+}
 
-export type FormDialogBehavior<Schema extends FormSchema, Meta, Triggers> = (
-  open: FormDialogOpener<Schema, Meta>,
-) => Triggers;
-
-type UseFormDialogContextReturn<Schema extends FormSchema, Meta, Triggers> = {
+type FormDialogContextBuilder<Schema extends FormSchema, Meta, Triggers> = {
   context: FormDialogContext<Schema>;
   meta: Meta;
   withBehavior: <BehaviorMeta, BehaviorTriggers>(
     behavior: FormDialogBehavior<Schema, BehaviorMeta, BehaviorTriggers>,
-  ) => UseFormDialogContextReturn<
-    Schema,
-    Prettify<Meta & Partial<BehaviorMeta>>,
-    Triggers & BehaviorTriggers
-  >;
+  ) => FormDialogContextBuilder<Schema, MetaJoin<Meta, BehaviorMeta>, Triggers & BehaviorTriggers>;
 } & {
   [K in keyof Triggers]: Triggers[K];
 };
@@ -54,44 +52,31 @@ function buildContext<Schema extends FormSchema, Meta, Triggers>(
   context: FormDialogContext<Schema>,
   meta: Meta,
   triggers: Triggers,
-  opener: FormDialogOpener<Schema, unknown>,
-): UseFormDialogContextReturn<Schema, Meta, Triggers> {
+  attachementContext: FormDialogBehaviorAttachementContext<Schema, unknown>,
+): FormDialogContextBuilder<Schema, Meta, Triggers> {
   return {
     context,
     meta,
-    withBehavior: <BehaviorMeta, BehaviorTriggers>(
-      behavior: FormDialogBehavior<Schema, BehaviorMeta, BehaviorTriggers>,
-    ) => {
-      const behaviorTriggers = behavior(opener);
-      return buildContext(
+    withBehavior: (behavior) =>
+      buildContext(
         context,
-        meta as Meta & Partial<BehaviorMeta>,
-        { ...triggers, ...behaviorTriggers },
-        opener,
-      );
-    },
+        meta as MetaJoin<Meta, MetaOfBehavior<typeof behavior>>,
+        { ...triggers, ...behavior.attach(attachementContext) },
+        attachementContext,
+      ),
     ...triggers,
   };
 }
 
 export function useFormDialogContext<Schema extends FormSchema>(
   schema: Schema,
-): UseFormDialogContextReturn<Schema, Empty, Empty> {
+): FormDialogContextBuilder<Schema, Empty, Empty> {
   const [isOpen, setIsOpen] = useState(false);
   const form = useAppForm({ schema });
-  const [param, setParam] = useState<FormDialogOpenParam<Schema, unknown>>({ meta: {} });
-  const { meta, ...rest } = param;
+  const [config, setConfig] = useState<FormDialogConfig<Schema>>({});
+  const [meta, setMeta] = useState<unknown>({});
+  const attachementContext = { setConfig, setMeta, setIsOpen };
+  const context = { isOpen, setIsOpen, form, config };
 
-  const handleOpen = <Meta>(data: FormDialogOpenParam<Schema, Meta>) => {
-    setParam(data);
-    setIsOpen(true);
-  };
-
-  const context = {
-    isOpen,
-    close: () => setIsOpen(false),
-    form,
-    ...rest,
-  };
-  return buildContext(context, meta as Empty, {}, handleOpen);
+  return buildContext(context, meta as Empty, {}, attachementContext);
 }

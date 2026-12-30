@@ -6,18 +6,19 @@ import { FormDialog } from "@/components/FormDialog";
 
 export function CategoryForm({
   context,
+  meta,
 }: {
-  context: FormDialogContext<typeof writeCategorySchema, { isEdit?: boolean }>;
+  context: FormDialogContext<typeof writeCategorySchema>;
+  meta: { isEdit?: true };
 }) {
   const { register } = context.form;
-  const { isEdit } = context.state.meta;
 
   return (
     <FormDialog context={context}>
       <TextField {...register("name")} fullWidth />
       <ControlledSelect
         {...register("type")}
-        disabled={isEdit}
+        disabled={meta.isEdit}
         options={categoryTypeOptions}
         fullWidth
       />

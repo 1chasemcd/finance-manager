@@ -20,7 +20,7 @@ import { PatternList } from "./CategoryPatternList";
 import { CategoryForm } from "./CategoryForm";
 import { writeCategorySchema } from "@/lib/schema/category";
 import { column } from "@/lib/ui/columns";
-import { useFormDialogAdd, useFormDialogContext, useFormDialogEdit } from "@/lib/form";
+import { addBehavior, editBehavior, useFormDialogContext } from "@/lib/form";
 
 type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 
@@ -43,21 +43,16 @@ function Categories() {
   usePageHeader({ title: "Categories" });
   const { data: categories, isPending: categoriesPending } = useQueryCategories();
   const { data: patterns, isPending: patternsPending } = useQueryCategoryPatterns();
-
-  const [open, context] = useFormDialogContext(writeCategorySchema);
-  const openEdit = useFormDialogEdit({
-    open,
-    title: "Edit Category",
-    useUpdate: useUpdateCategory,
-    useDelete: useDeleteCategory,
-    transform: ({ type, ...rest }) => rest,
-  });
-
-  const openAdd = useFormDialogAdd({
-    open,
-    title: "Add Category",
-    useCreate: useCreateCategory,
-  });
+  const { openEdit, openAdd, ...contextMeta } = useFormDialogContext(writeCategorySchema)
+    .withBehavior(addBehavior({ title: "Add Category", createMutation: useCreateCategory() }))
+    .withBehavior(
+      editBehavior({
+        title: "Edit Category",
+        updateMutation: useUpdateCategory(),
+        deleteMutation: useDeleteCategory(),
+        transform: ({ type, ...c }) => c,
+      }),
+    );
 
   const rows: CategoryGridRow[] | undefined = useMemo(
     () =>
@@ -85,7 +80,7 @@ function Categories() {
         }}
         sortModel={sortModel}
       />
-      <CategoryForm context={context} />
+      <CategoryForm {...contextMeta} />
     </>
   );
 }
