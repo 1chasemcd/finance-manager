@@ -1,0 +1,26 @@
+import type z from "zod";
+import type { FormSchema, useAppForm } from "../form";
+
+export interface FormDialogConfig<Schema extends FormSchema> {
+  title?: string;
+  values?: Partial<z.input<Schema>>;
+  actions?: React.ReactNode;
+  onSave?: (data: z.output<Schema>) => Promise<void>;
+}
+
+export interface FormDialogContext<Schema extends FormSchema> {
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+  form: ReturnType<typeof useAppForm<Schema>>;
+  config: FormDialogConfig<Schema>;
+}
+
+export interface FormDialogBehaviorAttachementContext<Schema extends FormSchema, Meta> {
+  setConfig: (config: FormDialogConfig<Schema>) => void;
+  setMeta: (meta: Meta) => void;
+  setIsOpen: (isOpen: boolean) => void;
+}
+
+export interface FormDialogBehavior<Schema extends FormSchema, Meta, Triggers> {
+  attach: (context: FormDialogBehaviorAttachementContext<Schema, Meta>) => Triggers;
+}

@@ -1,8 +1,8 @@
 import { TextField } from "@mui/material";
 import { categoryTypeOptions, writeCategorySchema } from "@/lib/schema/category";
 import ControlledSelect from "@/components/formfields/ControlledSelect";
-import type { FormDialogContext } from "@/lib/form";
-import { FormDialog } from "@/components/FormDialog";
+import type { FormDialogContext } from "@/lib/formDialog";
+import { FormDialog } from "@/components/FormDialog/FormDialog";
 
 export function CategoryForm({
   context,

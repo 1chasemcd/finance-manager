@@ -1,7 +1,8 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import type z from "zod";
-import type { FormDialogBehavior, FormSchema } from ".";
+import type { FormSchema } from "../form";
 import { ConfirmationButton } from "@/components/ConfirmationButton";
+import type { FormDialogBehavior } from ".";
 
 type UpdateMutation<T> = UseMutationResult<unknown, Error, { id: number; json: T }>;
 type DeleteMutation = UseMutationResult<unknown, Error, number>;

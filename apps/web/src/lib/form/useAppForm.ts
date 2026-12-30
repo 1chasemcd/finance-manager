@@ -11,6 +11,7 @@ import {
 import z from "zod";
 import { formatFieldName } from "../ui/formatFieldName";
 import type { FormSchema } from ".";
+import { isFieldRequired, isNumber } from "./utils";
 
 interface UseAppFormProps<TSchema extends FormSchema> extends Omit<
   UseFormProps<z.input<TSchema>, unknown, z.output<TSchema>>,
@@ -20,7 +21,7 @@ interface UseAppFormProps<TSchema extends FormSchema> extends Omit<
   noHelperText?: boolean;
 }
 
-interface AppRegisterReturn<
+interface UseAppFormRegisterReturn<
   TSchema extends FormSchema,
   TFieldName extends FieldPath<z.input<TSchema>>,
 > extends UseFormRegisterReturn<TFieldName> {
@@ -37,25 +38,7 @@ interface UseAppFormReturn<TSchema extends FormSchema> extends Omit<
   register: <TFieldName extends FieldPath<z.input<TSchema>>>(
     name: TFieldName,
     options?: RegisterOptions<z.input<TSchema>, TFieldName>,
-  ) => AppRegisterReturn<TSchema, TFieldName>;
-}
-
-function isFieldRequired(schema: z.ZodType, fieldName: string): boolean {
-  let checking = schema;
-  if (checking instanceof z.ZodPipe && checking.in instanceof z.ZodObject) checking = checking.in;
-  if (!(checking instanceof z.ZodObject)) return false;
-  const field = checking.shape[fieldName] as z.ZodType;
-  if (field.safeParse(undefined).success || field.safeParse("").success) return false;
-  return true;
-}
-
-function isNumber(schema: z.ZodType, fieldName: string): boolean {
-  let checking = schema;
-  if (checking instanceof z.ZodPipe && checking.in instanceof z.ZodObject) checking = checking.in;
-  if (!(checking instanceof z.ZodObject)) return false;
-  let field = checking.shape[fieldName] as z.ZodType;
-  if (field instanceof z.ZodOptional) field = field.unwrap() as z.ZodType;
-  return field instanceof z.ZodNumber;
+  ) => UseAppFormRegisterReturn<TSchema, TFieldName>;
 }
 
 export function useAppForm<TSchema extends FormSchema>({

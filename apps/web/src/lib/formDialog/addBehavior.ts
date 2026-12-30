@@ -1,6 +1,7 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import type z from "zod";
-import type { FormDialogBehavior, FormSchema } from ".";
+import type { FormSchema } from "../form";
+import type { FormDialogBehavior } from ".";
 
 type CreateMutation<T> = UseMutationResult<unknown, Error, T>;
 

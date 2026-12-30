@@ -20,7 +20,7 @@ import { PatternList } from "./CategoryPatternList";
 import { CategoryForm } from "./CategoryForm";
 import { writeCategorySchema } from "@/lib/schema/category";
 import { column } from "@/lib/ui/columns";
-import { addBehavior, editBehavior, useFormDialogContext } from "@/lib/form";
+import { addBehavior, editBehavior, useFormDialogContext } from "@/lib/formDialog";
 
 type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 

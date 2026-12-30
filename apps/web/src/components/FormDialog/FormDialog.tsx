@@ -10,7 +10,7 @@ import {
 import type { DefaultValues } from "react-hook-form";
 import { useEffect, useId, useState } from "react";
 import type z from "zod";
-import type { FormDialogContext } from "@/lib/form/useFormDialogContext";
+import type { FormDialogContext } from "@/lib/formDialog/useFormDialogContext";
 import type { FormSchema } from "@/lib/form";
 
 interface FormDialogProps<TSchema extends FormSchema> {
@@ -20,7 +20,7 @@ interface FormDialogProps<TSchema extends FormSchema> {
 
 export function FormDialog<TSchema extends FormSchema>({
   children,
-  context: { isOpen, close, state, form },
+  context: { isOpen, setIsOpen, config, form },
 }: FormDialogProps<TSchema>) {
   const [scrolled, setScrolled] = useState(false);
   const id = useId();
@@ -28,18 +28,18 @@ export function FormDialog<TSchema extends FormSchema>({
   useEffect(() => {
     if (isOpen)
       form.reset(
-        { ...form.formState.defaultValues, ...state.values } as DefaultValues<z.input<TSchema>>,
+        { ...form.formState.defaultValues, ...config.values } as DefaultValues<z.input<TSchema>>,
         {
           keepDefaultValues: true,
         },
       );
-  }, [state.values, form, isOpen]);
+  }, [config.values, form, isOpen]);
 
   const handleClose = () => {
     setScrolled(false);
-    close();
+    setIsOpen(false);
   };
-  const handleSubmit = form.handleSubmit((data) => state.onSave?.(data).then(handleClose));
+  const handleSubmit = form.handleSubmit((data) => config.onSave?.(data).then(handleClose));
 
   return (
     <Dialog open={isOpen} onClose={handleClose} disableRestoreFocus fullWidth maxWidth="sm">
@@ -50,7 +50,7 @@ export function FormDialog<TSchema extends FormSchema>({
           transition: (theme) => theme.transitions.create("border-color"),
         }}
       >
-        {state.title}
+        {config.title}
       </DialogTitle>
       <DialogContent
         sx={{ pb: 0 }}
@@ -70,7 +70,7 @@ export function FormDialog<TSchema extends FormSchema>({
       </DialogContent>
       <Divider />
       <DialogActions>
-        {state.actions?.({ handleClose })}
+        {config.actions}
         <Box sx={{ flexGrow: 1 }} />
         <Button onClick={handleClose}>Cancel</Button>
         <Button variant="contained" type="submit" form={id}>
