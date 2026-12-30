@@ -2,9 +2,7 @@ import type z from "zod";
 import type { FormSchema, useAppForm } from "../form";
 
 export interface FormDialogConfig<Schema extends FormSchema> {
-  title?: string;
   values?: Partial<z.input<Schema>>;
-  actions?: React.ReactNode;
   onSave?: (data: z.output<Schema>) => Promise<void>;
 }
 

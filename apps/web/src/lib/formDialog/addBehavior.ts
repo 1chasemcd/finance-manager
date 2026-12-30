@@ -4,35 +4,33 @@ import type { FormSchema } from "../form";
 import type { FormDialogBehavior } from ".";
 
 type CreateMutation<T> = UseMutationResult<unknown, Error, T>;
+type Transform<Schema extends FormSchema, Submission> = (data: z.output<Schema>) => Submission;
 
-type AddBehaviorProps<Schema extends FormSchema, Submission> = {
-  title: string;
-} & (
-  | { createMutation: CreateMutation<z.output<Schema>>; transform?: never }
-  | {
-      createMutation: CreateMutation<Submission>;
-      transform: (data: z.output<Schema>) => Submission;
-    }
-);
-
-export function addBehavior<Schema extends FormSchema, Submission = Schema>({
-  title,
-  createMutation,
-  transform,
-}: AddBehaviorProps<Schema, Submission>): FormDialogBehavior<
+type AddBehaviorReturn<Schema extends FormSchema> = FormDialogBehavior<
   Schema,
   { isAdd: true },
   { openAdd: () => void }
-> {
+>;
+
+export function addBehavior<Schema extends FormSchema>(
+  mutation: CreateMutation<z.output<Schema>>,
+): AddBehaviorReturn<Schema>;
+export function addBehavior<Schema extends FormSchema, Submission>(
+  mutation: CreateMutation<Submission>,
+  options: { transform: Transform<Schema, Submission> },
+): AddBehaviorReturn<Schema>;
+export function addBehavior<Schema extends FormSchema, Submission>(
+  mutation: CreateMutation<z.output<Schema> | Submission>,
+  options?: { transform: Transform<Schema, Submission> },
+): AddBehaviorReturn<Schema> {
   return {
     attach: ({ setConfig, setMeta, setIsOpen }) => ({
       openAdd: () => {
         setConfig({
-          title,
           onSave: async (data) => {
-            await (transform
-              ? createMutation.mutateAsync(transform(data))
-              : createMutation.mutateAsync(data));
+            await (options?.transform
+              ? mutation.mutateAsync(options.transform(data))
+              : mutation.mutateAsync(data));
           },
         });
         setMeta({ isAdd: true });

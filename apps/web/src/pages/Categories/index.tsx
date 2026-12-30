@@ -1,7 +1,6 @@
 import AddSearchToolbar from "@/components/AddSearchToolbar";
 import {
   useCreateCategory,
-  useDeleteCategory,
   useQueryCategories,
   useUpdateCategory,
   type Category,
@@ -44,15 +43,8 @@ function Categories() {
   const { data: categories, isPending: categoriesPending } = useQueryCategories();
   const { data: patterns, isPending: patternsPending } = useQueryCategoryPatterns();
   const { openEdit, openAdd, ...contextMeta } = useFormDialogContext(writeCategorySchema)
-    .withBehavior(addBehavior({ title: "Add Category", createMutation: useCreateCategory() }))
-    .withBehavior(
-      editBehavior({
-        title: "Edit Category",
-        updateMutation: useUpdateCategory(),
-        deleteMutation: useDeleteCategory(),
-        transform: ({ type, ...c }) => c,
-      }),
-    );
+    .withBehavior(addBehavior(useCreateCategory()))
+    .withBehavior(editBehavior(useUpdateCategory(), { transform: ({ type, ...c }) => c }));
 
   const rows: CategoryGridRow[] | undefined = useMemo(
     () =>

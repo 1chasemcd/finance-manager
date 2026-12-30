@@ -8,17 +8,19 @@ import {
   Divider,
 } from "@mui/material";
 import type { DefaultValues } from "react-hook-form";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type z from "zod";
-import type { FormDialogContext } from "@/lib/formDialog/useFormDialogContext";
+import { retrieveActions, retrieveBody, type FormDialogContext } from "@/lib/formDialog";
 import type { FormSchema } from "@/lib/form";
 
 interface FormDialogProps<TSchema extends FormSchema> {
+  title?: string;
   children: React.ReactNode;
   context: FormDialogContext<TSchema>;
 }
 
 export function FormDialog<TSchema extends FormSchema>({
+  title,
   children,
   context: { isOpen, setIsOpen, config, form },
 }: FormDialogProps<TSchema>) {
@@ -40,18 +42,22 @@ export function FormDialog<TSchema extends FormSchema>({
     setIsOpen(false);
   };
   const handleSubmit = form.handleSubmit((data) => config.onSave?.(data).then(handleClose));
+  const body = useMemo(() => retrieveBody(children), [children]);
+  const actions = useMemo(() => retrieveActions(children), [children]);
 
   return (
     <Dialog open={isOpen} onClose={handleClose} disableRestoreFocus fullWidth maxWidth="sm">
-      <DialogTitle
-        sx={{
-          borderBottom: "1px solid",
-          borderColor: scrolled ? "divider" : "transparent",
-          transition: (theme) => theme.transitions.create("border-color"),
-        }}
-      >
-        {config.title}
-      </DialogTitle>
+      {title && (
+        <DialogTitle
+          sx={{
+            borderBottom: "1px solid",
+            borderColor: scrolled ? "divider" : "transparent",
+            transition: (theme) => theme.transitions.create("border-color"),
+          }}
+        >
+          {title}
+        </DialogTitle>
+      )}
       <DialogContent
         sx={{ pb: 0 }}
         onScroll={(event) => {
@@ -65,12 +71,12 @@ export function FormDialog<TSchema extends FormSchema>({
           sx={{ mt: 1 }}
           noValidate
         >
-          {children}
+          {body}
         </Box>
       </DialogContent>
       <Divider />
       <DialogActions>
-        {config.actions}
+        {actions}
         <Box sx={{ flexGrow: 1 }} />
         <Button onClick={handleClose}>Cancel</Button>
         <Button variant="contained" type="submit" form={id}>
