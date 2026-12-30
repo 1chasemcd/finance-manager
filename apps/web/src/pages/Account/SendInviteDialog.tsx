@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import z from "zod";
-import { useAppForm } from "@/lib/appForm";
+import { useAppForm } from "@/lib/form/useAppForm";
 import { toast } from "@/lib/toast";
 import { inviteUserSchema } from "@/lib/schema/invite";
 

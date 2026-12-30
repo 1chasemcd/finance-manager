@@ -2,7 +2,7 @@ import ControlledAutocomplete from "@/components/ControlledAutocomplete";
 import ControlledDatePicker from "@/components/ControlledDatePicker";
 import PageSection from "@/components/PageSection";
 import type { SearchTransactionsRequestInput } from "@/lib/api/transaction";
-import { useAppForm } from "@/lib/appForm";
+import { useAppForm } from "@/lib/form/useAppForm";
 import {
   batchDisplayProvider,
   budgetDisplayProvider,

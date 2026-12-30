@@ -1,42 +1,26 @@
-import { AppFormDialog } from "@/components/AppFormDialog";
-import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
-import { useAppForm } from "@/lib/appForm";
 import { TextField } from "@mui/material";
-import {
-  categoryTypeOptions,
-  createCategorySchema,
-  updateCategorySchema,
-} from "@/lib/schema/category";
+import { categoryTypeOptions, writeCategorySchema } from "@/lib/schema/category";
 import ControlledSelect from "@/components/formfields/ControlledSelect";
+import type { FormDialogContext } from "@/lib/form";
+import { FormDialog } from "@/components/FormDialog";
 
-export function CategoryAddForm({
-  controls,
+export function CategoryForm({
+  context,
 }: {
-  controls: AppFormDialogControls<typeof createCategorySchema>;
+  context: FormDialogContext<typeof writeCategorySchema, { isEdit?: boolean }>;
 }) {
-  const form = useAppForm({ schema: createCategorySchema });
-  const { register } = form;
+  const { register } = context.form;
+  const { isEdit } = context.state.meta;
 
   return (
-    <AppFormDialog title="Category" controls={controls} form={form}>
+    <FormDialog context={context}>
       <TextField {...register("name")} fullWidth />
-      <ControlledSelect {...register("type")} options={categoryTypeOptions} fullWidth />
-    </AppFormDialog>
-  );
-}
-
-export function CategoryEditForm({
-  controls,
-}: {
-  controls: AppFormDialogControls<typeof updateCategorySchema>;
-}) {
-  const form = useAppForm({ schema: updateCategorySchema });
-  const { register } = form;
-
-  return (
-    <AppFormDialog title="Category" controls={controls} form={form}>
-      <TextField {...register("name")} fullWidth />
-      <ControlledSelect {...register("type")} options={categoryTypeOptions} disabled fullWidth />
-    </AppFormDialog>
+      <ControlledSelect
+        {...register("type")}
+        disabled={isEdit}
+        options={categoryTypeOptions}
+        fullWidth
+      />
+    </FormDialog>
   );
 }

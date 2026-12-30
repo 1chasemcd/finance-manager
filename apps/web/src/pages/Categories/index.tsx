@@ -17,10 +17,10 @@ import {
 } from "@mui/x-data-grid";
 import { useMemo } from "react";
 import { PatternList } from "./CategoryPatternList";
-import { useAppFormDialogControls } from "@/lib/useAppFormDialogControls";
-import { CategoryAddForm, CategoryEditForm } from "./CategoryForm";
-import { createCategorySchema, updateCategorySchema } from "@/lib/schema/category";
+import { CategoryForm } from "./CategoryForm";
+import { writeCategorySchema } from "@/lib/schema/category";
 import { column } from "@/lib/ui/columns";
+import { useFormDialogAdd, useFormDialogContext, useFormDialogEdit } from "@/lib/form";
 
 type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 
@@ -44,14 +44,19 @@ function Categories() {
   const { data: categories, isPending: categoriesPending } = useQueryCategories();
   const { data: patterns, isPending: patternsPending } = useQueryCategoryPatterns();
 
-  const { openAdd, controls: addControls } = useAppFormDialogControls<typeof createCategorySchema>({
-    createMutation: useCreateCategory,
+  const [open, context] = useFormDialogContext(writeCategorySchema);
+  const openEdit = useFormDialogEdit({
+    open,
+    title: "Edit Category",
+    useUpdate: useUpdateCategory,
+    useDelete: useDeleteCategory,
+    transform: ({ type, ...rest }) => rest,
   });
-  const { openEdit, controls: editControls } = useAppFormDialogControls<
-    typeof updateCategorySchema
-  >({
-    updateMutation: useUpdateCategory,
-    deleteMutation: useDeleteCategory,
+
+  const openAdd = useFormDialogAdd({
+    open,
+    title: "Add Category",
+    useCreate: useCreateCategory,
   });
 
   const rows: CategoryGridRow[] | undefined = useMemo(
@@ -80,8 +85,7 @@ function Categories() {
         }}
         sortModel={sortModel}
       />
-      <CategoryAddForm controls={addControls} />
-      <CategoryEditForm controls={editControls} />
+      <CategoryForm context={context} />
     </>
   );
 }

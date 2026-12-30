@@ -1,6 +1,6 @@
 import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
-import { useAppForm } from "@/lib/appForm";
+import { useAppForm } from "@/lib/form/useAppForm";
 import { Box, styled, TextField } from "@mui/material";
 import { writeFileFormatSchema } from "@/lib/schema/source";
 import ControlledSelect from "@/components/formfields/ControlledSelect";

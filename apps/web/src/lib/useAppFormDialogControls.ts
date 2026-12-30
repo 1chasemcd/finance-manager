@@ -1,7 +1,7 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import type { Schema } from "./appForm";
 import type z from "zod";
+import type { FormSchema } from "./form";
 
 type CreateMutation<T> = () => UseMutationResult<unknown, Error, T>;
 type UpdateMutation<T> = () => UseMutationResult<unknown, Error, { id: number; json: T }>;
@@ -9,7 +9,7 @@ type DeleteMutation = () => UseMutationResult<void, Error, number>;
 
 type AppDialogFormMode = "edit" | "add";
 
-export interface AppFormDialogControls<TSchema extends Schema> {
+export interface AppFormDialogControls<TSchema extends FormSchema> {
   close: () => void;
   mode: AppDialogFormMode;
   open: boolean;
@@ -20,20 +20,20 @@ export interface AppFormDialogControls<TSchema extends Schema> {
   deleteMutation?: DeleteMutation | undefined;
 }
 
-export function useAppFormDialogControls<TSchema extends Schema>(options: {
+export function useAppFormDialogControls<TSchema extends FormSchema>(options: {
   createMutation: CreateMutation<z.output<TSchema>>;
 }): {
   openAdd: (values?: Partial<z.input<TSchema>>) => void;
   controls: AppFormDialogControls<TSchema>;
 };
-export function useAppFormDialogControls<TSchema extends Schema>(options: {
+export function useAppFormDialogControls<TSchema extends FormSchema>(options: {
   updateMutation: UpdateMutation<z.output<TSchema>>;
   deleteMutation?: DeleteMutation;
 }): {
   openEdit: (values: z.input<TSchema> & { id: number }) => void;
   controls: AppFormDialogControls<TSchema>;
 };
-export function useAppFormDialogControls<TSchema extends Schema>(options: {
+export function useAppFormDialogControls<TSchema extends FormSchema>(options: {
   createMutation: CreateMutation<z.output<TSchema>>;
   updateMutation: UpdateMutation<z.output<TSchema>>;
   deleteMutation: DeleteMutation;
@@ -42,7 +42,7 @@ export function useAppFormDialogControls<TSchema extends Schema>(options: {
   openEdit: (values: z.input<TSchema> & { id: number }) => void;
   controls: AppFormDialogControls<TSchema>;
 };
-export function useAppFormDialogControls<TSchema extends Schema>(options: {
+export function useAppFormDialogControls<TSchema extends FormSchema>(options: {
   createMutation?: CreateMutation<z.output<TSchema>>;
   updateMutation?: UpdateMutation<z.output<TSchema>>;
   deleteMutation?: DeleteMutation;

@@ -11,17 +11,17 @@ import { ConfirmationButton } from "./ConfirmationButton";
 import type { AppFormDialogControls } from "../lib/useAppFormDialogControls";
 import type { DefaultValues, UseFormReturn } from "react-hook-form";
 import { useEffect, useId, useState } from "react";
-import type { Schema } from "@/lib/appForm";
 import type z from "zod";
+import type { FormSchema } from "@/lib/form";
 
-interface AppFormDialogProps<TSchema extends Schema> {
+interface AppFormDialogProps<TSchema extends FormSchema> {
   children: React.ReactNode;
   controls: AppFormDialogControls<TSchema>;
   form: UseFormReturn<z.input<TSchema>, unknown, z.output<TSchema>>;
   title: string;
 }
 
-export function AppFormDialog<TSchema extends Schema>({
+export function AppFormDialog<TSchema extends FormSchema>({
   children,
   controls: {
     close,

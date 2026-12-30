@@ -1,7 +1,7 @@
 import ControlledAutocomplete from "@/components/ControlledAutocomplete";
 import { AppFormDialog } from "@/components/AppFormDialog";
 import type { AppFormDialogControls } from "@/lib/useAppFormDialogControls";
-import { useAppForm } from "@/lib/appForm";
+import { useAppForm } from "@/lib/form/useAppForm";
 import { fileFormatDisplayProvider, userDisplayProvider } from "@/lib/entityDisplayProviders";
 import { Alert, Box, Button, styled, TextField } from "@mui/material";
 import { useEffect } from "react";

@@ -3,25 +3,16 @@ import {
   useForm,
   type Control,
   type FieldPath,
-  type FieldValues,
   type RegisterOptions,
   type UseFormProps,
   type UseFormRegisterReturn,
   type UseFormReturn,
-  type UseFormSetError,
 } from "react-hook-form";
 import z from "zod";
-import { ApiError } from "./api/error";
-import { formatFieldName } from "./ui/formatFieldName";
+import { formatFieldName } from "../ui/formatFieldName";
+import type { FormSchema } from ".";
 
-export type Schema = z.ZodType & {
-  _zod: {
-    input: FieldValues;
-    output: FieldValues;
-  };
-};
-
-interface UseAppFormProps<TSchema extends Schema> extends Omit<
+interface UseAppFormProps<TSchema extends FormSchema> extends Omit<
   UseFormProps<z.input<TSchema>, unknown, z.output<TSchema>>,
   "resolver"
 > {
@@ -30,7 +21,7 @@ interface UseAppFormProps<TSchema extends Schema> extends Omit<
 }
 
 interface AppRegisterReturn<
-  TSchema extends Schema,
+  TSchema extends FormSchema,
   TFieldName extends FieldPath<z.input<TSchema>>,
 > extends UseFormRegisterReturn<TFieldName> {
   control: Control<z.input<TSchema>, unknown, z.output<TSchema>>;
@@ -39,7 +30,7 @@ interface AppRegisterReturn<
   label: string;
 }
 
-interface UseAppFormReturn<TSchema extends Schema> extends Omit<
+interface UseAppFormReturn<TSchema extends FormSchema> extends Omit<
   UseFormReturn<z.input<TSchema>, unknown, z.output<TSchema>>,
   "register"
 > {
@@ -67,7 +58,7 @@ function isNumber(schema: z.ZodType, fieldName: string): boolean {
   return field instanceof z.ZodNumber;
 }
 
-export function useAppForm<TSchema extends Schema>({
+export function useAppForm<TSchema extends FormSchema>({
   schema,
   noHelperText,
   ...props
@@ -101,31 +92,4 @@ export function useAppForm<TSchema extends Schema>({
     },
     ...useFormResult,
   };
-}
-
-export function applyProblemDetailIssues<T extends FieldValues>(
-  error: Error,
-  form: { setError: UseFormSetError<T> },
-) {
-  if (!(error instanceof ApiError)) return;
-  const appliedFields = new Set<string>();
-
-  for (const issue of error.problem.issues ?? []) {
-    const path = issue.path.join(".");
-
-    if (!path) {
-      form.setError("root.server", {
-        type: "server",
-        message: issue.message,
-      });
-      continue;
-    }
-
-    if (appliedFields.has(path)) continue;
-    appliedFields.add(path);
-    form.setError(path as FieldPath<T>, {
-      type: "server",
-      message: issue.message,
-    });
-  }
 }

@@ -2,7 +2,7 @@ import z from "zod";
 
 export const categoryTypeOptions = ["residual", "estimate", "observed"] as const;
 
-export const createCategorySchema = z.object({
+export const writeCategorySchema = z.object({
   name: z.string().nonempty().max(100),
   type: z.enum(categoryTypeOptions),
 });
