@@ -8,7 +8,7 @@ import {
   Divider,
 } from "@mui/material";
 import type { DefaultValues } from "react-hook-form";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type z from "zod";
 import { retrieveActions, retrieveBody, type FormDialogContext } from "@/lib/formDialog";
 import type { FormSchema } from "@/lib/form";
@@ -27,15 +27,21 @@ export function FormDialog<TSchema extends FormSchema>({
   const [scrolled, setScrolled] = useState(false);
   const id = useId();
 
+  const formRef = useRef(form);
   useEffect(() => {
-    if (isOpen)
-      form.reset(
-        { ...form.formState.defaultValues, ...config.values } as DefaultValues<z.input<TSchema>>,
-        {
-          keepDefaultValues: true,
-        },
-      );
-  }, [config.values, form, isOpen]);
+    formRef.current = form;
+  }, [form]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const {
+      reset,
+      formState: { defaultValues },
+    } = formRef.current;
+    reset({ ...defaultValues, ...config.values } as DefaultValues<z.input<TSchema>>, {
+      keepDefaultValues: true,
+    });
+  }, [config.values, isOpen]);
 
   const handleClose = () => {
     setScrolled(false);
