@@ -1,6 +1,8 @@
 import type z from "zod";
 import type { FormSchema, useAppForm } from "../form";
 
+export type MetaOption<T> = T | Record<string, unknown>;
+
 export interface FormDialogConfig<Schema extends FormSchema> {
   values?: Partial<z.input<Schema>>;
   onSave?: (data: z.output<Schema>) => Promise<void>;

@@ -6,25 +6,18 @@ import type {
   FormDialogBehaviorAttachementContext,
   FormDialogConfig,
   FormDialogContext,
-} from "./types";
+} from ".";
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface Empty {}
-
-type Prettify<T> = {
-  [K in keyof T]: T[K];
-} & {};
-
-type MetaJoin<Base, Extension> = Prettify<Base & Extension>;
-type MetaOfBehavior<T> =
-  T extends FormDialogBehavior<FormSchema, infer Meta, unknown> ? Meta : never;
+type Prettify<T> = { [K in keyof T]: T[K] } & {};
 
 type FormDialogContextBuilder<Schema extends FormSchema, Meta, Triggers> = {
   context: FormDialogContext<Schema>;
   meta: Meta;
   withBehavior: <BehaviorMeta, BehaviorTriggers>(
     behavior: FormDialogBehavior<Schema, BehaviorMeta, BehaviorTriggers>,
-  ) => FormDialogContextBuilder<Schema, MetaJoin<Meta, BehaviorMeta>, Triggers & BehaviorTriggers>;
+  ) => FormDialogContextBuilder<Schema, Meta | BehaviorMeta, Prettify<Triggers & BehaviorTriggers>>;
 } & {
   [K in keyof Triggers]: Triggers[K];
 };
@@ -36,16 +29,16 @@ function buildContext<Schema extends FormSchema, Meta, Triggers>(
   attachementContext: FormDialogBehaviorAttachementContext<Schema, unknown>,
 ): FormDialogContextBuilder<Schema, Meta, Triggers> {
   return {
+    ...triggers,
     context,
     meta,
     withBehavior: (behavior) =>
       buildContext(
         context,
-        meta as MetaJoin<Meta, MetaOfBehavior<typeof behavior>>,
+        meta,
         { ...triggers, ...behavior.attach(attachementContext) },
         attachementContext,
       ),
-    ...triggers,
   };
 }
 

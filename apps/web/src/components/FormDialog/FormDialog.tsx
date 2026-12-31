@@ -8,7 +8,7 @@ import {
   Divider,
 } from "@mui/material";
 import type { DefaultValues } from "react-hook-form";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type z from "zod";
 import { retrieveActions, retrieveBody, type FormDialogContext } from "@/lib/formDialog";
 import type { FormSchema } from "@/lib/form";
@@ -48,8 +48,8 @@ export function FormDialog<TSchema extends FormSchema>({
     setIsOpen(false);
   };
   const handleSubmit = form.handleSubmit((data) => config.onSave?.(data).then(handleClose));
-  const body = useMemo(() => retrieveBody(children), [children]);
-  const actions = useMemo(() => retrieveActions(children), [children]);
+  const body = retrieveBody(children);
+  const actions = retrieveActions(children);
 
   return (
     <Dialog open={isOpen} onClose={handleClose} disableRestoreFocus fullWidth maxWidth="sm">
@@ -67,7 +67,8 @@ export function FormDialog<TSchema extends FormSchema>({
       <DialogContent
         sx={{ pb: 0 }}
         onScroll={(event) => {
-          setScrolled(event.currentTarget.scrollTop > 0);
+          const newScrolled = event.currentTarget.scrollTop > 0;
+          if (scrolled !== newScrolled) setScrolled(newScrolled);
         }}
       >
         <Box
