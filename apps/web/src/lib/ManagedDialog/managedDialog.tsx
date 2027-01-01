@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-empty-object-type */
-import { useState, type ComponentType, type ElementType, type ReactNode } from "react";
+import { useState, type ComponentType, type ElementType } from "react";
 import { Dialog, DialogActions, DialogContent, DialogTitle, Divider } from "@mui/material";
 import { ManagedDialogContextProvider } from "./ManagedDialogContext";
 
@@ -19,8 +19,8 @@ export function managedDialog<Context = undefined, ComponentProps = {}>(
     (props: ComponentProps) => {
       const [context, setContext] = useState<Context>();
       const [isOpen, setIsOpen] = useState(false);
-      const [title, setTitle] = useState<string>();
-      const [actions, setActions] = useState<ReactNode>();
+      const [titleContainer, setTitleContainer] = useState<HTMLSpanElement | null>(null);
+      const [actionsContainer, setActionsContainer] = useState<HTMLDivElement | null>(null);
       const [scrolled, setScrolled] = useState(false);
 
       const close = () => {
@@ -36,17 +36,15 @@ export function managedDialog<Context = undefined, ComponentProps = {}>(
 
       return (
         <Dialog open={isOpen} onClose={close} disableRestoreFocus fullWidth maxWidth="sm">
-          {title && (
-            <DialogTitle
-              sx={{
-                borderBottom: "1px solid",
-                borderColor: scrolled ? "divider" : "transparent",
-                transition: (theme) => theme.transitions.create("border-color"),
-              }}
-            >
-              {title}
-            </DialogTitle>
-          )}
+          <DialogTitle
+            sx={{
+              borderBottom: "1px solid",
+              borderColor: scrolled ? "divider" : "transparent",
+              transition: (theme) => theme.transitions.create("border-color"),
+              "&:empty": { display: "none" },
+            }}
+            ref={setTitleContainer}
+          />
 
           <DialogContent
             sx={{ pb: 0 }}
@@ -55,12 +53,12 @@ export function managedDialog<Context = undefined, ComponentProps = {}>(
               if (scrolled !== newScrolled) setScrolled(newScrolled);
             }}
           >
-            <ManagedDialogContextProvider value={{ setTitle, setActions }}>
+            <ManagedDialogContextProvider value={{ titleContainer, actionsContainer }}>
               <Component {...props} context={context} close={close} />
             </ManagedDialogContextProvider>
           </DialogContent>
           <Divider />
-          {actions && <DialogActions>{actions}</DialogActions>}
+          <DialogActions ref={setActionsContainer} sx={{ "&:empty": { display: "none" } }} />
         </Dialog>
       );
     },

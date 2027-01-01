@@ -1,8 +1,8 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext } from "react";
 
 interface ManagedDialogContextValue {
-  setTitle: (title: string) => void;
-  setActions: (actions: ReactNode) => void;
+  titleContainer: HTMLElement | null;
+  actionsContainer: HTMLElement | null;
 }
 
 const ManagedDialogContext = createContext<ManagedDialogContextValue | undefined>(undefined);

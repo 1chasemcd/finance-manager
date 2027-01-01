@@ -1,8 +1,8 @@
-import { useEffect } from "react";
 import { useManagedDialogContext } from "./ManagedDialogContext";
+import { createPortal } from "react-dom";
 
 export function ManagedDialogTitle({ value }: { value: string }) {
-  const { setTitle } = useManagedDialogContext();
-  useEffect(() => setTitle(value), [setTitle, value]);
-  return <></>;
+  const { titleContainer } = useManagedDialogContext();
+  if (!titleContainer) return null;
+  return createPortal(value, titleContainer);
 }
