@@ -1,25 +1,17 @@
 import AddSearchToolbar from "@/components/AddSearchToolbar";
-import {
-  useCreateCategory,
-  useQueryCategories,
-  useUpdateCategory,
-  type Category,
-} from "@/lib/api/category";
+import { useQueryCategories, type Category } from "@/lib/api/category";
 import { useQueryCategoryPatterns, type CategoryPattern } from "@/lib/api/categoryPattern";
 import { usePageHeader } from "@/lib/pageHeader";
 import {
   DataGrid,
   type GridColDef,
   type GridRenderCellParams,
-  type GridRowParams,
   type GridSortModel,
 } from "@mui/x-data-grid";
 import { useMemo } from "react";
 import { PatternList } from "./CategoryPatternList";
-import { CategoryForm } from "./CategoryForm";
-import { writeCategorySchema } from "@/lib/schema/category";
+import { CategoryForm, openCategoryForm } from "./CategoryForm";
 import { column } from "@/lib/ui/columns";
-import { addBehavior, editBehavior, useFormDialogContext } from "@/lib/formDialog";
 
 type CategoryGridRow = Category & { patterns: CategoryPattern[] };
 
@@ -42,9 +34,6 @@ function Categories() {
   usePageHeader({ title: "Categories" });
   const { data: categories, isPending: categoriesPending } = useQueryCategories();
   const { data: patterns, isPending: patternsPending } = useQueryCategoryPatterns();
-  const { openEdit, openAdd, ...contextMeta } = useFormDialogContext(writeCategorySchema)
-    .withBehavior(addBehavior(useCreateCategory()))
-    .withBehavior(editBehavior(useUpdateCategory(), { transform: ({ type, ...c }) => c }));
 
   const rows: CategoryGridRow[] | undefined = useMemo(
     () =>
@@ -61,18 +50,18 @@ function Categories() {
         loading={categoriesPending || patternsPending}
         rows={rows ?? []}
         columns={columns}
-        onRowDoubleClick={({ row }: GridRowParams<Category>) => openEdit(row)}
+        onRowDoubleClick={() => openCategoryForm()}
         showToolbar
         disableColumnSorting
         disableColumnMenu
         columnHeaderHeight={0}
         slots={{
           columnHeaders: () => <></>,
-          toolbar: () => <AddSearchToolbar title="Categories" onAdd={() => openAdd()} />,
+          toolbar: () => <AddSearchToolbar title="Categories" onAdd={() => openCategoryForm()} />,
         }}
         sortModel={sortModel}
       />
-      <CategoryForm {...contextMeta} />
+      <CategoryForm />
     </>
   );
 }
